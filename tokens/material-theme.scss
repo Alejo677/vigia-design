@@ -1,0 +1,86 @@
+// OneWatch — Tema de Angular Material (M3, Angular Material 19+)
+// --------------------------------------------------------------
+// Uso en src/styles.scss:
+//
+//   @use '../design/tokens/material-theme';
+//   @import '../design/tokens/tokens.css';   // o @use si el builder lo admite
+//
+// Fuentes: añade en index.html el <link> de Google Fonts de IBM Plex Sans (400–700) e IBM Plex Mono (400–500).
+// Requiere: @angular/material >= 19 (API mat.theme / *-overrides).
+// Los colores de estado (P1/P2/P3, Operativa/En error...) NO dependen de
+// Material: salen de tokens.css (--ow-*) y los usa el componente <ow-status-chip>.
+
+@use '@angular/material' as mat;
+
+html {
+  color-scheme: light dark;
+
+  @include mat.theme((
+    color: (
+      primary: mat.$azure-palette,
+      tertiary: mat.$blue-palette,
+      theme-type: color-scheme,    // claro/oscuro según el sistema
+    ),
+    typography: (
+      plain-family: '"IBM Plex Sans", "Segoe UI", system-ui, sans-serif',
+      brand-family: '"IBM Plex Sans", "Segoe UI", system-ui, sans-serif',
+    ),
+    density: -1,                    // tablas densas: filas de 44px
+  ));
+
+  // Forzado manual desde el conmutador de la cabecera
+  &[data-theme='light'] { color-scheme: light; }
+  &[data-theme='dark']  { color-scheme: dark; }
+
+  // ---- Ajustes finos alineados con tokens.css ----
+  @include mat.sidenav-overrides((
+    container-width: 248px,
+    container-shape: 0,
+    container-background-color: var(--ow-surface),
+    content-background-color: var(--ow-bg),
+  ));
+
+  @include mat.toolbar-overrides((
+    standard-height: 56px,
+    container-background-color: var(--ow-surface),
+    container-text-color: var(--ow-text),
+  ));
+
+  @include mat.table-overrides((
+    background-color: var(--ow-surface),
+    header-headline-color: var(--ow-text-2),
+    header-headline-size: 12px,
+    header-headline-weight: 600,
+    row-item-label-text-size: 13px,
+    row-item-container-height: 44px,
+    header-container-height: 40px,
+    row-item-outline-color: var(--ow-border),
+  ));
+
+  @include mat.card-overrides((
+    outlined-container-shape: 14px,
+    outlined-outline-color: var(--ow-border),
+    outlined-container-color: var(--ow-surface),
+  ));
+
+  @include mat.dialog-overrides((
+    container-shape: 14px,
+    container-max-width: 640px,
+  ));
+
+  @include mat.chips-overrides((
+    container-shape-radius: 999px,
+    container-height: 24px,
+    label-text-size: 12px,
+  ));
+}
+
+body {
+  margin: 0;
+  background: var(--ow-bg);
+  color: var(--ow-text);
+  font: 400 14px/1.45 var(--ow-font-sans);
+}
+
+// Fuentes monoespaciadas para identificadores (slugs, purl, owner/repo)
+.ow-mono { font-family: var(--ow-font-mono); font-size: 12.5px; }

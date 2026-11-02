@@ -1,0 +1,50 @@
+// OneWatch — Tokens como variables SCSS (alias de las custom properties)
+// Úsalos en los .scss de los componentes: @use 'design/tokens/tokens' as ow;
+//   .card { padding: ow.$space-4; border-radius: ow.$radius-lg; }
+// Los colores apuntan a var(--ow-*) para que respeten el modo oscuro.
+
+// Espaciado
+$space-1: 4px;  $space-2: 8px;  $space-3: 12px; $space-4: 16px;
+$space-5: 20px; $space-6: 24px; $space-8: 32px;
+
+// Forma
+$radius-sm: 6px; $radius-md: 10px; $radius-lg: 14px; $radius-pill: 999px;
+
+// Layout
+$sidenav-width: 248px;
+$toolbar-height: 56px;
+$content-max: 1360px;
+$row-height: 44px;
+
+// Breakpoints (alineados con BreakpointObserver de @angular/cdk/layout)
+$bp-handset: 600px;   // < 600: sidenav en modo "over"
+$bp-tablet: 960px;    // < 960: KPIs a 2 columnas
+$bp-desktop: 1280px;
+
+// Tipografía
+$text-xs: 12px; $text-sm: 13px; $text-md: 14px;
+$text-lg: 16px; $text-xl: 22px; $text-kpi: 28px;
+
+// Colores (siempre vía custom property)
+$bg: var(--ow-bg);
+$surface: var(--ow-surface);
+$surface-2: var(--ow-surface-2);
+$border: var(--ow-border);
+$text: var(--ow-text);
+$text-2: var(--ow-text-2);
+$text-3: var(--ow-text-3);
+$primary: var(--ow-primary);
+
+// Mapas semánticos para <ow-status-chip>
+$status: (
+  pending: (fg: var(--ow-neutral), bg: var(--ow-neutral-soft)),
+  ok:      (fg: var(--ow-success), bg: var(--ow-success-soft)),
+  error:   (fg: var(--ow-danger),  bg: var(--ow-danger-soft)),
+  warning: (fg: var(--ow-warning), bg: var(--ow-warning-soft)),
+);
+
+$priority: (
+  p1: (fg: var(--ow-danger),  bg: var(--ow-danger-soft)),
+  p2: (fg: var(--ow-warning), bg: var(--ow-warning-soft)),
+  p3: (fg: var(--ow-info),    bg: var(--ow-info-soft)),
+);

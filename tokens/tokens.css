@@ -1,0 +1,166 @@
+/*
+ * OneWatch — Tokens de diseño (fuente única de verdad)
+ * ----------------------------------------------------
+ * Uso en Angular: importar en src/styles.scss  ->  @use '../design/tokens/tokens.css';
+ * o copiar a src/styles/tokens.css. Los nombres --ow-* son los que usan
+ * los componentes propios; Angular Material se tematiza en material-theme.scss
+ * con los mismos valores.
+ *
+ * Modo oscuro: automático según el sistema, o forzado con
+ * <html data-theme="light|dark">.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* ---------- Tipografía ---------- */
+  --ow-font-sans: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --ow-font-mono: "IBM Plex Mono", "Cascadia Code", "Consolas", ui-monospace, monospace;
+
+  --ow-text-xs: 12px;   /* metadatos, pies de tabla        */
+  --ow-text-sm: 13px;   /* celdas de tabla densas          */
+  --ow-text-md: 14px;   /* cuerpo por defecto              */
+  --ow-text-lg: 16px;   /* títulos de tarjeta              */
+  --ow-text-xl: 22px;   /* título de página                */
+  --ow-text-kpi: 28px;  /* cifras de KPI                   */
+
+  --ow-weight-regular: 400;
+  --ow-weight-medium: 500;
+  --ow-weight-bold: 600;
+
+  /* ---------- Espaciado (escala de 4px) ---------- */
+  --ow-space-1: 4px;
+  --ow-space-2: 8px;
+  --ow-space-3: 12px;
+  --ow-space-4: 16px;
+  --ow-space-5: 20px;
+  --ow-space-6: 24px;
+  --ow-space-8: 32px;
+
+  /* ---------- Forma ---------- */
+  --ow-radius-sm: 6px;
+  --ow-radius-md: 10px;
+  --ow-radius-lg: 14px;
+  --ow-radius-pill: 999px;
+
+  /* ---------- Layout ---------- */
+  --ow-sidenav-width: 248px;
+  --ow-toolbar-height: 56px;
+  --ow-content-max: 1360px;
+  --ow-row-height: 44px;  /* densidad -1 de Material */
+
+  /* ---------- Superficies (claro) ---------- */
+  --ow-bg: #f5f6f8;
+  --ow-surface: #ffffff;
+  --ow-surface-2: #f0f2f5;      /* cabecera de tabla, hover */
+  --ow-surface-3: #e6e9ee;
+  --ow-border: #dde1e7;
+  --ow-border-strong: #c3c9d2;
+
+  --ow-text: #1b1f24;
+  --ow-text-2: #4b5563;         /* secundario (AA sobre surface) */
+  --ow-text-3: #6b7280;         /* metadatos                     */
+  --ow-text-on-primary: #ffffff;
+
+  /* ---------- Marca ---------- */
+  --ow-primary: #1f5fbf;
+  --ow-primary-hover: #1a52a6;
+  --ow-primary-soft: #e6eefb;   /* fondo de item activo en menú */
+  --ow-primary-text: #174a96;   /* texto sobre primary-soft     */
+  --ow-focus: #1f5fbf;
+
+  /* ---------- Estados semánticos ----------
+   * Estado de fuente (ESP-06 Regla 7): pending=neutral, ok=success, error=danger
+   * Prioridad de alerta (ESP-09): P1=danger, P2=warning, P3=info
+   */
+  --ow-neutral: #5b6472;
+  --ow-neutral-soft: #eceef1;
+  --ow-success: #1e7a4c;
+  --ow-success-soft: #e3f3ea;
+  --ow-warning: #9a5b00;
+  --ow-warning-soft: #fdf0d9;
+  --ow-danger: #b42318;
+  --ow-danger-soft: #fde8e6;
+  --ow-info: #1f5fbf;
+  --ow-info-soft: #e6eefb;
+
+  /* ---------- Elevación ---------- */
+  --ow-shadow-1: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .08);
+  --ow-shadow-2: 0 4px 12px rgba(16, 24, 40, .10), 0 2px 4px rgba(16, 24, 40, .06);
+  --ow-shadow-3: 0 16px 40px rgba(16, 24, 40, .18);
+  --ow-scrim: rgba(15, 20, 28, .45);
+
+  /* ---------- Movimiento ---------- */
+  --ow-ease: cubic-bezier(.2, 0, 0, 1);
+  --ow-dur-fast: 120ms;
+  --ow-dur: 200ms;
+}
+
+/* ---------- Superficies (oscuro) ---------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --ow-bg: #0f1216;
+    --ow-surface: #171b21;
+    --ow-surface-2: #1e232a;
+    --ow-surface-3: #262c35;
+    --ow-border: #2b313a;
+    --ow-border-strong: #3a424e;
+    --ow-text: #e7eaee;
+    --ow-text-2: #b3bac4;
+    --ow-text-3: #8d96a3;
+    --ow-primary: #7aa7f0;
+    --ow-primary-hover: #93b8f4;
+    --ow-primary-soft: #1d2a40;
+    --ow-primary-text: #b7cff7;
+    --ow-text-on-primary: #0b1526;
+    --ow-focus: #7aa7f0;
+    --ow-neutral: #a3abb7;
+    --ow-neutral-soft: #262c35;
+    --ow-success: #5fcf95;
+    --ow-success-soft: #14301f;
+    --ow-warning: #f0b45a;
+    --ow-warning-soft: #33260f;
+    --ow-danger: #f1857b;
+    --ow-danger-soft: #3a1714;
+    --ow-info: #7aa7f0;
+    --ow-info-soft: #1d2a40;
+    --ow-shadow-1: 0 1px 2px rgba(0, 0, 0, .4);
+    --ow-shadow-2: 0 4px 12px rgba(0, 0, 0, .45);
+    --ow-shadow-3: 0 16px 40px rgba(0, 0, 0, .6);
+    --ow-scrim: rgba(0, 0, 0, .6);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ow-bg: #0f1216;
+  --ow-surface: #171b21;
+  --ow-surface-2: #1e232a;
+  --ow-surface-3: #262c35;
+  --ow-border: #2b313a;
+  --ow-border-strong: #3a424e;
+  --ow-text: #e7eaee;
+  --ow-text-2: #b3bac4;
+  --ow-text-3: #8d96a3;
+  --ow-primary: #7aa7f0;
+  --ow-primary-hover: #93b8f4;
+  --ow-primary-soft: #1d2a40;
+  --ow-primary-text: #b7cff7;
+  --ow-text-on-primary: #0b1526;
+  --ow-focus: #7aa7f0;
+  --ow-neutral: #a3abb7;
+  --ow-neutral-soft: #262c35;
+  --ow-success: #5fcf95;
+  --ow-success-soft: #14301f;
+  --ow-warning: #f0b45a;
+  --ow-warning-soft: #33260f;
+  --ow-danger: #f1857b;
+  --ow-danger-soft: #3a1714;
+  --ow-info: #7aa7f0;
+  --ow-info-soft: #1d2a40;
+  --ow-shadow-1: 0 1px 2px rgba(0, 0, 0, .4);
+  --ow-shadow-2: 0 4px 12px rgba(0, 0, 0, .45);
+  --ow-shadow-3: 0 16px 40px rgba(0, 0, 0, .6);
+  --ow-scrim: rgba(0, 0, 0, .6);
+}
