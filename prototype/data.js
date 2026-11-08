@@ -8,12 +8,24 @@ window.OW_DATA = {
   /* ---------- ESP-01 / ESP-02 / ESP-03 / ESP-05 ---------- */
   applications: [
     { key: 'chatbot', name: 'Chatbot de atención', contact: 'equipo.chatbot@acme.com', criticality: 'alta', active: true,
+      models: [
+      { name: 'gpt-4o', provider: 'openai', origin: 'manual', updated: '2026-09-29T10:15:00', updatedBy: 'alejo@acme.com' },
+      { name: 'text-embedding-3-small', provider: 'openai', origin: 'config.json', evidence: { line: 14, fragment: '"embeddingModel": "text-embedding-3-small",' }, updated: '2026-10-02T12:40:00', updatedBy: 'alejo@acme.com' },
+      { name: 'mistral-large', provider: 'mistral', origin: '.env.example', evidence: { line: 6, fragment: 'FALLBACK_MODEL=mistral-large' }, updated: '2026-10-02T12:41:00', updatedBy: 'alejo@acme.com' },
+    ],
       repos: ['acme/chatbot-api', 'acme/chatbot-web', 'acme/shared-llm-utils'], lastSync: '2026-10-03T07:02:00', created: '2026-09-20T09:00:00', createdBy: 'alejo@acme.com', updated: '2026-09-29T10:15:00', updatedBy: 'alejo@acme.com' },
     { key: 'buscador', name: 'Buscador semántico', contact: 'luis@acme.com', criticality: 'media', active: true,
+      models: [
+      { name: 'text-embedding-3-small', provider: 'openai', origin: 'manual', updated: '2026-09-25T09:00:00', updatedBy: 'luis@acme.com' },
+    ],
       repos: ['acme/buscador-api', 'acme/shared-llm-utils'], lastSync: '2026-10-03T07:02:00', created: '2026-09-20T09:00:00', createdBy: 'alejo@acme.com', updated: '2026-09-29T10:15:00', updatedBy: 'alejo@acme.com' },
     { key: 'copiloto-ventas', name: 'Copiloto de ventas', contact: null, criticality: 'baja', active: true,
+      models: [
+      { name: 'claude-sonnet-4', provider: 'anthropic', origin: 'README.md', evidence: { line: 31, fragment: 'Usamos `claude-sonnet-4` para generar los resúmenes de oportunidad.' }, updated: '2026-09-30T16:20:00', updatedBy: 'ana@acme.com' },
+    ],
       repos: ['acme/sales-copilot', 'acme/legacy-crm-hooks'], lastSync: '2026-10-03T07:02:00', created: '2026-09-20T09:00:00', createdBy: 'alejo@acme.com', updated: '2026-09-29T10:15:00', updatedBy: 'alejo@acme.com' },
     { key: 'legacy', name: 'Portal legacy', contact: 'marta@acme.com', criticality: 'media', active: false,
+      models: [],
       repos: ['acme/legacy-portal'], lastSync: '2026-09-12T07:01:00', created: '2026-09-20T09:00:00', createdBy: 'alejo@acme.com', updated: '2026-10-01T16:40:00', updatedBy: 'ana@acme.com' },
   ],
   repositories: {
@@ -77,6 +89,14 @@ window.OW_DATA = {
 
   /* ---------- ESP-13 ---------- */
   templates: [
+    { category: 'anonimizacion-configuracion', identifier: 'generico', name: 'Anonimización de archivo de configuración', version: 1, enabled: true,
+      keywords: [], updated: '2026-10-02T09:00:00', updatedBy: 'seed', created: '2026-10-02T09:00:00', createdBy: 'seed',
+      template: 'Sustituye por xxxx todos los valores sensibles del archivo {{nombre_archivo}}: claves de API, tokens, contraseñas,\ncadenas de conexión, secretos y credenciales. No cambies nada más (ni nombres de variables, ni modelos, ni formato).\n\nResponde en JSON con: contenido_anonimizado y sustituciones (número).\n\n{{contenido}}',
+      history: [] },
+    { category: 'deteccion-modelos', identifier: 'generico', name: 'Detectar modelos', version: 1, enabled: true,
+      keywords: [], updated: '2026-10-02T09:00:00', updatedBy: 'seed', created: '2026-10-02T09:00:00', createdBy: 'seed',
+      template: 'Detecta los modelos de IA (LLM, embeddings, visión…) que se usan en este archivo de configuración ya anonimizado.\nIgnora librerías y SDK. Para cada modelo devuelve: modelo, proveedor (si se identifica), línea y fragmento (máx. 200 caracteres).\n\nResponde en JSON con la lista modelos.\n\nArchivo: {{nombre_archivo}}\n{{contenido}}',
+      history: [] },
     { category: 'vigilancia', identifier: 'generico', name: 'Clasificación genérica de noticias', version: 1, enabled: true,
       keywords: [], updated: '2026-09-20T09:00:00', updatedBy: 'seed', created: '2026-09-20T09:00:00', createdBy: 'seed',
       template: 'Eres un analista de vigilancia tecnológica.\nClasifica la siguiente noticia de la fuente {{fuente}}.\n\nTítulo: {{titulo}}\nCategorías del feed: {{categorias}}\n\nElige los componentes afectados SOLO de esta lista:\n{{catalogo_ids}}\n\nResponde en JSON con: componentes_afectados, tipo_evento, severidad,\nfecha_efectiva, version_afectada, resumen (máx. 300 caracteres, en español) y confianza.\n\nNoticia:\n{{contenido}}',
@@ -93,11 +113,38 @@ window.OW_DATA = {
       template: 'Resume en 3 frases el siguiente texto para un comité técnico:\n\n{{texto}}', history: [ { version: 1, updated: '2026-09-27T08:00:00', updatedBy: 'alejo@acme.com' } ] },
   ],
 
+  /* ---------- BUG-03: muestras para "Probar prompt" en el detalle de la fuente ----------
+   * Noticias reales de la fuente (las más recientes) y lo que devolvería el LLM con el prompt resuelto.
+   * r = resultado validado (ESP-08) · nr = no relevante · err = error de clasificación. */
+  newsSamples: {
+    'openai-blog': [
+      { title: 'OpenAI retirará gpt-4o el 22 de octubre de 2026', date: '2026-10-01', r: { comps: [['model:openai/gpt-4o', null]], event: 'retirada', severity: 'alta', effective: '2026-10-22', summary: 'OpenAI anuncia la retirada de gpt-4o el 22 de octubre de 2026 en favor de gpt-5.', confidence: 0.94 } },
+      { title: 'Vulnerabilidad en openai-node < 4.52 (CVE-2026-1187)', date: '2026-09-26', r: { comps: [['pkg:npm/openai', '<4.52']], event: 'seguridad', severity: 'alta', effective: null, summary: 'Corregida una vulnerabilidad de request smuggling en openai-node; se recomienda actualizar a 4.52 o superior.', confidence: 0.91 } },
+      { title: 'text-embedding-3-small: new pricing from November 1', date: '2026-09-25', r: { comps: [['model:openai/text-embedding-3-small', null]], event: 'precio', severity: 'baja', effective: '2026-11-01', summary: 'Cambia el precio por millón de tokens de text-embedding-3-small a partir del 1 de noviembre.', confidence: 0.88 } },
+      { title: 'Deprecating gpt-4o-mini snapshot 2024-07-18', date: '2026-09-22', short: true, r: { comps: [['model:openai/gpt-4o-mini', '2024-07-18']], event: 'deprecación', severity: 'media', effective: '2027-01-15', summary: 'La instantánea 2024-07-18 de gpt-4o-mini queda obsoleta y dejará de servirse el 15 de enero de 2027.', confidence: 0.86 } },
+      { title: 'Introducing GPT-4.1 in the API', date: '2026-09-18', nr: 'Ningún componente del catálogo: gpt-4.1 no está en el catálogo.' },
+      { title: 'Changes to the Assistants API tool calling', date: '2026-09-15', r: { comps: [['pkg:pypi/openai', '>=1.40']], event: 'cambio incompatible', severity: 'media', effective: '2026-12-01', summary: 'La API de Assistants cambia el formato de las llamadas a herramientas; afecta a los SDK desde la 1.40.', confidence: 0.42 } },
+      { title: 'openai-python 1.52.0 released', date: '2026-09-12', r: { comps: [['pkg:pypi/openai', '1.52.0']], event: 'nueva versión', severity: 'informativa', effective: null, summary: 'Nueva versión 1.52.0 del SDK de Python con mejoras menores y correcciones.', confidence: 0.95 } },
+      { title: 'Batch API now 50% cheaper', date: '2026-09-10', err: 'JSON inválido tras un reintento: "severidad" con valor "baja-media" no admitido.' },
+      { title: 'DevDay 2026: lo que tienes que saber', date: '2026-09-08', nr: 'La noticia no menciona componentes del catálogo.' },
+      { title: 'Structured Outputs, ahora disponibles de forma general', date: '2026-09-04', r: { comps: [['model:openai/gpt-4o', null], ['model:openai/gpt-4o-mini', null]], event: 'otro', severity: 'informativa', effective: null, summary: 'Structured Outputs pasa a disponibilidad general para gpt-4o y gpt-4o-mini.', confidence: 0.77 } },
+      { title: 'Realtime API: nuevas voces', date: '2026-09-01', short: true, nr: 'La noticia no menciona componentes del catálogo.' },
+      { title: 'Moderation model update', date: '2026-08-28', nr: 'La noticia no menciona componentes del catálogo.' },
+    ],
+    'azure-updates': [
+      { title: 'Retirement: Azure OpenAI gpt-4o-mini (2024-07-18) on 15 January 2027', date: '2026-09-30', r: { comps: [['model:openai/gpt-4o-mini', '2024-07-18']], event: 'retirada', severity: 'media', effective: '2027-01-15', summary: 'Azure OpenAI retirará los despliegues de gpt-4o-mini 2024-07-18 el 15 de enero de 2027.', confidence: 0.93 } },
+      { title: '[Launched] Azure OpenAI: gpt-4.1 in Sweden Central', date: '2026-09-27', nr: 'Ningún componente del catálogo: gpt-4.1 no está en el catálogo.' },
+      { title: '[In preview] Azure AI Search: integrated vectorization', date: '2026-09-24', nr: 'La noticia no menciona componentes del catálogo.' },
+      { title: 'Retirement: text-embedding-ada-002 on Azure OpenAI', date: '2026-09-20', nr: 'Ningún componente del catálogo: text-embedding-ada-002 no está en el catálogo.' },
+      { title: '[Launched] Provisioned throughput for gpt-4o', date: '2026-09-16', r: { comps: [['model:openai/gpt-4o', null], ['provider:azure-openai', null]], event: 'otro', severity: 'informativa', effective: null, summary: 'Azure OpenAI ofrece capacidad aprovisionada para gpt-4o.', confidence: 0.81 } },
+      { title: 'Azure OpenAI: API version 2024-02-01 retiring', date: '2026-09-11', short: true, r: { comps: [['provider:azure-openai', '2024-02-01']], event: 'deprecación', severity: 'media', effective: '2026-12-31', summary: 'La versión de API 2024-02-01 de Azure OpenAI se retira el 31 de diciembre de 2026.', confidence: 0.84 } },
+    ],
+  },
+
   /* ---------- ESP-02 (Actividad: compartida por todos los procesos) ---------- */
   processes: {
     'sync-apps':      'Sincronización de aplicaciones',
     'import-sbom':    'Importación SBOM',
-    'scan-ai':        'Escaneo de IA',
     'resolve-usages': 'Resolución de usos',
     'ingest-news':    'Ingesta de noticias',
     'classify-news':  'Clasificación LLM',
@@ -108,8 +155,7 @@ window.OW_DATA = {
     { id: 'R-9312', process: 'correlate',      origin: 'Programada', start: '2026-10-03T09:05:12', dur: 4,    result: 'ok',      summary: '2 alertas nuevas (1 P1, 1 P2). 0 duplicadas descartadas.' },
     { id: 'R-9311', process: 'classify-news',  origin: 'Programada', start: '2026-10-03T09:02:40', dur: 152,  result: 'warning', summary: '14 noticias: 9 clasificadas por LLM, 3 por regla-adaptador, 1 no relevante, 1 error de clasificación (JSON inválido tras reintento).' },
     { id: 'R-9310', process: 'ingest-news',    origin: 'Programada', start: '2026-10-03T09:00:00', dur: 160,  result: 'warning', summary: '11 fuentes consultadas · 14 noticias nuevas · 3 entradas descartadas por filtros · 1 fuente con error (openai-blog: HTTP 404, 5 fallos consecutivos).' },
-    { id: 'R-9309', process: 'resolve-usages', origin: 'Programada', start: '2026-10-03T07:09:30', dur: 6,    result: 'ok',      summary: '412 usos vigentes · 5 pendientes (mistral-large, voyage-3, cohere, …).' },
-    { id: 'R-9308', process: 'scan-ai',        origin: 'Programada', start: '2026-10-03T07:05:02', dur: 268,  result: 'ok',      summary: '6 repositorios · 12 hallazgos (8 modelos, 3 proveedores, 1 endpoint).' },
+    { id: 'R-9309', process: 'resolve-usages', origin: 'Programada', start: '2026-10-03T07:09:30', dur: 6,    result: 'ok',      summary: '412 usos vigentes (SBOM y modelos de IA registrados) · 5 pendientes (mistral-large, voyage-3, cohere, …).' },
     { id: 'R-9307', process: 'import-sbom',    origin: 'Programada', start: '2026-10-03T07:03:10', dur: 112,  result: 'warning', summary: '6 repositorios · acme/buscador-api: SBOM no disponible (dependency graph deshabilitado) · +1 dependencia nueva en acme/chatbot-api (langchain).' },
     { id: 'R-9306', process: 'sync-apps',      origin: 'CLI',        start: '2026-10-03T07:02:00', dur: 9,    result: 'warning', summary: '7 repositorios comprobados · 6 con acceso · 1 sin acceso (acme/legacy-crm-hooks).' },
     { id: 'R-9305', process: 'ingest-news',    origin: 'Programada', start: '2026-10-03T08:00:00', dur: 98,   result: 'ok',      summary: '4 fuentes consultadas · 2 noticias nuevas · 0 descartadas.' },

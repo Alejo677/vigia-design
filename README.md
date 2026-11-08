@@ -41,7 +41,7 @@ design/
 
 - **Herramienta interna, densa y sobria.** Tablas a 44 px por fila (densidad −1 de Material), una sola acción primaria por pantalla, color reservado para estados.
 - **El estado siempre es una etiqueta de color con texto**, nunca solo color: gris = pendiente, verde = correcto/operativa, rojo = error, ámbar = aviso. Prioridades P1 rojo, P2 ámbar, P3 azul.
-- **Lo que no se puede hacer no se ofrece.** Las pantallas de solo consulta (Alertas, Actividad) no tienen formularios.
+- **Lo que no se puede hacer no se ofrece.** Las pantallas de solo consulta (Catálogo, Actividad) no tienen formularios; donde el MVP mantiene el alta por YAML/CLI se dice en la propia cabecera.
 - **Tipografía IBM Plex Sans** para la interfaz e **IBM Plex Mono** para identificadores (`slug`, `purl`, `owner/repo`, comandos CLI).
 - **Accesible:** contraste AA en ambos temas, foco visible, `aria-sort` en columnas ordenables, `aria-live` en resultados de pruebas.
 
@@ -63,13 +63,14 @@ Las rutas del prototipo son las rutas propuestas para `app.routes.ts`. Todas exi
 | `/sin-acceso` | Cuenta sin rol de OneWatch | ESP-14 | `NoAccessPage` |
 | `/resumen` | Resumen (ruta por defecto) | ESP-01, ESP-06, ESP-09, ESP-02 | `SummaryPage` |
 | `/inventario` | Inventario: listado, acciones y diálogo de repositorio | ESP-01, ESP-02, ESP-03, ESP-05 | `InventoryPage` + `RepositoryDialog` |
-| `/inventario/aplicaciones/nueva` | Inventario — alta de aplicación | ESP-01 | `ApplicationFormPage` |
-| `/inventario/aplicaciones/:key/editar` | Inventario — edición de aplicación | ESP-01 | `ApplicationFormPage` |
-| `/catalogo` | Catálogo de componentes (maestro: listado, alta y edición en diálogo) | ESP-04, ESP-05 | `CatalogPage` |
+| `/inventario/aplicaciones/nueva` | Inventario — alta de aplicación (con sección Modelos de IA) | ESP-01, ESP-03 | `ApplicationFormPage` + `AppModelsSection` |
+| `/inventario/aplicaciones/:key/editar` | Inventario — edición de aplicación (con sección Modelos de IA) | ESP-01, ESP-03 | `ApplicationFormPage` + `AppModelsSection`, `ModelDialog`, `ImportConfigDialog` |
+| `/catalogo` | Catálogo de componentes (solo consulta) | ESP-04, ESP-05 | `CatalogPage` |
 | `/alertas` | Alertas | ESP-09, ESP-11 | `AlertsPage` |
 | `/maestros/fuentes` | Fuentes — listado | ESP-06 | `NewsSourceListPage` |
 | `/maestros/fuentes/nueva` | Fuentes — alta | ESP-06 | `NewsSourceFormPage` |
 | `/maestros/fuentes/:code` | Fuentes — detalle | ESP-06, ESP-13 | `NewsSourceDetailPage` |
+| `/maestros/fuentes/probar-prompt` | Fuentes — probar prompt (vista dividida; recibe un borrador en el estado de navegación, sin código en la URL) | ESP-06, ESP-08, ESP-13 (BUG-03) | `NewsSourcePromptTestPage` |
 | `/maestros/fuentes/:code/editar` | Fuentes — edición | ESP-06 | `NewsSourceFormPage` |
 | `/maestros/plantillas` | Plantillas — listado | ESP-13 | `PromptTemplateListPage` |
 | `/maestros/plantillas/nueva?categoria=&identificador=` | Plantillas — alta | ESP-13 | `PromptTemplateFormPage` |
@@ -99,9 +100,9 @@ Crear en `front/src/app/shared/ui/`:
 | `ow-filter-bar` | `mat-form-field appearance="outline" subscriptSizing="dynamic"` + `mat-select` | Búsqueda libre + filtros + contador de resultados. |
 | `ow-data-table` (patrón) | `mat-table` + `matSort` + `mat-paginator` | Tablas de todos los listados; filas atenuadas para elementos desactivados/inactivos. |
 | `ow-confirm-dialog` | `MatDialog` | Confirmaciones y bloqueos (eliminar fuente con noticias, último genérico, Guardar igualmente). |
-| `ow-detail-drawer` | `mat-drawer position="end"` o `MatDialog` lateral | Detalle en Catálogo, Alertas y Actividad; solo lectura salvo en Catálogo, donde incluye las acciones Editar y Desactivar. |
+| `ow-detail-drawer` | `mat-drawer position="end"` o `MatDialog` lateral | Detalle de solo lectura en Catálogo, Alertas y Actividad. |
 | Confirmaciones | `MatSnackBar` (4,5 s) | "Fuente creada", "Plantilla guardada · versión 3", etc. |
-| Acciones por fila | `mat-icon-button` + `mat-menu` | Ver detalle, Editar, Activar/Desactivar, Validar/Probar, Eliminar (en rojo, tras un separador). |
+| Acciones por fila | `mat-icon-button` + `mat-menu` | Ver detalle, Editar, Activar/Desactivar, Validar ahora (solo fuentes), Eliminar (en rojo, tras un separador). |
 
 Iconos: Material Symbols (`dashboard`, `apps`, `library_books`, `notifications`, `rss_feed`, `terminal`, `history`, `sync`, `add`, `more_vert`, `edit`, `delete`, `visibility`, `check_circle`, `power_settings_new`, `play_arrow`, `logout`, `dark_mode`, `done_all`).
 
@@ -119,9 +120,9 @@ Las aplicaciones y sus repositorios se dan de alta y se mantienen desde aquí (E
 **Listado**
 - Cabecera con **Sincronizar** (secundario; lanza `sync-apps`, que solo comprueba el acceso a los repositorios; el botón pasa a "Sincronizando…" y al terminar muestra un snackbar con enlace a Actividad) y **Nueva aplicación** (principal).
 - Banner con la última sincronización: fecha, origen y resumen (repositorios comprobados, con acceso y sin acceso).
-- KPIs: Aplicaciones (+ inactivas), Repositorios (activos de aplicaciones activas, con los sin acceso), Componentes (SBOM + detección IA), **Pendientes** (ESP-05, en ámbar).
-- Tabla de aplicaciones: nombre y `key`, correo de contacto o "Sin contacto", criticidad, nº de repositorios, Activa/Inactiva, última sincronización y menú ⋮ con **Editar**, **Activar/Desactivar** y **Agregar repositorio**. Inactivas atenuadas.
-- Fila expandible (`multiTemplateDataRows`) con los repositorios: `owner/nombre`, rama ("por defecto" si no se indicó), Activo/Inactivo, acceso (Con acceso / Sin acceso), SBOM (Disponible / SBOM no disponible), dependencias, hallazgos de IA y menú ⋮ con **Editar** y **Activar/Desactivar**. Bajo la tabla, botón de texto **Agregar repositorio**. Una aplicación sin repositorios muestra un estado vacío ("aún no tiene repositorios y no genera inventario").
+- KPIs: Aplicaciones (+ inactivas), Repositorios (activos de aplicaciones activas, con los sin acceso), Componentes (SBOM + modelos de IA registrados, ESP-03), **Pendientes** (ESP-05, en ámbar; incluye los modelos que no están en el catálogo).
+- Tabla de aplicaciones: nombre y `key`, correo de contacto o "Sin contacto", criticidad, nº de repositorios, nº de modelos de IA (con etiqueta ámbar "n sin catálogo" si alguno no está en el catálogo, ESP-03), Activa/Inactiva, última sincronización y menú ⋮ con **Editar**, **Activar/Desactivar** y **Agregar repositorio**. Inactivas atenuadas.
+- Fila expandible (`multiTemplateDataRows`) con los repositorios: `owner/nombre`, rama ("por defecto" si no se indicó), Activo/Inactivo, acceso (Con acceso / Sin acceso), SBOM (Disponible / SBOM no disponible), dependencias y menú ⋮ con **Editar** y **Activar/Desactivar**. Bajo la tabla, botón de texto **Agregar repositorio**. Una aplicación sin repositorios muestra un estado vacío ("aún no tiene repositorios y no genera inventario").
 - Filtros: búsqueda (aplicación, contacto o repositorio), criticidad y estado.
 - Activar/Desactivar no pide confirmación (no se borra nada); muestra un snackbar indicando que el histórico se conserva.
 
@@ -130,6 +131,21 @@ Las aplicaciones y sus repositorios se dan de alta y se mantienen desde aquí (E
 - En edición, bajo el título: `key`, fecha y usuario de alta y de última modificación.
 - Errores junto a cada campo al guardar: obligatorio, formato de `key` (minúsculas, sin espacios), "El identificador ya existe.", email no válido.
 - Al crear, vuelve al listado con la aplicación desplegada y un snackbar con la acción **Agregar repositorio**.
+
+**Sección "Modelos de IA" del formulario de aplicación** (ESP-03)
+- Separada de los campos por una línea, dentro de la misma tarjeta del formulario y antes de la barra Cancelar/Guardar. Título con el nº de modelos y la etiqueta ámbar "n sin catálogo".
+- Botones secundarios **Importar archivo de configuración** y **Agregar modelo**.
+- Tabla: Modelo (mono) · Proveedor · Catálogo ("En catálogo" en verde con el identificador canónico debajo, o "No está en el catálogo" en ámbar) · Origen ("Manual" o "Importado de {archivo}", y debajo línea y fragmento anonimizado de la evidencia) · Última modificación (fecha y usuario) · menú ⋮ con **Editar** y, tras un separador, **Eliminar** (rojo). Vacío: "Esta aplicación aún no tiene modelos de IA registrados."
+- En edición cada operación se guarda al momento. En el alta los modelos quedan preparados y se guardan con la aplicación (lo indica el texto de la sección y el aviso).
+- **Agregar / Editar modelo** (`MatDialog`): Modelo (obligatorio, máx. 200) y Proveedor (opcional, máx. 100). Al guardar se resuelve contra el catálogo y el aviso indica "En catálogo ({id})" o "No está en el catálogo". Error en el campo: "Este modelo ya está registrado en la aplicación." (comparación con la normalización de alias de ESP-04). En un modelo importado se recuerda que se conservan el origen y la evidencia.
+- **Eliminar:** diálogo "¿Eliminar el modelo {modelo} de {aplicación}?" con **Cancelar** y **Eliminar** (rojo); avisa de que las alertas ya generadas se conservan.
+- **Importar archivo de configuración** (`MatDialog` ancho, un solo flujo en pasos):
+  1. Aviso ámbar siempre visible: "Recomendamos ajustar tus archivos para que no tengan claves. Aun así, el archivo no se persistirá y se anonimizarán las claves identificadas."
+  2. Selector de un archivo `.json`, `.env*` o `.md` (≤ 1 MB). Errores bajo el campo: extensión no admitida, mayor de 1 MB, vacío o no es texto. Botones **Cancelar** y **Anonimizar** (deshabilitado hasta tener archivo válido).
+  3. "Anonimizando…" y después el contenido en solo lectura (`pre` mono) con cada `xxxx` resaltado en ámbar y la etiqueta "N valores sustituidos por xxxx". Botones **Cancelar** y **Detectar modelos**.
+  4. "Detectando…" y después el resumen: modelos agregados (cada uno con su estado de catálogo y cuántos no están en el catálogo), modelos ya registrados que no se agregan, o "No se han detectado modelos"; siempre el recordatorio "Los modelos que ya no uses debes eliminarlos manualmente". Botón **Cerrar**.
+  - Si falta o está desactivada la plantilla `anonimizacion-configuracion / generico` o `deteccion-modelos / generico`, se muestra un error de configuración con enlace a Maestros › Plantillas de prompt y no se procesa nada.
+  - Cancelar en cualquier paso cierra sin guardar. No hay botón para escanear repositorios.
 
 **Diálogo de repositorio** (agregar y editar, `MatDialog`)
 - Título "Agregar repositorio a {aplicación}" o "Editar repositorio". Campos: Repositorio (`owner/nombre`, mono; bloqueado en edición, donde la ayuda indica a qué otras aplicaciones pertenece) · Rama (opcional, "rama por defecto") · **Token de acceso** · interruptor **Activo**.
@@ -143,12 +159,8 @@ Las aplicaciones y sus repositorios se dan de alta y se mantienen desde aquí (E
 ### Catálogo (ESP-04, ESP-05)
 - KPIs: Librerías, Modelos, Proveedores, **Sin resolver**.
 - Tabla: identificador canónico, nombre, tipo, proveedor, alias (2 + "+n"), apps que lo usan, estado. Ordenable, búsqueda que normaliza espacios y guiones como ESP-04 Regla 5.
-- Filtros por tipo y estado. Los componentes inactivos se muestran atenuados.
-- Clic en fila → panel lateral con todos los alias, familia, documentación y aplicaciones, y las acciones **Editar** y **Desactivar** (**Activar** si está inactivo).
-- **Nuevo componente** operativo: abre un diálogo de alta con **Tipo**, **Identificador canónico**, **Nombre visible**, **Proveedor** (solo si el tipo es modelo; lista de proveedores activos), **Familia**, **URL de documentación** y **Alias** (`mat-chip-grid`). La edición usa el mismo diálogo, con **Tipo** e **Identificador canónico** bloqueados.
-- Errores bajo cada campo al guardar (formato del identificador, identificador duplicado, proveedor inexistente o inactivo, alias en uso con el componente que lo tiene) y no se guarda nada mientras haya alguno.
-- **Desactivar** un proveedor con modelos activos se bloquea con un diálogo que lista los modelos afectados. Nunca hay botón de eliminar.
-- Snackbar al guardar, p. ej. "Componente creado".
+- Clic en fila → panel lateral de solo lectura con todos los alias, familia, documentación y aplicaciones.
+- **Nuevo componente** visible pero deshabilitado con la etiqueta "MVP: alta por archivo" y tooltip explicativo.
 
 ### Alertas (ESP-09)
 - Pestañas **Todas / Críticas / Sin revisar** con contador; búsqueda y filtros por prioridad, tipo de evento y aplicación.
@@ -160,18 +172,23 @@ Las aplicaciones y sus repositorios se dan de alta y se mantienen desde aquí (E
 - KPIs del día: procesos ejecutados, correctos, con avisos y tiempo medio.
 - Tabla: proceso (nombre + comando), origen (Programada / CLI / Web), inicio, duración, resultado y resumen truncado. Filtros por proceso y resultado.
 - Clic en fila → panel lateral con el resumen completo (el mismo que imprime la consola).
-- Nombres de proceso: Sincronización de aplicaciones (`sync-apps`), Importación SBOM (`import-sbom`), Escaneo de IA (`scan-ai`), Resolución de usos (`resolve-usages`), Ingesta de noticias (`ingest-news`), Clasificación LLM (`classify-news`), Correlación de alertas (`correlate`), Envío de digest (`send-digest`).
+- Nombres de proceso: Sincronización de aplicaciones (`sync-apps`), Importación SBOM (`import-sbom`), Resolución de usos (`resolve-usages`), Ingesta de noticias (`ingest-news`), Clasificación LLM (`classify-news`), Correlación de alertas (`correlate`), Envío de digest (`send-digest`).
 
 ### Fuentes de noticias (ESP-06)
 - **Listado:** columnas, filtros, búsqueda, ordenación por nombre y colores de estado exactamente como la especificación; fuentes desactivadas atenuadas; paginación de 10; menú por fila con las cinco acciones.
-- **Formulario:** dos columnas (una en móvil). El tipo actualiza la ayuda de URL con el patrón esperado y oculta **Incluir prereleases** para RSS/Atom. Errores bajo cada campo al guardar (slug, duplicados, patrón de URL por tipo, rango 1–720, expresiones regulares). **Probar feed** muestra un panel verde con título del feed, nº de entradas, cuántas pasan los filtros y fecha de la última entrada, o un panel rojo con el error. Si al guardar el feed falla → diálogo *Corregir* / *Guardar igualmente* (Caso 1). Barra de acciones fija abajo.
-- **Detalle:** estado junto al título; banner ámbar con el último error si está "En error"; tarjeta de datos; a la derecha **Prompt de clasificación** (plantilla propia o genérica con versión, botones **Personalizar** y **Ver plantilla**) y **Auditoría**. Personalizar abre la edición de `vigilancia/<code>` si existe, o el alta con `?categoria=vigilancia&identificador=<code>`.
+- **Formulario:** dos columnas (una en móvil). El tipo actualiza la ayuda de URL con el patrón esperado y oculta **Incluir prereleases** para RSS/Atom. Errores bajo cada campo al guardar (slug, duplicados, patrón de URL por tipo, rango 1–720, expresiones regulares). **Probar feed** muestra un panel verde con título del feed, nº de entradas, cuántas pasan los filtros y fecha de la última entrada, o un panel rojo con el error. Si al guardar el feed falla → diálogo *Corregir* / *Guardar igualmente* (Caso 1). Barra de acciones fija abajo: a la izquierda **Probar feed** y **Probar prompt**; a la derecha Cancelar y Guardar. **Probar prompt** comprueba solo el identificador (con él se busca la plantilla) y la URL, y abre la pantalla de prueba con lo escrito, aunque la fuente no esté guardada. Al volver, el formulario recupera todo lo que se había escrito. Los identificadores `nueva` y `probar-prompt` están reservados por las rutas.
+- **Detalle:** estado junto al título; banner ámbar con el último error si está "En error"; tarjeta de datos; a la derecha **Prompt de clasificación** (plantilla propia o genérica con versión, botones **Probar prompt** —principal—, **Personalizar** y **Ver plantilla**, y la nota "Probar prompt evalúa el prompt con las noticias reales del feed, sin guardar nada") y **Auditoría**. Personalizar abre la edición de `vigilancia/<code>` si existe, o el alta con `?categoria=vigilancia&identificador=<code>`.
+- **Probar prompt** (`/maestros/fuentes/probar-prompt`, BUG-03): se abre desde el formulario de alta/edición o desde el bloque Prompt de clasificación del detalle. La fuente puede no existir todavía: la pantalla recibe un borrador (identificador, nombre, URL, tipo, filtros y prereleases) por el estado de navegación o un servicio, nunca por la URL. **Al recargar la página la prueba se pierde** y se vuelve al alta (`/maestros/fuentes/nueva`), con el aviso "La prueba del prompt no se conserva al recargar la página". Migas: Maestros › Fuentes de noticias › {Nueva fuente | código} › Probar prompt. El enlace de vuelta dice *Volver al alta*, *Volver a la edición* o *Detalle de la fuente*, según el origen.
+  - *Izquierda* (fija al hacer scroll, ~380 px): ficha del borrador (nombre y chip de estado, o **Sin guardar** si la fuente no existe; identificador, tipo, URL, filtros y **Prompt aplicado**, con `vigilancia / {identificador} · v{n}` y el enlace *Ver plantilla*). Si no hay ninguna plantilla `vigilancia/{identificador}` (o está desactivada), aparece un aviso ámbar: "No hay ninguna plantilla vigilancia / {identificador}: se usa la **plantilla genérica**". Debajo, el campo **Noticias a evaluar** (numérico, 1–25, 10 por defecto; la ayuda muestra el consumo estimado, de 2.000 a 6.000 tokens de entrada por noticia), el botón **Evaluar** (**Volver a evaluar** tras la primera ejecución) y el aviso "La prueba no guarda nada: ni la fuente, ni noticias, ni clasificaciones."
+  - *Derecha:* tarjeta **Resultado de la evaluación**. Antes de evaluar, estado vacío. Al evaluar: "Descargando las noticias del feed…", luego la línea "N descargadas · M pasan los filtros · se evalúan las K más recientes" y "Evaluando n de K…" con barra de progreso, mientras las tarjetas aparecen una a una. En la cabecera, el resumen (evaluadas · clasificadas · revisar · no relevantes · errores). Cada tarjeta lleva título, fecha, la marca ámbar **Contenido corto** cuando el feed solo trae un extracto breve (tooltip: la clasificación puede ser menos fiable) y el estado: **Clasificada** (verde), **Revisar · confianza baja** (ámbar, < 0,5), **No relevante** (gris, con el motivo) o **Error de clasificación** (rojo, con el motivo). Las clasificadas muestran componentes (identificador y versión en negrita), tipo de evento, severidad, fecha efectiva, confianza (barra y %) y resumen.
+  - *Estados de error:* **No se han podido descargar las noticias del feed** (panel rojo con el error, p. ej. HTTP 404, y el enlace para volver al formulario o editar la fuente) y **Ninguna noticia pasa los filtros** (panel ámbar: "Se han descargado N noticias, pero los filtros de inclusión, exclusión o prereleases las descartan todas"). Número fuera de rango: error bajo el campo y Evaluar deshabilitado.
 - **Eliminar:** sin noticias → confirmación roja; con noticias → diálogo que informa del número y ofrece **Desactivar fuente** (Caso 4).
 
 ### Plantillas de prompt (ESP-13)
+- Plantillas semilla, además de `vigilancia / generico`: `anonimizacion-configuracion / generico` ("Anonimización de archivo de configuración") y `deteccion-modelos / generico` ("Detectar modelos"), que usa la importación de ESP-03.
 - **Listado:** agrupado por categoría con la plantilla `generico` primero y la etiqueta ★ Respaldo. Al ordenar por otra columna se muestra plano.
-- **Formulario:** categoría con autocompletado (`mat-autocomplete`), identificador precargado con `generico` y una ayuda que cambia según la categoría exista o no (ESP-13 Regla 4). Para la categoría `vigilancia` aparecen sobre el área de texto los placeholders de ESP-08 como botones que se insertan en el cursor. Palabras de alerta con `mat-chip-grid`. El interruptor Activa se bloquea si es el único genérico de la categoría. **Probar prompt** abre un diálogo con el texto renderizado y los valores de ejemplo resaltados; no llama al LLM.
-- **Detalle:** plantilla con placeholders resaltados, datos, fuentes que la usan, tabla de versiones (vigente + historial) y auditoría.
+- **Formulario:** categoría con autocompletado (`mat-autocomplete`), identificador precargado con `generico` y una ayuda que cambia según la categoría exista o no (ESP-13 Regla 4). Para la categoría `vigilancia` aparecen sobre el área de texto los placeholders de ESP-08 como botones que se insertan en el cursor. Palabras de alerta con `mat-chip-grid`. El interruptor Activa se bloquea si es el único genérico de la categoría. En `vigilancia` el botón `{{contenido}}` aparece en negrita con "· obligatorio" y, al guardar sin él, el área de texto muestra el error "Las plantillas de la categoría vigilancia deben incluir el placeholder obligatorio {{contenido}}." (BUG-03). **No hay botón Probar prompt**: la prueba se hace desde la fuente (formulario o detalle).
+- **Detalle:** plantilla con placeholders resaltados, datos, tabla de versiones (vigente + historial) y auditoría. Acciones: Activar/Desactivar, Eliminar y Editar; **sin Probar** (BUG-03). El menú ⋮ del listado tampoco incluye Probar. El dato **Usada por** se ha retirado del MVP (ver Próximos releases).
 - **Bloqueos:** eliminar o desactivar el último `generico` → diálogo "la categoría se quedaría sin plantilla de respaldo" (Caso 2).
 
 ### Canales: email y Slack (ESP-10, ESP-11)
@@ -185,10 +202,15 @@ El prototipo usa `data.js`, con nombres alineados a la API de las especificacion
 | Pantalla | Endpoint de lectura necesario |
 | --- | --- |
 | Inventario | `GET/POST /api/applications`, `PUT /api/applications/{key}`, `PATCH /api/applications/{key}/enabled`, `POST /api/applications/{key}/repositories`, `PUT`/`PATCH …/repositories/{owner}/{name}` (el token viaja solo en `POST` y en `PUT …/token`, nunca en respuestas) y `POST /api/applications/sync` |
-| Catálogo | `GET/POST /api/catalog/components`, `PUT /api/catalog/components/{id}`, `PATCH /api/catalog/components/{id}/active` y totales |
+| Inventario — modelos de IA (ESP-03) | `GET/POST /api/applications/{key}/models`, `PUT`/`DELETE …/models/{id}`, `POST …/models/import/anonymize` (multipart; devuelve contenido anonimizado firmado) y `POST …/models/import/detect` |
+| Catálogo | `GET /api/catalog/components` y totales |
 | Alertas | `GET /api/alerts` y `POST /api/alerts/review` (masivo) |
 | Actividad | `GET /api/process-runs` |
 | Resumen | `GET /api/summary` (o componer los anteriores) |
+
+## Próximos releases
+
+- **Plantillas — Usada por (ESP-13):** en el detalle de una plantilla `vigilancia`, mostrar las fuentes que la usan (la genérica: todas las que no tienen una plantilla propia activa), con enlace a cada una y la indicación "Para probarla con noticias reales, abre una de estas fuentes y pulsa Probar prompt."
 
 ## Decisiones pendientes
 
