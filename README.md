@@ -1,6 +1,6 @@
 # VigIA — Diseño de la aplicación web
 
-Diseño de referencia del front Angular de **VigIA** (antes OneWatch; el repositorio sigue en `~/OneWatch/front`) para el MVP descrito en `Especificaciones.md`.
+Diseño de referencia del front Angular de **VigIA** para el MVP descrito en `Especificaciones.md`.
 
 **Diseño principal: [VigIA — Diseño MVP en Claude Design](https://claude.ai/artifact/HM5mQWAyMTAnMxm21gWiM6)**. Es un lienzo con una mesa de trabajo por pantalla (más componentes y diálogos), navegable en modo Play. Es la referencia visual que enlazan las especificaciones; los cambios de diseño se hacen allí. Es privado hasta que se comparte desde su menú Compartir.
 
