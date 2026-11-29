@@ -1,11 +1,11 @@
-/* OneWatch — prototipo navegable.
+/* VigIA — prototipo navegable.
  * Router por hash cuyas rutas coinciden 1:1 con las rutas previstas en app.routes.ts
  * (ver README). Sin dependencias: se abre con doble clic en index.html. */
 (function () {
   'use strict';
-  const D = window.OW_DATA;
+  const D = window.VIGIA_DATA;
   const app = document.getElementById('app');
-  const OW = (window.OW = {});
+  const VigIA = (window.VigIA = {});
 
   /* ======================= Utilidades ======================= */
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -36,6 +36,7 @@
     power: 'M13 3h-2v10h2V3zm4.83 2.17-1.42 1.42A6.92 6.92 0 0 1 19 12c0 3.87-3.13 7-7 7A6.995 6.995 0 0 1 7.58 6.58L6.17 5.17A8.932 8.932 0 0 0 3 12a9 9 0 0 0 18 0c0-2.74-1.23-5.18-3.17-6.83z',
     play: 'M8 5v14l11-7z',
     logout: 'M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z',
+    sun: 'M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91l-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm-1 16.95h2V19.5h-2v2.95zm-7.45-3.91l1.41 1.41 1.79-1.8-1.41-1.41-1.79 1.8z',
     moon: 'M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z',
     menu: 'M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z',
     back: 'M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z',
@@ -53,6 +54,10 @@
     lock: 'M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z',
     upload: 'M9 16h6v-6h4l-7-7-7 7h4v6zm-4 2h14v2H5v-2z',
     star: 'M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z',
+    box: 'M20 2H4c-1 0-2 .9-2 2v3.01c0 .72.43 1.34 1 1.69V20c0 1.1 1.1 2 2 2h14c.9 0 2-.9 2-2V8.7c.57-.35 1-.97 1-1.69V4c0-1.1-1-2-2-2zm-5 12H9v-2h6v2zm5-7H4V4h16v3z',
+    grid: 'M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm8-2h8v8h-8v-8zm2 2v4h4v-4h-4z',
+    quiz: 'M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-5.99 13a1.25 1.25 0 1 1 .01-2.5 1.25 1.25 0 0 1-.01 2.5zm3.01-7.4c-.76 1.11-1.48 1.46-1.87 2.17-.16.29-.22.48-.22 1.41h-1.82c0-.49-.08-1.29.31-1.98.49-.87 1.42-1.39 1.96-2.16.57-.81.25-2.33-1.37-2.33-1.06 0-1.58.8-1.8 1.48l-1.65-.7C11.45 6.15 12.71 5 14.01 5c1.11 0 1.87.5 2.26 1.14.33.55.53 1.57.01 2.46z',
+    leader: 'M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z',
     eyeLogo: 'M12 5C6.5 5 2.3 8.6 1 12c1.3 3.4 5.5 7 11 7s9.7-3.6 11-7c-1.3-3.4-5.5-7-11-7zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm0-6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
   };
   const icon = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
@@ -72,7 +77,7 @@
   /* ======================= Overlays: menú, diálogo, drawer, snackbar ======================= */
   let menuEl = null;
   function closeMenu() { if (menuEl) { menuEl.remove(); menuEl = null; } }
-  OW.menu = (ev, items) => {
+  VigIA.menu = (ev, items) => {
     ev.stopPropagation(); closeMenu();
     const r = ev.currentTarget.getBoundingClientRect();
     menuEl = document.createElement('div'); menuEl.className = 'menu'; menuEl.setAttribute('role', 'menu');
@@ -94,7 +99,7 @@
 
   let overlayEl = null;
   function closeOverlay() { if (overlayEl) { overlayEl.remove(); overlayEl = null; } }
-  OW.close = closeOverlay;
+  VigIA.close = closeOverlay;
   function dialog({ title, tone, body, actions, wide }) {
     closeOverlay();
     overlayEl = document.createElement('div'); overlayEl.className = 'scrim';
@@ -110,7 +115,7 @@
     closeOverlay();
     overlayEl = document.createElement('div'); overlayEl.className = 'scrim clear';
     overlayEl.onclick = (e) => { if (e.target === overlayEl) closeOverlay(); };
-    overlayEl.innerHTML = `<aside class="drawer" role="dialog" aria-modal="true"><div class="drawer-head"><h2>${title}</h2><button class="icon-btn" onclick="OW.close()" aria-label="Cerrar">${icon('close')}</button></div><div class="drawer-body">${html}</div></aside>`;
+    overlayEl.innerHTML = `<aside class="drawer" role="dialog" aria-modal="true"><div class="drawer-head"><h2>${title}</h2><button class="icon-btn" onclick="VigIA.close()" aria-label="Cerrar">${icon('close')}</button></div><div class="drawer-body">${html}</div></aside>`;
     document.body.appendChild(overlayEl);
   }
   let snackT;
@@ -123,18 +128,22 @@
   }
 
   /* ======================= Tema claro / oscuro ======================= */
-  OW.toggleTheme = () => {
+  // ESP-20: luna en tema claro (pasa a oscuro), sol en tema oscuro (pasa a claro). Sin elección previa, el del sistema.
+  const isDark = () => { const r = document.documentElement; return r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
+  const themeBtn = () => { const d = isDark(); const l = d ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'; return `<button class="icon-btn" id="theme-btn" onclick="VigIA.toggleTheme()" title="${l}" aria-label="${l}">${icon(d ? 'sun' : 'moon')}</button>`; };
+  VigIA.toggleTheme = () => {
     const root = document.documentElement;
-    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    const dark = isDark();
     root.dataset.theme = dark ? 'light' : 'dark';
-    try { localStorage.setItem('ow-theme', root.dataset.theme); } catch (e) { /* sin almacenamiento */ }
+    const b = document.getElementById('theme-btn'); if (b) b.outerHTML = themeBtn();
+    try { localStorage.setItem('vigia-theme', root.dataset.theme); } catch (e) { /* sin almacenamiento */ }
   };
-  try { const t = localStorage.getItem('ow-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) { /* noop */ }
+  try { const t = localStorage.getItem('vigia-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) { /* noop */ }
 
   /* ======================= Shell ======================= */
   const NAV = [
-    ['Espacio de trabajo', [['resumen', 'Resumen', '#/resumen', 'dashboard'], ['inventario', 'Inventario', '#/inventario', 'apps'], ['catalogo', 'Catálogo', '#/catalogo', 'catalog'], ['alertas', 'Alertas', '#/alertas', 'bell']]],
-    ['Maestros', [['fuentes', 'Fuentes de noticias', '#/maestros/fuentes', 'rss'], ['plantillas', 'Plantillas de prompt', '#/maestros/plantillas', 'prompt']]],
+    ['Espacio de trabajo', [['resumen', 'Resumen', '#/resumen', 'dashboard'], ['aplicaciones', 'Aplicaciones', '#/aplicaciones', 'apps'], ['matriz', 'Matriz de riesgo', '#/aplicaciones/matriz', 'grid'], ['inventario', 'Inventario', '#/inventario', 'box'], ['catalogo', 'Catálogo', '#/catalogo', 'catalog'], ['alertas', 'Alertas', '#/alertas', 'bell']]],
+    ['Maestros', [['fuentes', 'Fuentes de noticias', '#/maestros/fuentes', 'rss'], ['plantillas', 'Plantillas de prompt', '#/maestros/plantillas', 'prompt'], ['lideres', 'Líderes de práctica', '#/maestros/lideres', 'leader']]],
     ['Sistema', [['actividad', 'Actividad', '#/sistema/actividad', 'history']]],
   ];
   function shell(active, crumbs, content) {
@@ -144,7 +153,7 @@
     const ini = D.user.name.split(' ').map((w) => w[0]).slice(0, 2).join('');
     return `<div class="shell" id="shell">
       <nav class="sidenav" aria-label="Menú principal">
-        <div class="brand"><span class="brand-mark">${icon('eyeLogo', 'sm')}</span><span class="brand-name">OneWatch</span></div>
+        <div class="brand"><span class="brand-mark">${icon('eyeLogo', 'sm')}</span><span class="brand-name">VigIA</span></div>
         <div class="nav">${nav}</div>
         <div class="sidenav-foot"><a href="#/_mapa" style="display:inline-flex;gap:8px;align-items:center">${icon('map', 'sm')}Mapa del prototipo</a><div style="margin-top:6px">Vigilancia tecnológica de IA · MVP</div></div>
       </nav>
@@ -153,7 +162,7 @@
           <button class="icon-btn menu-btn" aria-label="Abrir menú" onclick="document.getElementById('shell').classList.toggle('nav-open')">${icon('menu')}</button>
           <div class="crumbs">${crumbs.map((c, i) => (i === crumbs.length - 1 ? `<b>${esc(c)}</b>` : `<span>${esc(c)}</span>${icon('chevron', 'sm')}`)).join('')}</div>
           <span class="spacer"></span>
-          <button class="icon-btn" onclick="OW.toggleTheme()" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema">${icon('moon')}</button>
+          ${themeBtn()}
           <div class="user">
             <span class="avatar" aria-hidden="true">${ini}</span><span class="uname">${esc(D.user.name)}</span>
             <a class="icon-btn" href="#/bienvenida" title="Cerrar sesión" aria-label="Cerrar sesión">${icon('logout')}</a>
@@ -166,21 +175,21 @@
   const head = (title, desc, actions = '', back = '') =>
     `${back ? `<a class="back" href="${back[0]}">${icon('back', 'sm')}${esc(back[1])}</a>` : ''}<div class="page-head"><div><h1>${title}</h1>${desc ? `<p>${desc}</p>` : ''}</div>${actions ? `<div class="actions">${actions}</div>` : ''}</div>`;
   const kpi = (label, value, hint = '', cls = '') => `<div class="card kpi ${cls}"><div class="label">${label}</div><div class="value">${value}</div>${hint ? `<div class="hint">${hint}</div>` : ''}</div>`;
-  const sortTh = (st, key, label, fn, cls = '') => `<th class="sortable ${cls} ${st.sort === key ? 'sorted' : ''}" onclick="OW.${fn}('${key}')" aria-sort="${st.sort === key ? (st.dir > 0 ? 'ascending' : 'descending') : 'none'}">${label}<span class="arrow">${st.sort === key && st.dir < 0 ? '↓' : '↑'}</span></th>`;
+  const sortTh = (st, key, label, fn, cls = '') => `<th class="sortable ${cls} ${st.sort === key ? 'sorted' : ''}" onclick="VigIA.${fn}('${key}')" aria-sort="${st.sort === key ? (st.dir > 0 ? 'ascending' : 'descending') : 'none'}">${label}<span class="arrow">${st.sort === key && st.dir < 0 ? '↓' : '↑'}</span></th>`;
   const cmp = (key, dir) => (a, b) => { const x = a[key] ?? '', y = b[key] ?? ''; return (typeof x === 'number' ? x - y : String(x).localeCompare(String(y), 'es')) * dir; };
   function pager(total, st, fn) {
     const pages = Math.max(1, Math.ceil(total / st.size)); if (st.page > pages) st.page = pages;
     const from = total ? (st.page - 1) * st.size + 1 : 0, to = Math.min(total, st.page * st.size);
     return `<div class="paginator"><span>Elementos por página: ${st.size}</span><span>${from}–${to} de ${total}</span>
-      <button class="icon-btn" ${st.page <= 1 ? 'disabled' : ''} onclick="OW.${fn}(-1)" aria-label="Página anterior" style="transform:scaleX(-1)">${icon('chevron')}</button>
-      <button class="icon-btn" ${st.page >= pages ? 'disabled' : ''} onclick="OW.${fn}(1)" aria-label="Página siguiente">${icon('chevron')}</button></div>`;
+      <button class="icon-btn" ${st.page <= 1 ? 'disabled' : ''} onclick="VigIA.${fn}(-1)" aria-label="Página anterior" style="transform:scaleX(-1)">${icon('chevron')}</button>
+      <button class="icon-btn" ${st.page >= pages ? 'disabled' : ''} onclick="VigIA.${fn}(1)" aria-label="Página siguiente">${icon('chevron')}</button></div>`;
   }
 
   /* ======================= ESP-14: Bienvenida y Sin acceso ======================= */
   function viewWelcome() {
     return `<div class="auth"><div class="card auth-card">
       <div class="brand-mark">${icon('eyeLogo')}</div>
-      <h1>OneWatch</h1>
+      <h1>VigIA</h1>
       <p>Vigilancia tecnológica de los componentes de IA que usan tus aplicaciones.</p>
       <button class="ms-btn" onclick="location.hash='#/resumen'">${msLogo}Iniciar sesión con Microsoft</button>
       <div class="auth-foot">Acceso con tu cuenta corporativa (Microsoft Entra ID).<br>¿Sin acceso? <a href="#/sin-acceso">Ver pantalla de cuenta sin rol</a></div>
@@ -188,9 +197,9 @@
   }
   function viewNoAccess() {
     return `<div class="auth"><div class="card auth-card">
-      <div class="brand-mark" style="background:var(--ow-warning-soft);color:var(--ow-warning)">${icon('lock')}</div>
-      <h1>No tienes acceso a OneWatch</h1>
-      <p>Tu cuenta <b>pedro@acme.com</b> se ha identificado correctamente, pero no tiene asignado ningún rol de OneWatch. Solicítalo a un administrador.</p>
+      <div class="brand-mark" style="background:var(--vigia-warning-soft);color:var(--vigia-warning)">${icon('lock')}</div>
+      <h1>No tienes acceso a VigIA</h1>
+      <p>Tu cuenta <b>pedro@acme.com</b> se ha identificado correctamente, pero no tiene asignado ningún rol de VigIA. Solicítalo a un administrador.</p>
       <a class="btn stroked" href="#/bienvenida" style="width:100%">${icon('logout')}Cerrar sesión</a>
     </div></div>`;
   }
@@ -218,7 +227,7 @@
         <div class="stack">
           <section class="card"><div class="card-head"><h2>Fuentes de noticias</h2><div class="actions"><a class="btn" href="#/maestros/fuentes">Abrir</a></div></div>
             <div class="card-body"><div class="bar" role="img" aria-label="${cnt.ok} operativas, ${cnt.pending} pendientes, ${cnt.error} en error">
-              <span style="width:${(cnt.ok / tot) * 100}%;background:var(--ow-success)"></span><span style="width:${(cnt.pending / tot) * 100}%;background:var(--ow-neutral)"></span><span style="width:${(cnt.error / tot) * 100}%;background:var(--ow-danger)"></span></div>
+              <span style="width:${(cnt.ok / tot) * 100}%;background:var(--vigia-success)"></span><span style="width:${(cnt.pending / tot) * 100}%;background:var(--vigia-neutral)"></span><span style="width:${(cnt.error / tot) * 100}%;background:var(--vigia-danger)"></span></div>
               <div class="tags" style="margin-top:12px;gap:12px"><span class="chip ok">${cnt.ok} operativas</span><span class="chip">${cnt.pending} pendientes</span><span class="chip error">${cnt.error} en error</span></div></div>
           </section>
           <section class="card"><div class="card-head"><h2>Última actividad</h2><div class="actions"><a class="btn" href="#/sistema/actividad">Ver</a></div></div>
@@ -243,7 +252,7 @@
     const t = D.inventoryTotals, k = invTotals();
     const last = D.runs.filter((r) => r.process === 'sync-apps').sort(cmp('start', -1))[0];
     return head('Inventario', 'Aplicaciones y repositorios de GitHub que las componen. Se dan de alta y se mantienen desde esta pantalla; <b>Sincronizar</b> solo comprueba el acceso a los repositorios.',
-      `<button class="btn stroked" id="sync-btn" onclick="OW.sync()">${icon('sync')}Sincronizar</button><a class="btn flat" href="#/inventario/aplicaciones/nueva">${icon('add')}Nueva aplicación</a>`) +
+      `<button class="btn stroked" id="sync-btn" onclick="VigIA.sync()">${icon('sync')}Sincronizar</button><a class="btn flat" href="#/inventario/aplicaciones/nueva">${icon('add')}Nueva aplicación</a>`) +
       `<div class="banner">${icon('info')}<div>Última sincronización: <b>${fmt(last.start)}</b> (${last.origin}) — ${esc(last.summary)} <a href="#/sistema/actividad">Ver en Actividad</a></div></div>
       <div class="kpis">
         ${kpi('Aplicaciones', k.apps, `+${k.inactive} inactiva${k.inactive === 1 ? '' : 's'}`)}
@@ -253,9 +262,9 @@
       </div>
       <section class="card">
         <div class="filters">
-          <div class="search">${icon('search', 'sm')}<input class="field" placeholder="Buscar aplicación, contacto o repositorio" value="${esc(invSt.q)}" oninput="OW.invF('q',this.value)" aria-label="Buscar"></div>
-          <select class="field" onchange="OW.invF('crit',this.value)" aria-label="Criticidad"><option value="">Criticidad: todas</option>${['alta', 'media', 'baja'].map((c) => `<option ${invSt.crit === c ? 'selected' : ''} value="${c}">${c[0].toUpperCase() + c.slice(1)}</option>`).join('')}</select>
-          <select class="field" onchange="OW.invF('active',this.value)" aria-label="Estado"><option value="">Estado: todos</option><option value="1" ${invSt.active === '1' ? 'selected' : ''}>Activas</option><option value="0" ${invSt.active === '0' ? 'selected' : ''}>Inactivas</option></select>
+          <div class="search">${icon('search', 'sm')}<input class="field" placeholder="Buscar aplicación, contacto o repositorio" value="${esc(invSt.q)}" oninput="VigIA.invF('q',this.value)" aria-label="Buscar"></div>
+          <select class="field" onchange="VigIA.invF('crit',this.value)" aria-label="Criticidad"><option value="">Criticidad: todas</option>${['alta', 'media', 'baja'].map((c) => `<option ${invSt.crit === c ? 'selected' : ''} value="${c}">${c[0].toUpperCase() + c.slice(1)}</option>`).join('')}</select>
+          <select class="field" onchange="VigIA.invF('active',this.value)" aria-label="Estado"><option value="">Estado: todos</option><option value="1" ${invSt.active === '1' ? 'selected' : ''}>Activas</option><option value="0" ${invSt.active === '0' ? 'selected' : ''}>Inactivas</option></select>
           <span class="count" id="inv-count"></span>
         </div>
         <div class="table-wrap"><table class="t"><thead><tr><th style="width:36px"></th><th>Aplicación</th><th>Correo de contacto</th><th>Criticidad</th><th class="num">Repos</th><th>Modelos IA</th><th>Estado</th><th>Última sincronización</th><th></th></tr></thead><tbody id="inv-body"></tbody></table></div>
@@ -268,7 +277,7 @@
     document.getElementById('inv-count').textContent = `${rows.length} aplicaciones`;
     document.getElementById('inv-body').innerHTML = rows.length ? rows.map((a) => {
       const open = invSt.open.has(a.key);
-      const main = `<tr class="clickable ${a.active ? '' : 'dim'}" onclick="OW.invToggle('${a.key}')" aria-expanded="${open}">
+      const main = `<tr class="clickable ${a.active ? '' : 'dim'}" onclick="VigIA.invToggle('${a.key}')" aria-expanded="${open}">
         <td>${icon(open ? 'expand' : 'chevron', 'sm')}</td>
         <td><div class="cell-title">${esc(a.name)}</div><div class="cell-sub mono">${esc(a.key)}</div></td>
         <td>${a.contact ? esc(a.contact) : '<span class="muted">Sin contacto</span>'}</td>
@@ -276,39 +285,39 @@
         <td>${(a.models || []).length}${(a.models || []).some((m) => !resolveModel(m.name)) ? ` <span class="tag warn">${a.models.filter((m) => !resolveModel(m.name)).length} sin catálogo</span>` : ''}</td>
         <td>${a.active ? '<span class="chip ok">Activa</span>' : '<span class="chip">Inactiva</span>'}</td>
         <td>${fmt(a.lastSync)}</td>
-        <td class="act" onclick="event.stopPropagation()"><button class="icon-btn" aria-label="Acciones de ${esc(a.key)}" onclick="OW.appMenu(event,'${a.key}')">${icon('more')}</button></td></tr>`;
+        <td class="act" onclick="event.stopPropagation()"><button class="icon-btn" aria-label="Acciones de ${esc(a.key)}" onclick="VigIA.appMenu(event,'${a.key}')">${icon('more')}</button></td></tr>`;
       const repoRows = a.repos.map((r) => { const x = D.repositories[r]; return `<tr class="${x.active ? '' : 'dim'}"><td class="mono">${esc(r)}</td><td class="mono">${esc(x.branch || 'por defecto')}</td>
           <td>${x.active ? '<span class="chip ok plain">Activo</span>' : '<span class="chip plain">Inactivo</span>'}</td>
           <td>${x.access === 'ok' ? '<span class="chip ok">Con acceso</span>' : x.access === 'pending' ? '<span class="chip">Pendiente</span>' : '<span class="chip error">Sin acceso</span>'}</td>
           <td>${x.sbom === 'ok' ? '<span class="chip ok">Disponible</span>' : x.sbom === 'unavailable' ? '<span class="chip warn">SBOM no disponible</span>' : '<span class="muted">—</span>'}</td>
           <td class="num">${x.deps}</td>
-          <td class="act"><button class="icon-btn" aria-label="Acciones de ${esc(r)}" onclick="OW.repoMenu(event,'${a.key}','${r}')">${icon('more')}</button></td></tr>`; }).join('');
+          <td class="act"><button class="icon-btn" aria-label="Acciones de ${esc(r)}" onclick="VigIA.repoMenu(event,'${a.key}','${r}')">${icon('more')}</button></td></tr>`; }).join('');
       const sub = open ? `<tr class="sub"><td></td><td colspan="8" style="padding:0 16px 12px">${a.repos.length ? `
-        <table class="t" style="border:1px solid var(--ow-border);border-radius:10px;overflow:hidden"><thead><tr><th>Repositorio</th><th>Rama</th><th>Estado</th><th>Acceso</th><th>SBOM</th><th class="num">Dependencias</th><th></th></tr></thead><tbody>${repoRows}</tbody></table>` :
-        `<div class="empty" style="padding:20px;border:1px dashed var(--ow-border-strong);border-radius:10px">Esta aplicación aún no tiene repositorios y no genera inventario.</div>`}
-        <button class="btn" style="margin-top:8px" onclick="OW.repoForm('${a.key}')">${icon('add')}Agregar repositorio</button></td></tr>` : '';
+        <table class="t" style="border:1px solid var(--vigia-border);border-radius:10px;overflow:hidden"><thead><tr><th>Repositorio</th><th>Rama</th><th>Estado</th><th>Acceso</th><th>SBOM</th><th class="num">Dependencias</th><th></th></tr></thead><tbody>${repoRows}</tbody></table>` :
+        `<div class="empty" style="padding:20px;border:1px dashed var(--vigia-border-strong);border-radius:10px">Esta aplicación aún no tiene repositorios y no genera inventario.</div>`}
+        <button class="btn" style="margin-top:8px" onclick="VigIA.repoForm('${a.key}')">${icon('add')}Agregar repositorio</button></td></tr>` : '';
       return main + sub;
     }).join('') : `<tr><td colspan="9" class="empty">No hay aplicaciones con estos filtros.</td></tr>`;
   }
-  OW.invF = (k, v) => { invSt[k] = v; invRefresh(); };
-  OW.invToggle = (k) => { invSt.open.has(k) ? invSt.open.delete(k) : invSt.open.add(k); invRefresh(); };
-  OW.appMenu = (ev, key) => {
+  VigIA.invF = (k, v) => { invSt[k] = v; invRefresh(); };
+  VigIA.invToggle = (k) => { invSt.open.has(k) ? invSt.open.delete(k) : invSt.open.add(k); invRefresh(); };
+  VigIA.appMenu = (ev, key) => {
     const a = findApp(key);
-    OW.menu(ev, [
+    VigIA.menu(ev, [
       { label: 'Editar', icon: 'edit', action: () => (location.hash = `#/inventario/aplicaciones/${key}/editar`) },
-      { label: a.active ? 'Desactivar' : 'Activar', icon: 'power', action: () => OW.appToggle(key) },
-      { label: 'Agregar repositorio', icon: 'add', action: () => OW.repoForm(key) },
+      { label: a.active ? 'Desactivar' : 'Activar', icon: 'power', action: () => VigIA.appToggle(key) },
+      { label: 'Agregar repositorio', icon: 'add', action: () => VigIA.repoForm(key) },
     ]);
   };
-  OW.repoMenu = (ev, key, repo) => {
+  VigIA.repoMenu = (ev, key, repo) => {
     const x = D.repositories[repo];
-    OW.menu(ev, [
-      { label: 'Editar', icon: 'edit', action: () => OW.repoForm(key, repo) },
+    VigIA.menu(ev, [
+      { label: 'Editar', icon: 'edit', action: () => VigIA.repoForm(key, repo) },
       { label: x.active ? 'Desactivar' : 'Activar', icon: 'power', action: () => { x.active = !x.active; touch(x); render(); snack(`Repositorio ${repo} ${x.active ? 'activado' : 'desactivado'}`); } },
     ]);
   };
-  OW.appToggle = (key) => { const a = findApp(key); a.active = !a.active; touch(a); render(); snack(`Aplicación ${key} ${a.active ? 'activada' : 'desactivada'}. Su histórico se conserva.`); };
-  OW.sync = () => {
+  VigIA.appToggle = (key) => { const a = findApp(key); a.active = !a.active; touch(a); render(); snack(`Aplicación ${key} ${a.active ? 'activada' : 'desactivada'}. Su histórico se conserva.`); };
+  VigIA.sync = () => {
     const b = document.getElementById('sync-btn'); b.disabled = true; b.innerHTML = `${icon('sync')}Sincronizando…`;
     setTimeout(() => {
       const repos = Object.entries(D.repositories).filter(([, x]) => x.active);
@@ -325,8 +334,8 @@
     const v = a || { key: '', name: '', contact: '', criticality: 'media', active: true };
     formCtx = { kind: 'app', edit, orig: a, models: a ? (a.models = a.models || []) : [] };
     const ff = (id, label, req, control, hint, cls = '') => `<div class="ff ${cls}" id="ff-${id}"><label for="f-${id}">${label}${req ? '<span class="req">*</span>' : ''}</label>${control}<div class="hint">${hint}</div><div class="err" id="err-${id}"></div></div>`;
-    return head(edit ? 'Editar aplicación' : 'Nueva aplicación', edit ? `<span class="mono">${esc(key)}</span> · alta ${fmt(a.created)} (${esc(a.createdBy)}) · última modificación ${fmt(a.updated)} (${esc(a.updatedBy)})` : 'Los campos con * son obligatorios. Los repositorios se agregan después, desde la aplicación creada.', '', ['#/inventario', 'Inventario']) +
-      `<form class="card" onsubmit="event.preventDefault();OW.appSave()" novalidate>
+    return head(edit ? 'Editar aplicación' : 'Nueva aplicación', edit ? `<span class="mono">${esc(key)}</span> · alta ${fmt(a.created)} (${esc(a.createdBy)}) · última modificación ${fmt(a.updated)} (${esc(a.updatedBy)})` : 'Los campos con * son obligatorios. Al guardar se abre el cuestionario de clasificación de riesgo (N1/N2/N3); los repositorios se agregan después, desde la aplicación creada.', '', ['#/inventario', 'Inventario']) +
+      `<form class="card" onsubmit="event.preventDefault();VigIA.appSave()" novalidate>
         <div class="card-body"><div class="form">
           ${ff('key', 'Identificador (key)', true, `<input id="f-key" class="field mono" value="${esc(v.key)}" ${edit ? 'disabled' : ''} placeholder="chatbot" maxlength="64">`, edit ? 'No editable una vez creada la aplicación.' : 'Minúsculas, sin espacios. No se podrá cambiar.')}
           ${ff('name', 'Nombre', true, `<input id="f-name" class="field" value="${esc(v.name)}" maxlength="200" placeholder="Chatbot corporativo">`, 'Nombre visible de la aplicación.')}
@@ -338,7 +347,7 @@
         <div class="form-actions"><a class="btn" href="#/inventario">Cancelar</a><button type="submit" class="btn flat">Guardar</button></div>
       </form>`;
   }
-  OW.appSave = () => {
+  VigIA.appSave = () => {
     const g = (id) => document.getElementById('f-' + id);
     const v = { key: g('key').value.trim(), name: g('name').value.trim(), contact: g('contact').value.trim(), criticality: g('crit').value, active: g('active').checked };
     const { edit, orig } = formCtx; const e = {};
@@ -351,8 +360,10 @@
     if (edit) { a = orig; Object.assign(a, { name: v.name, contact: v.contact || null, criticality: v.criticality, active: v.active }); }
     else { a = { ...v, contact: v.contact || null, repos: [], models: formCtx.models, lastSync: null, created: nowIso(), createdBy: D.user.email }; D.applications.push(a); }
     touch(a); invSt.open.add(a.key);
+    // ESP-21 R11: al crear una aplicación se presenta su cuestionario de clasificación de riesgo.
+    if (!edit) { clSt = null; location.hash = `#/aplicaciones/${a.key}/clasificacion`; snack(`Aplicación ${a.key} creada. Clasifica su nivel de riesgo para terminar el alta.`); return; }
     location.hash = '#/inventario';
-    snack(edit ? `Aplicación ${a.key} guardada` : `Aplicación ${a.key} creada. Agrega ahora sus repositorios.`, edit ? null : 'Agregar repositorio', edit ? null : () => OW.repoForm(a.key));
+    snack(`Aplicación ${a.key} guardada`);
   };
 
   /* ======================= ESP-03: Modelos de IA de la aplicación =======================
@@ -373,33 +384,33 @@
       <td>${cid ? `<span class="chip ok">En catálogo</span><div class="cell-sub mono" style="margin-top:2px">${esc(cid)}</div>` : '<span class="chip warn">No está en el catálogo</span>'}</td>
       <td>${m.origin === 'manual' ? 'Manual' : `Importado de <span class="mono">${esc(m.origin)}</span>`}${m.evidence ? `<div class="cell-sub" style="max-width:280px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${esc(m.evidence.fragment)}">línea ${m.evidence.line} · <span class="mono">${esc(m.evidence.fragment)}</span></div>` : ''}</td>
       <td>${fmt(m.updated)}<div class="cell-sub">${esc(m.updatedBy)}</div></td>
-      <td class="act"><button type="button" class="icon-btn" aria-label="Acciones de ${esc(m.name)}" onclick="OW.modelMenu(event,${i})">${icon('more')}</button></td></tr>`; }).join('');
+      <td class="act"><button type="button" class="icon-btn" aria-label="Acciones de ${esc(m.name)}" onclick="VigIA.modelMenu(event,${i})">${icon('more')}</button></td></tr>`; }).join('');
     const pend = ms.filter((m) => !resolveModel(m.name)).length;
-    return `<div id="models-sec" class="full" style="border-top:1px solid var(--ow-border);margin:4px -20px 0;padding:20px 20px 0">
+    return `<div id="models-sec" class="full" style="border-top:1px solid var(--vigia-border);margin:4px -20px 0;padding:20px 20px 0">
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;margin-bottom:12px">
         <div style="flex:1 1 320px"><h3 style="margin:0;font-size:16px">Modelos de IA <span class="tags" style="display:inline-flex;margin-left:6px;vertical-align:2px"><span class="tag">${ms.length}</span>${pend ? `<span class="tag warn">${pend} sin catálogo</span>` : ''}</span></h3>
         <div class="cell-sub" style="margin-top:2px">Modelos que usa la aplicación. Los que están en el catálogo generan usos y alertas; los demás cuentan como pendientes.${formCtx.edit ? '' : ' <b>Se guardarán junto con la aplicación.</b>'}</div></div>
-        <button type="button" class="btn stroked" onclick="OW.importForm()">${icon('upload')}Importar archivo de configuración</button>
-        <button type="button" class="btn stroked" onclick="OW.modelForm()">${icon('add')}Agregar modelo</button>
+        <button type="button" class="btn stroked" onclick="VigIA.importForm()">${icon('upload')}Importar archivo de configuración</button>
+        <button type="button" class="btn stroked" onclick="VigIA.modelForm()">${icon('add')}Agregar modelo</button>
       </div>
-      ${ms.length ? `<div class="table-wrap" style="border:1px solid var(--ow-border);border-radius:10px"><table class="t"><thead><tr><th>Modelo</th><th>Proveedor</th><th>Catálogo</th><th>Origen</th><th>Última modificación</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
-        : '<div class="empty" style="padding:24px;border:1px dashed var(--ow-border-strong);border-radius:10px">Esta aplicación aún no tiene modelos de IA registrados.</div>'}
+      ${ms.length ? `<div class="table-wrap" style="border:1px solid var(--vigia-border);border-radius:10px"><table class="t"><thead><tr><th>Modelo</th><th>Proveedor</th><th>Catálogo</th><th>Origen</th><th>Última modificación</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
+        : '<div class="empty" style="padding:24px;border:1px dashed var(--vigia-border-strong);border-radius:10px">Esta aplicación aún no tiene modelos de IA registrados.</div>'}
     </div>`;
   }
   const modelsRefresh = () => { const el = document.getElementById('models-sec'); if (el) el.outerHTML = modelsSection(); };
-  OW.modelMenu = (ev, i) => OW.menu(ev, [
-    { label: 'Editar', icon: 'edit', action: () => OW.modelForm(i) },
-    '-', { label: 'Eliminar', icon: 'delete', danger: true, action: () => OW.modelDelete(i) },
+  VigIA.modelMenu = (ev, i) => VigIA.menu(ev, [
+    { label: 'Editar', icon: 'edit', action: () => VigIA.modelForm(i) },
+    '-', { label: 'Eliminar', icon: 'delete', danger: true, action: () => VigIA.modelDelete(i) },
   ]);
-  OW.modelForm = (i) => {
+  VigIA.modelForm = (i) => {
     const m = i == null ? null : formCtx.models[i];
     dialog({ title: m ? 'Editar modelo' : 'Agregar modelo', body: `
       <div class="ff" id="ff-mname" style="margin-bottom:16px"><label for="f-mname">Modelo<span class="req">*</span></label><input id="f-mname" class="field mono" maxlength="200" value="${esc(m ? m.name : '')}" placeholder="gpt-4o"><div class="hint">Nombre del modelo tal como lo usa la aplicación. Máximo 200 caracteres.</div><div class="err" id="err-mname"></div></div>
       <div class="ff" id="ff-mprov"><label for="f-mprov">Proveedor</label><input id="f-mprov" class="field" maxlength="100" value="${esc(m && m.provider ? m.provider : '')}" placeholder="openai"><div class="hint">Opcional. Máximo 100 caracteres.</div><div class="err" id="err-mprov"></div></div>
       ${m && m.origin !== 'manual' ? `<p class="cell-sub" style="margin:14px 0 0">Importado de <span class="mono">${esc(m.origin)}</span>. Al guardar se conservan el origen y la evidencia, y se vuelve a resolver contra el catálogo.</p>` : '<p class="cell-sub" style="margin:14px 0 0">Al guardar se resuelve contra el catálogo por su nombre normalizado.</p>'}`,
-      actions: [{ label: 'Cancelar' }, { label: 'Guardar', cls: 'flat', keepOpen: true, action: () => OW.modelSave(i) }] });
+      actions: [{ label: 'Cancelar' }, { label: 'Guardar', cls: 'flat', keepOpen: true, action: () => VigIA.modelSave(i) }] });
   };
-  OW.modelSave = (i) => {
+  VigIA.modelSave = (i) => {
     const name = document.getElementById('f-mname').value.trim(), provider = document.getElementById('f-mprov').value.trim();
     if (!name) return setErr('mname', 'Obligatorio.');
     if (formCtx.models.some((x, j) => j !== i && normM(x.name) === normM(name))) return setErr('mname', 'Este modelo ya está registrado en la aplicación.');
@@ -411,7 +422,7 @@
     const cid = resolveModel(name);
     snack(`Modelo ${name} guardado · ${cid ? `En catálogo (${cid})` : 'No está en el catálogo'}${formCtx.edit ? '' : ' · se guardará con la aplicación'}`);
   };
-  OW.modelDelete = (i) => {
+  VigIA.modelDelete = (i) => {
     const m = formCtx.models[i];
     dialog({ title: `¿Eliminar el modelo ${m.name} de ${appLabel()}?`, tone: 'error', body: '<p>El modelo dejará de figurar en la aplicación. Las alertas ya generadas se conservan con su componente y su evidencia.</p>',
       actions: [{ label: 'Cancelar' }, { label: 'Eliminar', cls: 'danger flat', action: () => { formCtx.models.splice(i, 1); modelsRefresh(); snack(`Modelo ${m.name} eliminado`); } }] });
@@ -446,8 +457,8 @@
     return [...seen.values()];
   }
   const tplOk = (cat) => D.templates.some((t) => t.category === cat && t.identifier === 'generico' && t.enabled);
-  const cfgError = (cat) => `<div class="result error" style="margin-top:16px">${icon('error', 'ico')}<div><b>Error de configuración</b><div>No hay ninguna plantilla activa <span class="mono">${cat} / generico</span>. Revísala en <a href="#/maestros/plantillas" onclick="OW.close()">Maestros › Plantillas de prompt</a>. No se ha procesado el archivo.</div></div></div>`;
-  OW.importForm = () => {
+  const cfgError = (cat) => `<div class="result error" style="margin-top:16px">${icon('error', 'ico')}<div><b>Error de configuración</b><div>No hay ninguna plantilla activa <span class="mono">${cat} / generico</span>. Revísala en <a href="#/maestros/plantillas" onclick="VigIA.close()">Maestros › Plantillas de prompt</a>. No se ha procesado el archivo.</div></div></div>`;
+  VigIA.importForm = () => {
     imp = { name: null, text: '', anon: null };
     dialog({ title: 'Importar archivo de configuración', wide: true, body: `
       <div class="banner warn" style="margin-bottom:16px">${icon('warning')}<div>${IMP_WARN}</div></div>
@@ -458,28 +469,28 @@
   function impStep(step, extra = '') {
     const body = document.getElementById('imp-body'), foot = document.getElementById('imp-foot');
     if (!body) return;
-    const cancel = '<button type="button" class="btn" onclick="OW.close()">Cancelar</button>';
+    const cancel = '<button type="button" class="btn" onclick="VigIA.close()">Cancelar</button>';
     if (step === 'pick') {
       body.innerHTML = `<div class="ff" id="ff-file"><label for="f-file">Archivo<span class="req">*</span></label>
-        <input id="f-file" type="file" class="field" style="height:auto;padding:8px" onchange="OW.impPick(this.files[0])">
+        <input id="f-file" type="file" class="field" style="height:auto;padding:8px" onchange="VigIA.impPick(this.files[0])">
         <div class="hint">Un único archivo .json, .env* (.env, .env.example, .env.production…) o .md, de hasta 1 MB.</div><div class="err" id="err-file"></div></div>
-        <div id="imp-sel" class="cell-sub" style="margin-top:8px">${imp.name ? `Seleccionado: <span class="mono">${esc(imp.name)}</span>` : 'Prototipo: <button type="button" class="btn" style="height:28px;padding:0 6px" onclick="OW.impSample(\'.env\')">usar .env de ejemplo</button> <button type="button" class="btn" style="height:28px;padding:0 6px" onclick="OW.impSample(\'config.json\')">usar config.json de ejemplo</button>'}</div>${extra}`;
-      foot.innerHTML = `${cancel}<button type="button" class="btn flat" ${imp.name ? '' : 'disabled'} onclick="OW.impAnon()">Anonimizar</button>`;
+        <div id="imp-sel" class="cell-sub" style="margin-top:8px">${imp.name ? `Seleccionado: <span class="mono">${esc(imp.name)}</span>` : 'Prototipo: <button type="button" class="btn" style="height:28px;padding:0 6px" onclick="VigIA.impSample(\'.env\')">usar .env de ejemplo</button> <button type="button" class="btn" style="height:28px;padding:0 6px" onclick="VigIA.impSample(\'config.json\')">usar config.json de ejemplo</button>'}</div>${extra}`;
+      foot.innerHTML = `${cancel}<button type="button" class="btn flat" ${imp.name ? '' : 'disabled'} onclick="VigIA.impAnon()">Anonimizar</button>`;
     } else if (step === 'busy') {
       body.innerHTML = `<div class="result info">${icon('sync', 'ico')}<div><b>${extra}</b><div>El archivo solo se procesa en memoria y no se guarda.</div></div></div>`;
       foot.innerHTML = `<button type="button" class="btn" disabled>Cancelar</button>`;
     } else if (step === 'anon') {
-      const hl = esc(imp.anon.text).replace(/xxxx/g, '<span class="ph" style="background:var(--ow-warning-soft);color:var(--ow-warning)">xxxx</span>');
+      const hl = esc(imp.anon.text).replace(/xxxx/g, '<span class="ph" style="background:var(--vigia-warning-soft);color:var(--vigia-warning)">xxxx</span>');
       body.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px"><span class="mono" style="font-weight:500">${esc(imp.name)}</span><span class="chip ${imp.anon.count ? 'warn' : 'ok'}">${imp.anon.count} valor${imp.anon.count === 1 ? '' : 'es'} sustituido${imp.anon.count === 1 ? '' : 's'} por xxxx</span><span class="cell-sub">Solo lectura · no se guarda</span></div>
         <pre class="code" style="max-height:300px" aria-label="Contenido anonimizado">${hl}</pre>${extra}`;
-      foot.innerHTML = `${cancel}<button type="button" class="btn flat" onclick="OW.impDetect()">${icon('search')}Detectar modelos</button>`;
+      foot.innerHTML = `${cancel}<button type="button" class="btn flat" onclick="VigIA.impDetect()">${icon('search')}Detectar modelos</button>`;
     } else if (step === 'done') {
       body.innerHTML = extra;
-      foot.innerHTML = '<button type="button" class="btn flat" onclick="OW.close()">Cerrar</button>';
+      foot.innerHTML = '<button type="button" class="btn flat" onclick="VigIA.close()">Cerrar</button>';
     }
   }
-  OW.impSample = (name) => { imp.name = name; imp.text = SAMPLES[name]; impStep('pick'); };
-  OW.impPick = (file) => {
+  VigIA.impSample = (name) => { imp.name = name; imp.text = SAMPLES[name]; impStep('pick'); };
+  VigIA.impPick = (file) => {
     imp.name = null; impStep('pick');
     if (!file) return;
     const okExt = /\.(json|md)$/i.test(file.name) || /^\.env(\..+)?$/i.test(file.name) || /\.env(\.[\w-]+)?$/i.test(file.name);
@@ -491,12 +502,12 @@
     rd.onload = () => { const t = String(rd.result); if (t.includes('\u0000')) return fail('El archivo no es de texto.'); if (!t.trim()) return fail('El archivo está vacío.'); imp.name = file.name; imp.text = t; impStep('pick'); };
     rd.readAsText(file);
   };
-  OW.impAnon = () => {
+  VigIA.impAnon = () => {
     if (!tplOk('anonimizacion-configuracion')) return impStep('pick', cfgError('anonimizacion-configuracion'));
     impStep('busy', 'Anonimizando…');
     setTimeout(() => { imp.anon = anonymize(imp.text); impStep('anon'); }, 900);
   };
-  OW.impDetect = () => {
+  VigIA.impDetect = () => {
     if (!tplOk('deteccion-modelos')) return impStep('anon', cfgError('deteccion-modelos'));
     impStep('busy', 'Detectando…');
     setTimeout(() => {
@@ -528,37 +539,37 @@
   const TOKEN_HINT = 'Token de GitHub de solo lectura (contents:read, metadata:read). Solo se ve mientras lo escribes: al guardar se almacena cifrado y no se podrá consultar de nuevo. Para cambiarlo habrá que introducir un token nuevo.';
   const tokenInput = (label) => `<div class="ff" id="ff-token" style="margin-bottom:16px"><label for="f-token">${label}<span class="req">*</span></label>
       <div style="position:relative"><input id="f-token" type="password" class="field mono" autocomplete="new-password" spellcheck="false" placeholder="github_pat_…" style="padding-right:44px">
-      <button type="button" class="icon-btn" id="tok-eye" aria-label="Mostrar token" aria-pressed="false" style="position:absolute;right:1px;top:1px;width:36px;height:36px" onclick="OW.tokVis()">${icon('eye', 'sm')}</button></div>
+      <button type="button" class="icon-btn" id="tok-eye" aria-label="Mostrar token" aria-pressed="false" style="position:absolute;right:1px;top:1px;width:36px;height:36px" onclick="VigIA.tokVis()">${icon('eye', 'sm')}</button></div>
       <div class="hint">${TOKEN_HINT}</div><div class="err" id="err-token"></div></div>`;
-  OW.tokVis = () => { const i = document.getElementById('f-token'), b = document.getElementById('tok-eye'); const show = i.type === 'password'; i.type = show ? 'text' : 'password'; b.setAttribute('aria-pressed', String(show)); b.setAttribute('aria-label', show ? 'Ocultar token' : 'Mostrar token'); };
-  OW.repoForm = (key, repo) => {
+  VigIA.tokVis = () => { const i = document.getElementById('f-token'), b = document.getElementById('tok-eye'); const show = i.type === 'password'; i.type = show ? 'text' : 'password'; b.setAttribute('aria-pressed', String(show)); b.setAttribute('aria-label', show ? 'Ocultar token' : 'Mostrar token'); };
+  VigIA.repoForm = (key, repo) => {
     const a = findApp(key); const x = repo ? D.repositories[repo] : null;
     const others = repo ? D.applications.filter((o) => o.key !== key && o.repos.includes(repo)).map((o) => o.key) : [];
     const tokenBlock = repo ? `<div class="ff" id="ff-token" style="margin-bottom:16px"><label>Token de acceso</label>
-        <div id="tok-box" style="display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--ow-border);border-radius:var(--ow-radius-sm);background:var(--ow-surface-2)">${icon('lock', 'sm')}
+        <div id="tok-box" style="display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--vigia-border);border-radius:var(--vigia-radius-sm);background:var(--vigia-surface-2)">${icon('lock', 'sm')}
           <div style="flex:1;min-width:0"><div class="mono">••••••••••••••••</div><div class="cell-sub">Configurado el ${fmt(x.tokenSetAt || '2026-09-20T09:00:00')} por ${esc(x.tokenSetBy || 'alejo@acme.com')}. No se puede consultar.</div></div>
-          <button type="button" class="btn stroked" onclick="OW.tokReplace()">Reemplazar token</button></div>
+          <button type="button" class="btn stroked" onclick="VigIA.tokReplace()">Reemplazar token</button></div>
         <div class="hint">Por seguridad el token no se muestra. Si lo reemplazas, el nuevo token sustituirá al actual al guardar.</div></div>`
       : `<div id="tok-wrap">${tokenInput('Token de acceso')}</div><div id="tok-shared" class="banner" style="display:none;margin-bottom:16px">${icon('lock')}<div>Este repositorio ya existe en el sistema y tiene un token configurado: se asociará con ese mismo token. Para cambiarlo, edita el repositorio y usa <b>Reemplazar token</b>.</div></div>`;
     dialog({ title: repo ? 'Editar repositorio' : `Agregar repositorio a ${a.name}`, body: `
-      <div class="ff" id="ff-repo" style="margin-bottom:16px"><label for="f-repo">Repositorio<span class="req">*</span></label><input id="f-repo" class="field mono" value="${esc(repo || '')}" ${repo ? 'disabled' : 'oninput="OW.repoCheck()"'} placeholder="owner/nombre"><div class="hint">${repo ? 'No editable una vez agregado.' + (others.length ? ` También pertenece a: ${others.join(', ')}.` : '') : 'Formato owner/nombre. Si ya existe en el sistema se asocia sin duplicarlo.'}</div><div class="err" id="err-repo"></div></div>
+      <div class="ff" id="ff-repo" style="margin-bottom:16px"><label for="f-repo">Repositorio<span class="req">*</span></label><input id="f-repo" class="field mono" value="${esc(repo || '')}" ${repo ? 'disabled' : 'oninput="VigIA.repoCheck()"'} placeholder="owner/nombre"><div class="hint">${repo ? 'No editable una vez agregado.' + (others.length ? ` También pertenece a: ${others.join(', ')}.` : '') : 'Formato owner/nombre. Si ya existe en el sistema se asocia sin duplicarlo.'}</div><div class="err" id="err-repo"></div></div>
       <div class="ff" id="ff-branch" style="margin-bottom:16px"><label for="f-branch">Rama</label><input id="f-branch" class="field mono" value="${esc(x && x.branch !== '—' && x.branch !== 'por defecto' ? x.branch : '')}" placeholder="rama por defecto"><div class="hint">Si no se indica se usa la rama por defecto del repositorio.</div><div class="err" id="err-branch"></div></div>
       ${tokenBlock}
       <div class="ff"><label class="toggle"><input type="checkbox" id="f-ractive" ${!x || x.active ? 'checked' : ''}><span class="track"></span>Activo</label><div class="hint">Solo se procesa si está activo y pertenece al menos a una aplicación activa.</div></div>`,
-      actions: [{ label: 'Cancelar' }, { label: repo ? 'Guardar' : 'Agregar', cls: 'flat', keepOpen: true, action: () => OW.repoSave(key, repo) }] });
+      actions: [{ label: 'Cancelar' }, { label: repo ? 'Guardar' : 'Agregar', cls: 'flat', keepOpen: true, action: () => VigIA.repoSave(key, repo) }] });
   };
-  OW.repoCheck = () => {
+  VigIA.repoCheck = () => {
     const n = document.getElementById('f-repo').value.trim(); const shared = !!D.repositories[n];
     document.getElementById('tok-wrap').style.display = shared ? 'none' : '';
     document.getElementById('tok-shared').style.display = shared ? '' : 'none';
   };
-  OW.tokReplace = () => {
+  VigIA.tokReplace = () => {
     const box = document.getElementById('ff-token');
-    box.outerHTML = tokenInput('Nuevo token de acceso').replace('<div class="err" id="err-token"></div></div>', '<div class="err" id="err-token"></div><button type="button" class="btn" style="margin-top:4px;padding:0 8px" onclick="OW.tokCancel()">No reemplazar</button></div>');
+    box.outerHTML = tokenInput('Nuevo token de acceso').replace('<div class="err" id="err-token"></div></div>', '<div class="err" id="err-token"></div><button type="button" class="btn" style="margin-top:4px;padding:0 8px" onclick="VigIA.tokCancel()">No reemplazar</button></div>');
     document.getElementById('f-token').focus();
   };
-  OW.tokCancel = () => { const r = document.querySelector('.dialog #f-repo').value; const k = D.applications.find((o) => o.repos.includes(r)).key; OW.repoForm(k, r); };
-  OW.repoSave = (key, repo) => {
+  VigIA.tokCancel = () => { const r = document.querySelector('.dialog #f-repo').value; const k = D.applications.find((o) => o.repos.includes(r)).key; VigIA.repoForm(k, r); };
+  VigIA.repoSave = (key, repo) => {
     const a = findApp(key);
     const name = repo || document.getElementById('f-repo').value.trim();
     const branch = document.getElementById('f-branch').value.trim();
@@ -598,9 +609,9 @@
       `<div class="kpis">${kpi('Librerías', t.libraries)}${kpi('Modelos', t.models)}${kpi('Proveedores', t.providers)}${kpi('Sin resolver', t.unresolved, 'Usos sin componente (ESP-05)', 'warn')}</div>
       <section class="card">
         <div class="filters">
-          <div class="search">${icon('search', 'sm')}<input class="field" placeholder="Buscar identificador, nombre o alias" value="${esc(catSt.q)}" oninput="OW.catF('q',this.value)" aria-label="Buscar"></div>
-          <select class="field" onchange="OW.catF('type',this.value)" aria-label="Tipo"><option value="">Tipo: todos</option>${['librería', 'modelo', 'proveedor'].map((x) => `<option ${catSt.type === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
-          <select class="field" onchange="OW.catF('active',this.value)" aria-label="Estado"><option value="">Estado: todos</option><option value="1">Activos</option><option value="0">Inactivos</option></select>
+          <div class="search">${icon('search', 'sm')}<input class="field" placeholder="Buscar identificador, nombre o alias" value="${esc(catSt.q)}" oninput="VigIA.catF('q',this.value)" aria-label="Buscar"></div>
+          <select class="field" onchange="VigIA.catF('type',this.value)" aria-label="Tipo"><option value="">Tipo: todos</option>${['librería', 'modelo', 'proveedor'].map((x) => `<option ${catSt.type === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
+          <select class="field" onchange="VigIA.catF('active',this.value)" aria-label="Estado"><option value="">Estado: todos</option><option value="1">Activos</option><option value="0">Inactivos</option></select>
           <span class="count" id="cat-count"></span>
         </div>
         <div class="table-wrap"><table class="t"><thead id="cat-head"></thead><tbody id="cat-body"></tbody></table></div>
@@ -612,15 +623,15 @@
       (!q || [c.id, c.name, ...c.aliases].some((x) => norm(x).replace(/[\s-]/g, '').includes(q)))).sort(cmp(catSt.sort, catSt.dir));
     document.getElementById('cat-count').textContent = `${rows.length} componentes`;
     document.getElementById('cat-head').innerHTML = `<tr>${sortTh(catSt, 'id', 'Identificador canónico', 'catS')}${sortTh(catSt, 'name', 'Nombre', 'catS')}${sortTh(catSt, 'type', 'Tipo', 'catS')}<th>Proveedor</th><th>Alias</th>${sortTh(catSt, 'usage', 'Apps que lo usan', 'catS', 'num')}<th>Estado</th></tr>`;
-    document.getElementById('cat-body').innerHTML = rows.map((c) => `<tr class="clickable ${c.active ? '' : 'dim'}" onclick="OW.catDetail('${c.id}')">
+    document.getElementById('cat-body').innerHTML = rows.map((c) => `<tr class="clickable ${c.active ? '' : 'dim'}" onclick="VigIA.catDetail('${c.id}')">
       <td class="mono">${esc(c.id)}</td><td class="cell-title">${esc(c.name)}</td><td><span class="tag">${c.type}</span></td>
       <td class="mono">${c.provider ? esc(c.provider.replace('provider:', '')) : '<span class="muted">—</span>'}</td>
       <td><div class="tags">${c.aliases.slice(0, 2).map((a) => `<span class="tag">${esc(a)}</span>`).join('')}${c.aliases.length > 2 ? `<span class="tag">+${c.aliases.length - 2}</span>` : ''}</div></td>
       <td class="num">${c.usage}</td><td>${c.active ? '<span class="chip ok">Activo</span>' : '<span class="chip">Inactivo</span>'}</td></tr>`).join('') || `<tr><td colspan="7" class="empty">Ningún componente coincide.</td></tr>`;
   }
-  OW.catF = (k, v) => { catSt[k] = v; catRefresh(); };
-  OW.catS = (k) => { catSt.dir = catSt.sort === k ? -catSt.dir : 1; catSt.sort = k; catRefresh(); };
-  OW.catDetail = (id) => {
+  VigIA.catF = (k, v) => { catSt[k] = v; catRefresh(); };
+  VigIA.catS = (k) => { catSt.dir = catSt.sort === k ? -catSt.dir : 1; catSt.sort = k; catRefresh(); };
+  VigIA.catDetail = (id) => {
     const c = D.catalog.find((x) => x.id === id);
     const apps = D.alerts.filter((a) => a.component === id).flatMap((a) => a.apps);
     drawer(esc(c.name), `<dl class="dl" style="grid-template-columns:150px 1fr">
@@ -640,14 +651,14 @@
     const n = { todas: D.alerts.length, criticas: D.alerts.filter((a) => a.priority === 'P1').length, sin: D.alerts.filter(isOpen).length };
     const events = [...new Set(D.alerts.map((a) => a.event))];
     return head('Alertas', 'Noticias clasificadas que afectan a componentes en uso, una por noticia y aplicación. La valoración individual (útil, ruido, resuelta) se hace desde Slack o CLI.',
-      `<button class="btn flat" id="al-mark" onclick="OW.alMark()" disabled>${icon('doneall')}Marcar revisadas</button>`) +
+      `<button class="btn flat" id="al-mark" onclick="VigIA.alMark()" disabled>${icon('doneall')}Marcar revisadas</button>`) +
       `<section class="card">
-        <div class="tabs" role="tablist">${[['todas', 'Todas', n.todas], ['criticas', 'Críticas', n.criticas], ['sin', 'Sin revisar', n.sin]].map(([k, l, c]) => `<button role="tab" aria-selected="${alSt.tab === k}" class="${alSt.tab === k ? 'active' : ''}" onclick="OW.alTab('${k}')">${l}<span class="n">${c}</span></button>`).join('')}</div>
+        <div class="tabs" role="tablist">${[['todas', 'Todas', n.todas], ['criticas', 'Críticas', n.criticas], ['sin', 'Sin revisar', n.sin]].map(([k, l, c]) => `<button role="tab" aria-selected="${alSt.tab === k}" class="${alSt.tab === k ? 'active' : ''}" onclick="VigIA.alTab('${k}')">${l}<span class="n">${c}</span></button>`).join('')}</div>
         <div class="filters">
-          <div class="search">${icon('search', 'sm')}<input class="field" placeholder="Buscar noticia o componente" value="${esc(alSt.q)}" oninput="OW.alF('q',this.value)" aria-label="Buscar"></div>
-          <select class="field" onchange="OW.alF('prio',this.value)" aria-label="Prioridad"><option value="">Prioridad: todas</option><option>P1</option><option>P2</option><option>P3</option></select>
-          <select class="field" onchange="OW.alF('event',this.value)" aria-label="Tipo de evento"><option value="">Tipo de evento: todos</option>${events.map((e) => `<option>${e}</option>`).join('')}</select>
-          <select class="field" onchange="OW.alF('app',this.value)" aria-label="Aplicación"><option value="">Aplicación: todas</option>${D.applications.filter((a) => a.active).map((a) => `<option value="${a.key}">${esc(a.name)}</option>`).join('')}</select>
+          <div class="search">${icon('search', 'sm')}<input class="field" placeholder="Buscar noticia o componente" value="${esc(alSt.q)}" oninput="VigIA.alF('q',this.value)" aria-label="Buscar"></div>
+          <select class="field" onchange="VigIA.alF('prio',this.value)" aria-label="Prioridad"><option value="">Prioridad: todas</option><option>P1</option><option>P2</option><option>P3</option></select>
+          <select class="field" onchange="VigIA.alF('event',this.value)" aria-label="Tipo de evento"><option value="">Tipo de evento: todos</option>${events.map((e) => `<option>${e}</option>`).join('')}</select>
+          <select class="field" onchange="VigIA.alF('app',this.value)" aria-label="Aplicación"><option value="">Aplicación: todas</option>${D.applications.filter((a) => a.active).map((a) => `<option value="${a.key}">${esc(a.name)}</option>`).join('')}</select>
         </div>
         <div class="table-wrap"><table class="t"><thead id="al-head"></thead><tbody id="al-body"></tbody></table></div>
         <div id="al-pager"></div>
@@ -662,9 +673,9 @@
   function alRefresh() {
     const all = alRows(); const rows = all.slice((alSt.page - 1) * alSt.size, alSt.page * alSt.size);
     const allSel = rows.length && rows.every((a) => alSt.sel.has(a.id));
-    document.getElementById('al-head').innerHTML = `<tr><th class="check"><input type="checkbox" aria-label="Seleccionar página" ${allSel ? 'checked' : ''} onclick="OW.alSelAll(this.checked)"></th>${sortTh(alSt, 'priority', 'Prioridad', 'alS')}<th>Noticia</th><th>Componente · evento</th><th>Alcance</th>${sortTh(alSt, 'detected', 'Detectada', 'alS')}<th>Estado</th></tr>`;
-    document.getElementById('al-body').innerHTML = rows.map((a) => `<tr class="clickable" onclick="OW.alDetail('${a.id}')">
-      <td class="check" onclick="event.stopPropagation()"><input type="checkbox" aria-label="Seleccionar ${a.id}" ${alSt.sel.has(a.id) ? 'checked' : ''} onclick="OW.alSel('${a.id}',this.checked)"></td>
+    document.getElementById('al-head').innerHTML = `<tr><th class="check"><input type="checkbox" aria-label="Seleccionar página" ${allSel ? 'checked' : ''} onclick="VigIA.alSelAll(this.checked)"></th>${sortTh(alSt, 'priority', 'Prioridad', 'alS')}<th>Noticia</th><th>Componente · evento</th><th>Alcance</th>${sortTh(alSt, 'detected', 'Detectada', 'alS')}<th>Estado</th></tr>`;
+    document.getElementById('al-body').innerHTML = rows.map((a) => `<tr class="clickable" onclick="VigIA.alDetail('${a.id}')">
+      <td class="check" onclick="event.stopPropagation()"><input type="checkbox" aria-label="Seleccionar ${a.id}" ${alSt.sel.has(a.id) ? 'checked' : ''} onclick="VigIA.alSel('${a.id}',this.checked)"></td>
       <td>${prio(a.priority)}</td>
       <td style="max-width:420px"><div class="cell-title">${esc(a.title)}</div><div class="tags" style="margin-top:4px"><span class="cell-sub mono">${esc(a.source)}</span>${a.flags.map((f) => `<span class="tag warn">${esc(f)}</span>`).join('')}</div></td>
       <td><div class="mono">${esc(a.component)}</div><div class="cell-sub">${esc(a.event)}${a.effective ? ` · efectiva ${fmtDay(a.effective)}` : ''}</div></td>
@@ -673,23 +684,23 @@
     document.getElementById('al-pager').innerHTML = pager(all.length, alSt, 'alP');
     const m = document.getElementById('al-mark'); m.disabled = !alSt.sel.size; m.innerHTML = `${icon('doneall')}Marcar revisadas${alSt.sel.size ? ` (${alSt.sel.size})` : ''}`;
   }
-  OW.alTab = (t) => { alSt.tab = t; alSt.page = 1; render(); };
-  OW.alF = (k, v) => { alSt[k] = v; alSt.page = 1; alRefresh(); };
-  OW.alS = (k) => { alSt.dir = alSt.sort === k ? -alSt.dir : (k === 'detected' ? -1 : 1); alSt.sort = k; alRefresh(); };
-  OW.alP = (d) => { alSt.page += d; alRefresh(); };
-  OW.alSel = (id, on) => { on ? alSt.sel.add(id) : alSt.sel.delete(id); alRefresh(); };
-  OW.alSelAll = (on) => { alRows().slice((alSt.page - 1) * alSt.size, alSt.page * alSt.size).forEach((a) => (on ? alSt.sel.add(a.id) : alSt.sel.delete(a.id))); alRefresh(); };
-  OW.alMark = () => {
+  VigIA.alTab = (t) => { alSt.tab = t; alSt.page = 1; render(); };
+  VigIA.alF = (k, v) => { alSt[k] = v; alSt.page = 1; alRefresh(); };
+  VigIA.alS = (k) => { alSt.dir = alSt.sort === k ? -alSt.dir : (k === 'detected' ? -1 : 1); alSt.sort = k; alRefresh(); };
+  VigIA.alP = (d) => { alSt.page += d; alRefresh(); };
+  VigIA.alSel = (id, on) => { on ? alSt.sel.add(id) : alSt.sel.delete(id); alRefresh(); };
+  VigIA.alSelAll = (on) => { alRows().slice((alSt.page - 1) * alSt.size, alSt.page * alSt.size).forEach((a) => (on ? alSt.sel.add(a.id) : alSt.sel.delete(a.id))); alRefresh(); };
+  VigIA.alMark = () => {
     const n = alSt.sel.size;
     dialog({ title: `Marcar ${n} alerta${n > 1 ? 's' : ''} como revisada${n > 1 ? 's' : ''}`, body: '<p>Equivale a ejecutar <span class="mono">rate-alert</span> sobre cada alerta seleccionada. La valoración útil / ruido / resuelta sigue haciéndose desde Slack o CLI.</p>',
       actions: [{ label: 'Cancelar' }, { label: 'Marcar revisadas', cls: 'flat', action: () => { D.alerts.forEach((a) => alSt.sel.has(a.id) && (a.status = 'revisada')); alSt.sel.clear(); render(); snack(`${n} alerta${n > 1 ? 's' : ''} marcada${n > 1 ? 's' : ''} como revisada${n > 1 ? 's' : ''}`); } }] });
   };
-  OW.alDetail = (id) => {
+  VigIA.alDetail = (id) => {
     const a = D.alerts.find((x) => x.id === id);
     drawer(`${prio(a.priority)} <span style="margin-left:8px">${a.id}</span>`, `<h3 style="margin:0 0 12px;font-size:16px">${esc(a.title)}</h3>
       <dl class="dl" style="grid-template-columns:150px 1fr">
         <dt>Componente</dt><dd class="mono">${esc(a.component)}</dd><dt>Tipo de evento</dt><dd>${esc(a.event)}</dd><dt>Severidad</dt><dd>${esc(a.severity)}</dd>
-        <dt>Fecha efectiva</dt><dd>${a.effective ? fmtDay(a.effective) : '—'}</dd><dt>Fuente</dt><dd><a href="#/maestros/fuentes/${a.source}" onclick="OW.close()">${esc(a.source)}</a></dd>
+        <dt>Fecha efectiva</dt><dd>${a.effective ? fmtDay(a.effective) : '—'}</dd><dt>Fuente</dt><dd><a href="#/maestros/fuentes/${a.source}" onclick="VigIA.close()">${esc(a.source)}</a></dd>
         <dt>Aplicaciones</dt><dd>${a.apps.join(', ')}</dd><dt>Repositorios</dt><dd>${a.repos.map((r) => `<div class="mono">${esc(r)}</div>`).join('')}</dd>
         <dt>Indicadores</dt><dd>${a.flags.length ? a.flags.map((f) => `<span class="tag warn">${esc(f)}</span>`).join(' ') : '—'}</dd>
         <dt>Detectada</dt><dd>${fmt(a.detected)}</dd><dt>Estado</dt><dd>${alertChip(a.status)}</dd></dl>
@@ -705,9 +716,9 @@
       `<div class="kpis">${kpi('Procesos ejecutados hoy', k.n)}${kpi('Correctos', k.ok)}${kpi('Con avisos', k.w, '', k.w ? 'warn' : '')}${kpi('Tiempo medio', dur(k.avg))}</div>
       <section class="card">
         <div class="filters">
-          <div class="search">${icon('search', 'sm')}<input class="field" placeholder="Buscar en el resumen" oninput="OW.acF('q',this.value)" aria-label="Buscar"></div>
-          <select class="field" onchange="OW.acF('proc',this.value)" aria-label="Proceso"><option value="">Proceso: todos</option>${Object.entries(D.processes).map(([k2, v]) => `<option value="${k2}">${v}</option>`).join('')}</select>
-          <select class="field" onchange="OW.acF('result',this.value)" aria-label="Resultado"><option value="">Resultado: todos</option><option value="ok">Correcto</option><option value="warning">Con avisos</option><option value="error">Error</option></select>
+          <div class="search">${icon('search', 'sm')}<input class="field" placeholder="Buscar en el resumen" oninput="VigIA.acF('q',this.value)" aria-label="Buscar"></div>
+          <select class="field" onchange="VigIA.acF('proc',this.value)" aria-label="Proceso"><option value="">Proceso: todos</option>${Object.entries(D.processes).map(([k2, v]) => `<option value="${k2}">${v}</option>`).join('')}</select>
+          <select class="field" onchange="VigIA.acF('result',this.value)" aria-label="Resultado"><option value="">Resultado: todos</option><option value="ok">Correcto</option><option value="warning">Con avisos</option><option value="error">Error</option></select>
           <span class="count" id="ac-count"></span>
         </div>
         <div class="table-wrap"><table class="t"><thead><tr><th>Proceso</th><th>Origen</th><th>Inicio</th><th class="num">Duración</th><th>Resultado</th><th>Resumen</th></tr></thead><tbody id="ac-body"></tbody></table></div>
@@ -719,14 +730,14 @@
     const all = D.runs.filter((r) => (!acSt.proc || r.process === acSt.proc) && (!acSt.result || r.result === acSt.result) && (!q || norm(r.summary).includes(q))).sort(cmp('start', -1));
     const rows = all.slice((acSt.page - 1) * acSt.size, acSt.page * acSt.size);
     document.getElementById('ac-count').textContent = `${all.length} ejecuciones`;
-    document.getElementById('ac-body').innerHTML = rows.map((r) => `<tr class="clickable" onclick="OW.acDetail('${r.id}')">
+    document.getElementById('ac-body').innerHTML = rows.map((r) => `<tr class="clickable" onclick="VigIA.acDetail('${r.id}')">
       <td><div class="cell-title">${esc(D.processes[r.process])}</div><div class="cell-sub mono">${r.process}</div></td><td>${r.origin}</td><td>${fmt(r.start)}</td><td class="num">${dur(r.dur)}</td><td>${runChip(r.result)}</td>
       <td style="max-width:420px"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.summary)}</div></td></tr>`).join('') || `<tr><td colspan="6" class="empty">Sin ejecuciones.</td></tr>`;
     document.getElementById('ac-pager').innerHTML = pager(all.length, acSt, 'acP');
   }
-  OW.acF = (k, v) => { acSt[k] = v; acSt.page = 1; acRefresh(); };
-  OW.acP = (d) => { acSt.page += d; acRefresh(); };
-  OW.acDetail = (id) => {
+  VigIA.acF = (k, v) => { acSt[k] = v; acSt.page = 1; acRefresh(); };
+  VigIA.acP = (d) => { acSt.page += d; acRefresh(); };
+  VigIA.acDetail = (id) => {
     const r = D.runs.find((x) => x.id === id);
     drawer(esc(D.processes[r.process]), `<dl class="dl" style="grid-template-columns:120px 1fr"><dt>Comando</dt><dd class="mono">${r.process}</dd><dt>Origen</dt><dd>${r.origin}</dd><dt>Inicio</dt><dd>${fmt(r.start)}</dd><dt>Duración</dt><dd>${dur(r.dur)}</dd><dt>Resultado</dt><dd>${runChip(r.result)}</dd></dl>
       <h3 style="font-size:14px;margin:20px 0 8px">Resumen de la ejecución</h3><pre class="code">${esc(r.summary.replace(/ · /g, '\n'))}</pre>`);
@@ -746,10 +757,10 @@
     return head('Fuentes de noticias', 'Feeds de proveedores y productos que alimentan la ingesta de noticias.', `<a class="btn flat" href="#/maestros/fuentes/nueva">${icon('add')}Nueva fuente</a>`) +
       `<section class="card">
         <div class="filters">
-          <div class="search">${icon('search', 'sm')}<input class="field" placeholder="Buscar por identificador, nombre o URL" value="${esc(srcSt.q)}" oninput="OW.srcF('q',this.value)" aria-label="Buscar"></div>
-          <select class="field" onchange="OW.srcF('type',this.value)" aria-label="Tipo"><option value="">Tipo: todos</option>${Object.entries(SRC_TYPES).map(([k, v]) => `<option value="${k}" ${srcSt.type === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
-          <select class="field" onchange="OW.srcF('status',this.value)" aria-label="Estado"><option value="">Estado: todos</option>${Object.entries(SRC_STATUS).map(([k, v]) => `<option value="${k}" ${srcSt.status === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select>
-          <select class="field" onchange="OW.srcF('enabled',this.value)" aria-label="Activa"><option value="">Activa: todas</option><option value="1" ${srcSt.enabled === '1' ? 'selected' : ''}>Sí</option><option value="0" ${srcSt.enabled === '0' ? 'selected' : ''}>No</option></select>
+          <div class="search">${icon('search', 'sm')}<input class="field" placeholder="Buscar por identificador, nombre o URL" value="${esc(srcSt.q)}" oninput="VigIA.srcF('q',this.value)" aria-label="Buscar"></div>
+          <select class="field" onchange="VigIA.srcF('type',this.value)" aria-label="Tipo"><option value="">Tipo: todos</option>${Object.entries(SRC_TYPES).map(([k, v]) => `<option value="${k}" ${srcSt.type === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+          <select class="field" onchange="VigIA.srcF('status',this.value)" aria-label="Estado"><option value="">Estado: todos</option>${Object.entries(SRC_STATUS).map(([k, v]) => `<option value="${k}" ${srcSt.status === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select>
+          <select class="field" onchange="VigIA.srcF('enabled',this.value)" aria-label="Activa"><option value="">Activa: todas</option><option value="1" ${srcSt.enabled === '1' ? 'selected' : ''}>Sí</option><option value="0" ${srcSt.enabled === '0' ? 'selected' : ''}>No</option></select>
           <span class="count" id="src-count"></span>
         </div>
         <div class="table-wrap"><table class="t"><thead id="src-head"></thead><tbody id="src-body"></tbody></table></div>
@@ -766,34 +777,34 @@
     document.getElementById('src-body').innerHTML = rows.map((s) => `<tr class="clickable ${s.enabled ? '' : 'dim'}" onclick="location.hash='#/maestros/fuentes/${s.code}'">
       <td class="mono">${esc(s.code)}</td><td class="cell-title">${esc(s.name)}</td><td>${SRC_TYPES[s.type]}</td><td class="num">${s.freq}</td>
       <td>${srcChip(s.status)}</td><td>${s.enabled ? 'Sí' : 'No'}</td><td><div>${fmt(s.updated)}</div><div class="cell-sub">${esc(s.updatedBy)}</div></td>
-      <td class="act" onclick="event.stopPropagation()"><button class="icon-btn" aria-label="Acciones de ${esc(s.code)}" onclick="OW.srcMenu(event,'${s.code}')">${icon('more')}</button></td></tr>`).join('') ||
+      <td class="act" onclick="event.stopPropagation()"><button class="icon-btn" aria-label="Acciones de ${esc(s.code)}" onclick="VigIA.srcMenu(event,'${s.code}')">${icon('more')}</button></td></tr>`).join('') ||
       `<tr><td colspan="8" class="empty">Ninguna fuente coincide con la búsqueda.</td></tr>`;
     document.getElementById('src-pager').innerHTML = pager(all.length, srcSt, 'srcP');
   }
-  OW.srcF = (k, v) => { srcSt[k] = v; srcSt.page = 1; srcRefresh(); };
-  OW.srcS = (k) => { srcSt.dir = srcSt.sort === k ? -srcSt.dir : 1; srcSt.sort = k; srcRefresh(); };
-  OW.srcP = (d) => { srcSt.page += d; srcRefresh(); };
-  OW.srcMenu = (ev, code) => {
+  VigIA.srcF = (k, v) => { srcSt[k] = v; srcSt.page = 1; srcRefresh(); };
+  VigIA.srcS = (k) => { srcSt.dir = srcSt.sort === k ? -srcSt.dir : 1; srcSt.sort = k; srcRefresh(); };
+  VigIA.srcP = (d) => { srcSt.page += d; srcRefresh(); };
+  VigIA.srcMenu = (ev, code) => {
     const s = findSrc(code);
-    OW.menu(ev, [
+    VigIA.menu(ev, [
       { label: 'Ver detalle', icon: 'eye', action: () => (location.hash = `#/maestros/fuentes/${code}`) },
       { label: 'Editar', icon: 'edit', action: () => (location.hash = `#/maestros/fuentes/${code}/editar`) },
-      { label: s.enabled ? 'Desactivar' : 'Activar', icon: 'power', action: () => OW.srcToggle(code) },
-      { label: 'Validar ahora', icon: 'check', action: () => OW.srcValidate(code) }, '-',
-      { label: 'Eliminar', icon: 'delete', danger: true, action: () => OW.srcDelete(code) },
+      { label: s.enabled ? 'Desactivar' : 'Activar', icon: 'power', action: () => VigIA.srcToggle(code) },
+      { label: 'Validar ahora', icon: 'check', action: () => VigIA.srcValidate(code) }, '-',
+      { label: 'Eliminar', icon: 'delete', danger: true, action: () => VigIA.srcDelete(code) },
     ]);
   };
   const touch = (o) => { o.updated = nowIso(); o.updatedBy = D.user.email; };
-  OW.srcToggle = (code) => { const s = findSrc(code); s.enabled = !s.enabled; touch(s); render(); snack(`Fuente ${code} ${s.enabled ? 'activada' : 'desactivada'}`); };
-  OW.srcValidate = (code) => {
+  VigIA.srcToggle = (code) => { const s = findSrc(code); s.enabled = !s.enabled; touch(s); render(); snack(`Fuente ${code} ${s.enabled ? 'activada' : 'desactivada'}`); };
+  VigIA.srcValidate = (code) => {
     const s = findSrc(code); snack(`Validando ${code}…`);
     setTimeout(() => { const r = feedCheck(s.url); s.status = r.ok ? 'ok' : 'error'; s.lastError = r.error; render(); snack(r.ok ? `${code}: feed válido · Operativa` : `${code}: ${r.error} · En error`); }, 900);
   };
-  OW.srcDelete = (code) => {
+  VigIA.srcDelete = (code) => {
     const s = findSrc(code);
     if (s.news > 0) {
       dialog({ title: 'No se puede eliminar la fuente', tone: 'warn', body: `<p>La fuente <b class="mono">${esc(code)}</b> tiene <b>${s.news} noticias asociadas</b> y no puede eliminarse para conservar el histórico.</p><p>Puedes desactivarla: dejará de consultarse, pero se conservará con sus noticias.</p>`,
-        actions: [{ label: 'Cancelar' }, ...(s.enabled ? [{ label: 'Desactivar fuente', cls: 'flat', action: () => OW.srcToggle(code) }] : [])] });
+        actions: [{ label: 'Cancelar' }, ...(s.enabled ? [{ label: 'Desactivar fuente', cls: 'flat', action: () => VigIA.srcToggle(code) }] : [])] });
       return;
     }
     dialog({ title: '¿Eliminar la fuente?', tone: 'error', body: `<p>Se eliminará <b class="mono">${esc(code)}</b> de forma definitiva. No tiene noticias asociadas.</p>`,
@@ -806,9 +817,9 @@
     const usesOwn = own && own.enabled;
     const personalize = own ? `#/maestros/plantillas/vigilancia/${code}/editar` : `#/maestros/plantillas/nueva?categoria=vigilancia&identificador=${code}`;
     return head(`${esc(s.name)} ${srcChip(s.status)}`, `<span class="mono">${esc(s.code)}</span>${s.enabled ? '' : ' · <b>Desactivada</b>'}`,
-      `<button class="btn stroked" onclick="OW.srcValidate('${code}')">${icon('check')}Validar ahora</button>
-       <button class="btn stroked" onclick="OW.srcToggle('${code}')">${icon('power')}${s.enabled ? 'Desactivar' : 'Activar'}</button>
-       <button class="btn stroked danger" onclick="OW.srcDelete('${code}')">${icon('delete')}Eliminar</button>
+      `<button class="btn stroked" onclick="VigIA.srcValidate('${code}')">${icon('check')}Validar ahora</button>
+       <button class="btn stroked" onclick="VigIA.srcToggle('${code}')">${icon('power')}${s.enabled ? 'Desactivar' : 'Activar'}</button>
+       <button class="btn stroked danger" onclick="VigIA.srcDelete('${code}')">${icon('delete')}Eliminar</button>
        <a class="btn flat" href="#/maestros/fuentes/${code}/editar">${icon('edit')}Editar</a>`, ['#/maestros/fuentes', 'Fuentes de noticias']) +
       (s.status === 'error' ? `<div class="banner warn">${icon('warning')}<div>La última validación falló: <b>${esc(s.lastError || 'error desconocido')}</b>. Corrige la URL y guarda, o pulsa <b>Validar ahora</b>.</div></div>` : '') +
       `<div class="grid-3-1">
@@ -825,7 +836,7 @@
             <p style="margin:0 0 6px">${usesOwn ? 'Usa su <b>plantilla propia</b>:' : 'Usa la <b>plantilla genérica</b> de la categoría:'}</p>
             <p class="mono" style="margin:0 0 4px">${usesOwn ? `vigilancia / ${esc(code)} · v${own.version}` : `vigilancia / generico · v${generic.version}`}</p>
             ${own && !own.enabled ? `<p class="cell-sub" style="margin:0 0 4px">Tiene una plantilla propia desactivada (v${own.version}).</p>` : ''}
-            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"><button type="button" class="btn flat" onclick="OW.ptOpen('${code}')">${icon('play')}Probar prompt</button><a class="btn stroked" href="${personalize}">${icon('edit')}Personalizar</a>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"><button type="button" class="btn flat" onclick="VigIA.ptOpen('${code}')">${icon('play')}Probar prompt</button><a class="btn stroked" href="${personalize}">${icon('edit')}Personalizar</a>
             <a class="btn" href="#/maestros/plantillas/vigilancia/${usesOwn ? code : 'generico'}">Ver plantilla</a></div>
             <p class="cell-sub" style="margin:10px 0 0">Probar prompt evalúa el prompt con las noticias reales del feed, sin guardar nada.</p></div></section>
           <section class="card"><div class="card-head"><h2>Auditoría</h2></div><div class="card-body"><dl class="dl" style="grid-template-columns:120px 1fr">
@@ -851,7 +862,7 @@
     if (own && own.enabled) return { t: own, own: true };
     return { t: g, own: false, why: own ? 'disabled' : 'missing' };
   }
-  OW.ptOpen = (code) => {
+  VigIA.ptOpen = (code) => {
     if (code) {
       const s = findSrc(code);
       ptDraft = { src: { ...s }, back: `#/maestros/fuentes/${code}`, backLabel: 'Detalle de la fuente', form: false, saved: true };
@@ -884,9 +895,9 @@
           </div></section>
           <section class="card"><div class="card-body">
             <div class="ff" id="ff-ptn"><label for="f-ptn">Noticias a evaluar</label>
-              <input id="f-ptn" type="number" min="1" max="${PT_MAX}" class="field" value="${ptSt.n}" ${ptSt.running ? 'disabled' : ''} oninput="OW.ptN(this.value)" style="width:120px">
+              <input id="f-ptn" type="number" min="1" max="${PT_MAX}" class="field" value="${ptSt.n}" ${ptSt.running ? 'disabled' : ''} oninput="VigIA.ptN(this.value)" style="width:120px">
               <div class="hint" id="pt-est"></div><div class="err" id="err-ptn"></div></div>
-            <button type="button" class="btn flat" id="pt-run" style="width:100%;margin-top:16px" ${ptSt.running ? 'disabled' : ''} onclick="OW.ptRun()">${icon('play')}${ptSt.results || ptSt.fail ? 'Volver a evaluar' : 'Evaluar'}</button>
+            <button type="button" class="btn flat" id="pt-run" style="width:100%;margin-top:16px" ${ptSt.running ? 'disabled' : ''} onclick="VigIA.ptRun()">${icon('play')}${ptSt.results || ptSt.fail ? 'Volver a evaluar' : 'Evaluar'}</button>
             <div class="banner" style="margin:16px 0 0">${icon('info')}<div>La prueba no guarda nada: ni la fuente, ni noticias, ni clasificaciones.</div></div>
           </div></section>
         </aside>
@@ -898,7 +909,7 @@
     const el = document.getElementById('pt-est'); if (!el) return;
     el.innerHTML = `Las más recientes que pasan los filtros. De 1 a ${PT_MAX}; por defecto 10. Consumo estimado: ${(ptSt.n * 2).toLocaleString('es')}.000–${(ptSt.n * 6).toLocaleString('es')}.000 tokens de entrada.`;
   }
-  OW.ptN = (v) => {
+  VigIA.ptN = (v) => {
     const n = Number(v); const ok = Number.isInteger(n) && n >= 1 && n <= PT_MAX;
     setErr('ptn', ok ? '' : `Debe ser un número entero entre 1 y ${PT_MAX}.`);
     document.getElementById('pt-run').disabled = !ok; if (ok) { ptSt.n = n; ptEstimate(); }
@@ -906,7 +917,7 @@
   const pct = (c) => `${Math.round(c * 100)} %`;
   function ptCard(x, i) {
     let status, body;
-    if (x.err) { status = '<span class="chip error">Error de clasificación</span>'; body = `<p style="margin:8px 0 0;color:var(--ow-danger);font-size:13px">${esc(x.err)}</p>`; }
+    if (x.err) { status = '<span class="chip error">Error de clasificación</span>'; body = `<p style="margin:8px 0 0;color:var(--vigia-danger);font-size:13px">${esc(x.err)}</p>`; }
     else if (x.nr) { status = '<span class="chip">No relevante</span>'; body = `<p class="cell-sub" style="margin:8px 0 0">${esc(x.nr)}</p>`; }
     else {
       const r = x.r; const low = r.confidence < 0.5;
@@ -916,11 +927,11 @@
         <dt>Tipo de evento</dt><dd>${esc(r.event)}</dd>
         <dt>Severidad</dt><dd><span class="chip plain ${SEV_CHIP[r.severity]}">${esc(r.severity)}</span></dd>
         <dt>Fecha efectiva</dt><dd>${r.effective ? fmtDay(r.effective) : '<span class="muted">—</span>'}</dd>
-        <dt>Confianza</dt><dd style="display:flex;align-items:center;gap:10px"><span class="bar" style="width:120px"><span style="width:${r.confidence * 100}%;background:${low ? 'var(--ow-warning)' : 'var(--ow-success)'}"></span></span>${pct(r.confidence)}</dd>
+        <dt>Confianza</dt><dd style="display:flex;align-items:center;gap:10px"><span class="bar" style="width:120px"><span style="width:${r.confidence * 100}%;background:${low ? 'var(--vigia-warning)' : 'var(--vigia-success)'}"></span></span>${pct(r.confidence)}</dd>
         <dt>Resumen</dt><dd>${esc(r.summary)}</dd></dl>`;
     }
     const short = x.short ? ` · <span class="chip plain warn" title="El feed solo trae un extracto breve: la clasificación puede ser menos fiable." style="height:20px;font-size:11px">Contenido corto</span>` : '';
-    return `<article style="padding:14px 0;border-top:${i ? '1px solid var(--ow-border)' : '0'}">
+    return `<article style="padding:14px 0;border-top:${i ? '1px solid var(--vigia-border)' : '0'}">
       <div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-start"><div style="flex:1 1 260px;min-width:0"><div class="cell-title">${esc(x.title)}</div><div class="cell-sub">${fmtDay(x.date)}${short}</div></div>${status}</div>${body}</article>`;
   }
   function ptRender() {
@@ -934,9 +945,9 @@
     const k = { ok: rs.filter((x) => x.r && x.r.confidence >= 0.5).length, rev: rs.filter((x) => x.r && x.r.confidence < 0.5).length, nr: rs.filter((x) => x.nr).length, err: rs.filter((x) => x.err).length };
     sum.innerHTML = `${rs.length}${ptSt.running ? ` de ${ptSt.total}` : ''} evaluadas · ${k.ok} clasificadas · ${k.rev} revisar · ${k.nr} no relevantes · ${k.err} errores`;
     out.innerHTML = `<p class="cell-sub" style="margin:0 0 8px">${ptSt.fetched} noticias descargadas · ${ptSt.passed} pasan los filtros · se evalúan las ${ptSt.total} más recientes.</p>` +
-      (ptSt.running ? `<div class="result info" style="margin-bottom:8px">${icon('sync', 'ico')}<div><b>Evaluando ${rs.length + 1} de ${ptSt.total}…</b><div class="bar" style="margin-top:8px;width:240px"><span style="width:${(rs.length / ptSt.total) * 100}%;background:var(--ow-primary)"></span></div></div></div>` : '') + rs.map(ptCard).join('');
+      (ptSt.running ? `<div class="result info" style="margin-bottom:8px">${icon('sync', 'ico')}<div><b>Evaluando ${rs.length + 1} de ${ptSt.total}…</b><div class="bar" style="margin-top:8px;width:240px"><span style="width:${(rs.length / ptSt.total) * 100}%;background:var(--vigia-primary)"></span></div></div></div>` : '') + rs.map(ptCard).join('');
   }
-  OW.ptRun = () => {
+  VigIA.ptRun = () => {
     const s = ptDraft.src; const here = () => location.hash === '#/maestros/fuentes/probar-prompt';
     Object.assign(ptSt, { results: null, running: true, total: 0, fail: null });
     render();
@@ -971,11 +982,11 @@
     formCtx = { kind: 'source', edit, orig: s };
     const ff = (id, label, req, control, hint, cls = '') => `<div class="ff ${cls}" id="ff-${id}"><label for="f-${id}">${label}${req ? '<span class="req">*</span>' : ''}</label>${control}<div class="hint">${hint}</div><div class="err" id="err-${id}"></div></div>`;
     return head(edit ? `Editar fuente` : 'Nueva fuente', edit ? `<span class="mono">${esc(code)}</span>` : 'Los campos con * son obligatorios.', '', edit ? [`#/maestros/fuentes/${code}`, 'Detalle de la fuente'] : ['#/maestros/fuentes', 'Fuentes de noticias']) +
-      `<form class="card" onsubmit="event.preventDefault();OW.srcSave()" novalidate>
+      `<form class="card" onsubmit="event.preventDefault();VigIA.srcSave()" novalidate>
         <div class="card-body"><div class="form">
           ${ff('code', 'Identificador', true, `<input id="f-code" class="field mono" value="${esc(v.code)}" ${edit ? 'disabled' : ''} placeholder="langchain-releases" maxlength="64">`, edit ? 'No editable una vez creada la fuente.' : 'Formato slug: minúsculas, números y guiones.')}
           ${ff('name', 'Nombre', true, `<input id="f-name" class="field" value="${esc(v.name)}" maxlength="200">`, 'Máximo 200 caracteres.')}
-          ${ff('type', 'Tipo', true, `<select id="f-type" class="field" style="width:100%" onchange="OW.srcTypeChange()">${Object.entries(SRC_TYPES).map(([k, l]) => `<option value="${k}" ${v.type === k ? 'selected' : ''}>${l}</option>`).join('')}</select>`, 'Determina el adaptador de la ingesta.')}
+          ${ff('type', 'Tipo', true, `<select id="f-type" class="field" style="width:100%" onchange="VigIA.srcTypeChange()">${Object.entries(SRC_TYPES).map(([k, l]) => `<option value="${k}" ${v.type === k ? 'selected' : ''}>${l}</option>`).join('')}</select>`, 'Determina el adaptador de la ingesta.')}
           ${ff('freq', 'Frecuencia de consulta (horas)', true, `<input id="f-freq" type="number" min="1" max="720" class="field" value="${v.freq}">`, 'Entre 1 y 720. Por defecto 24.')}
           ${ff('url', 'URL', true, `<input id="f-url" class="field mono" value="${esc(v.url)}" placeholder="https://…">`, '<span id="url-hint"></span>', 'full')}
           ${ff('include', 'Filtro de inclusión', false, `<input id="f-include" class="field mono" value="${esc(v.include)}" maxlength="500" placeholder="Expresión regular sobre el título">`, 'Si se informa, solo se ingieren las entradas cuyo título coincide.')}
@@ -984,7 +995,7 @@
           <div class="ff" id="ff-pre"><label class="toggle"><input type="checkbox" id="f-pre" ${v.pre ? 'checked' : ''}><span class="track"></span>Incluir prereleases</label><div class="hint">alpha, beta, rc, dev, next. Por defecto no se ingieren.</div></div>
           <div class="full" id="test-result" aria-live="polite"></div>
         </div></div>
-        <div class="form-actions"><div class="left" style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn stroked" onclick="OW.srcTest()">${icon('play')}Probar feed</button><button type="button" class="btn stroked" onclick="OW.ptOpen()">${icon('play')}Probar prompt</button></div>
+        <div class="form-actions"><div class="left" style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn stroked" onclick="VigIA.srcTest()">${icon('play')}Probar feed</button><button type="button" class="btn stroked" onclick="VigIA.ptOpen()">${icon('play')}Probar prompt</button></div>
           <a class="btn" href="${edit ? `#/maestros/fuentes/${code}` : '#/maestros/fuentes'}">Cancelar</a><button type="submit" class="btn flat">Guardar</button></div>
       </form>`;
   }
@@ -993,7 +1004,7 @@
     github_releases: [/^https:\/\/github\.com\/[^/\s]+\/[^/\s]+\/releases\.atom$/, 'Patrón: https://github.com/{owner}/{repo}/releases.atom'],
     pypi_releases: [/^https:\/\/pypi\.org\/rss\/project\/[^/\s]+\/releases\.xml$/, 'Patrón: https://pypi.org/rss/project/{paquete}/releases.xml'],
   };
-  OW.srcTypeChange = () => {
+  VigIA.srcTypeChange = () => {
     const t = document.getElementById('f-type').value;
     document.getElementById('ff-pre').style.display = t === 'rss_atom' ? 'none' : '';
     document.getElementById('url-hint').textContent = URL_PATTERNS[t][1];
@@ -1016,7 +1027,7 @@
     ['code', 'name', 'url', 'freq', 'include', 'exclude'].forEach((k) => setErr(k, e[k]));
     return Object.keys(e).length === 0;
   }
-  OW.srcTest = () => {
+  VigIA.srcTest = () => {
     const v = readSrcForm(); const box = document.getElementById('test-result');
     if (!v.url || !URL_PATTERNS[v.type][0].test(v.url)) { setErr('url', `Introduce una URL válida para probar. ${URL_PATTERNS[v.type][1]}`); box.innerHTML = ''; return; }
     setErr('url'); box.innerHTML = `<div class="result info">${icon('sync', 'ico')}<div>Probando el feed… (no se guarda nada)</div></div>`;
@@ -1028,14 +1039,14 @@
       box.innerHTML = `<div class="result ok">${icon('check', 'ico')}<div><b>Feed válido</b><dl><dt>Título del feed</dt><dd>${esc(title)}</dd><dt>Entradas</dt><dd>${total}</dd><dt>Pasan los filtros</dt><dd>${pass} de ${total}</dd><dt>Última entrada</dt><dd>${fmt('2026-10-02T21:14:00')}</dd></dl></div></div>`;
     }, 800);
   };
-  OW.srcSave = (force) => {
+  VigIA.srcSave = (force) => {
     const v = readSrcForm(); if (!validateSrc(v)) { document.querySelector('.ff.invalid .field')?.focus(); return; }
     const { edit, orig } = formCtx;
     const revalidate = !edit || orig.url !== v.url || orig.type !== v.type;
     const check = revalidate ? feedCheck(v.url) : { ok: orig.status !== 'error' };
     if (revalidate && !check.ok && !force) {
       dialog({ title: 'El feed no es válido', tone: 'warn', body: `<p>Al comprobar la URL se ha obtenido este error:</p><pre class="code">${esc(check.error)}</pre><p style="margin-top:12px">Puedes guardar igualmente (la fuente quedará <b>En error</b>) o volver al formulario para corregirla.</p>`,
-        actions: [{ label: 'Corregir', action: () => document.getElementById('f-url').focus() }, { label: 'Guardar igualmente', cls: 'flat', action: () => OW.srcSave(true) }] });
+        actions: [{ label: 'Corregir', action: () => document.getElementById('f-url').focus() }, { label: 'Guardar igualmente', cls: 'flat', action: () => VigIA.srcSave(true) }] });
       return;
     }
     const data = { ...v, freq: Number(v.freq), pre: v.type === 'rss_atom' ? false : v.pre };
@@ -1057,8 +1068,8 @@
     return head('Plantillas de prompt', 'Prompts para los procesos con LLM, por categoría e identificador. Cada categoría tiene una plantilla <span class="mono">generico</span> de respaldo.', `<a class="btn flat" href="#/maestros/plantillas/nueva">${icon('add')}Nueva plantilla</a>`) +
       `<section class="card">
         <div class="filters">
-          <div class="search">${icon('search', 'sm')}<input class="field" placeholder="Buscar por categoría, identificador o nombre" value="${esc(tpSt.q)}" oninput="OW.tpF('q',this.value)" aria-label="Buscar"></div>
-          <select class="field" onchange="OW.tpF('cat',this.value)" aria-label="Categoría"><option value="">Categoría: todas</option>${cats.map((c) => `<option ${tpSt.cat === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
+          <div class="search">${icon('search', 'sm')}<input class="field" placeholder="Buscar por categoría, identificador o nombre" value="${esc(tpSt.q)}" oninput="VigIA.tpF('q',this.value)" aria-label="Buscar"></div>
+          <select class="field" onchange="VigIA.tpF('cat',this.value)" aria-label="Categoría"><option value="">Categoría: todas</option>${cats.map((c) => `<option ${tpSt.cat === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
           <span class="count" id="tp-count"></span>
         </div>
         <div class="table-wrap"><table class="t"><thead id="tp-head"></thead><tbody id="tp-body"></tbody></table></div>
@@ -1079,23 +1090,23 @@
         <td class="mono">${esc(t.category)}</td><td><span class="mono">${esc(t.identifier)}</span> ${gen ? `<span class="tag" title="Plantilla de respaldo de la categoría">${icon('star', 'sm')} Respaldo</span>` : ''}</td>
         <td class="cell-title">${esc(t.name)}</td><td class="num">v${t.version}</td><td>${t.enabled ? 'Sí' : 'No'}</td>
         <td><div>${fmt(t.updated)}</div><div class="cell-sub">${esc(t.updatedBy)}</div></td>
-        <td class="act" onclick="event.stopPropagation()"><button class="icon-btn" aria-label="Acciones" onclick="OW.tpMenu(event,'${t.category}','${t.identifier}')">${icon('more')}</button></td></tr>`;
+        <td class="act" onclick="event.stopPropagation()"><button class="icon-btn" aria-label="Acciones" onclick="VigIA.tpMenu(event,'${t.category}','${t.identifier}')">${icon('more')}</button></td></tr>`;
     }).join('') || `<tr><td colspan="7" class="empty">Ninguna plantilla coincide.</td></tr>`;
   }
-  OW.tpF = (k, v) => { tpSt[k] = v; tpRefresh(); };
-  OW.tpS = (k) => { tpSt.dir = tpSt.sort === k ? -tpSt.dir : 1; tpSt.sort = k; tpRefresh(); };
-  OW.tpMenu = (ev, c, i) => {
+  VigIA.tpF = (k, v) => { tpSt[k] = v; tpRefresh(); };
+  VigIA.tpS = (k) => { tpSt.dir = tpSt.sort === k ? -tpSt.dir : 1; tpSt.sort = k; tpRefresh(); };
+  VigIA.tpMenu = (ev, c, i) => {
     const t = findTpl(c, i);
-    OW.menu(ev, [
+    VigIA.menu(ev, [
       { label: 'Ver detalle', icon: 'eye', action: () => (location.hash = `#/maestros/plantillas/${c}/${i}`) },
       { label: 'Editar', icon: 'edit', action: () => (location.hash = `#/maestros/plantillas/${c}/${i}/editar`) },
-      { label: t.enabled ? 'Desactivar' : 'Activar', icon: 'power', action: () => OW.tpToggle(c, i) }, '-',
-      { label: 'Eliminar', icon: 'delete', danger: true, action: () => OW.tpDelete(c, i) },
+      { label: t.enabled ? 'Desactivar' : 'Activar', icon: 'power', action: () => VigIA.tpToggle(c, i) }, '-',
+      { label: 'Eliminar', icon: 'delete', danger: true, action: () => VigIA.tpDelete(c, i) },
     ]);
   };
   const noFallback = (c) => dialog({ title: 'Acción no permitida', tone: 'error', body: `<p>La categoría <b class="mono">${esc(c)}</b> se quedaría sin plantilla de respaldo. Debe existir siempre una plantilla <span class="mono">generico</span> activa por categoría.</p>`, actions: [{ label: 'Entendido', cls: 'flat' }] });
-  OW.tpToggle = (c, i) => { const t = findTpl(c, i); if (t.enabled && onlyGeneric(t)) return noFallback(c); t.enabled = !t.enabled; touch(t); render(); snack(`Plantilla ${c} / ${i} ${t.enabled ? 'activada' : 'desactivada'}`); };
-  OW.tpDelete = (c, i) => {
+  VigIA.tpToggle = (c, i) => { const t = findTpl(c, i); if (t.enabled && onlyGeneric(t)) return noFallback(c); t.enabled = !t.enabled; touch(t); render(); snack(`Plantilla ${c} / ${i} ${t.enabled ? 'activada' : 'desactivada'}`); };
+  VigIA.tpDelete = (c, i) => {
     const t = findTpl(c, i); if (onlyGeneric(t)) return noFallback(c);
     dialog({ title: '¿Eliminar la plantilla?', tone: 'error', body: `<p>Se eliminará <b class="mono">${esc(c)} / ${esc(i)}</b> con su historial de versiones. ${c === 'vigilancia' ? 'Las fuentes que la usaban pasarán a usar la plantilla genérica.' : ''}</p>`,
       actions: [{ label: 'Cancelar' }, { label: 'Eliminar', cls: 'danger flat', action: () => { D.templates.splice(D.templates.indexOf(t), 1); location.hash = '#/maestros/plantillas'; snack('Plantilla eliminada'); } }] });
@@ -1104,8 +1115,8 @@
   function viewTemplateDetail(c, i) {
     const t = findTpl(c, i); if (!t) return notFound();
     return head(esc(t.name), `<span class="mono">${esc(c)} / ${esc(i)}</span> · versión ${t.version} · ${t.enabled ? 'Activa' : '<b>Desactivada</b>'}`,
-      `<button class="btn stroked" onclick="OW.tpToggle('${c}','${i}')">${icon('power')}${t.enabled ? 'Desactivar' : 'Activar'}</button>
-       <button class="btn stroked danger" onclick="OW.tpDelete('${c}','${i}')">${icon('delete')}Eliminar</button>
+      `<button class="btn stroked" onclick="VigIA.tpToggle('${c}','${i}')">${icon('power')}${t.enabled ? 'Desactivar' : 'Activar'}</button>
+       <button class="btn stroked danger" onclick="VigIA.tpDelete('${c}','${i}')">${icon('delete')}Eliminar</button>
        <a class="btn flat" href="#/maestros/plantillas/${c}/${i}/editar">${icon('edit')}Editar</a>`, ['#/maestros/plantillas', 'Plantillas de prompt']) +
       `<div class="grid-3-1">
         <div class="stack">
@@ -1136,9 +1147,9 @@
     return head(edit ? 'Editar plantilla' : 'Nueva plantilla', edit ? `<span class="mono">${esc(c)} / ${esc(i)}</span> · al guardar un cambio de texto se crea la versión ${t.version + 1}` : 'Los campos con * son obligatorios.', '',
       edit ? [`#/maestros/plantillas/${c}/${i}`, 'Detalle de la plantilla'] : ['#/maestros/plantillas', 'Plantillas de prompt']) +
       (query.get('identificador') && !edit ? `<div class="banner">${icon('info')}<div>Vienes de <b>Personalizar</b> en la fuente <a class="mono" href="#/maestros/fuentes/${esc(v.identifier)}">${esc(v.identifier)}</a>: se proponen la categoría <span class="mono">vigilancia</span> y el identificador de la fuente.</div></div>` : '') +
-      `<form class="card" onsubmit="event.preventDefault();OW.tpSave()" novalidate><div class="card-body"><div class="form">
-        ${ff('cat', 'Categoría', true, `<input id="f-cat" class="field mono" list="cats" value="${esc(v.category)}" ${edit ? 'disabled' : ''} oninput="OW.tpCatChange()"><datalist id="cats">${cats.map((x) => `<option value="${x}">`).join('')}</datalist>`, 'Elige una existente o escribe una nueva (slug).')}
-        ${ff('ident', 'Identificador', true, `<input id="f-ident" class="field mono" value="${esc(v.identifier)}" ${edit ? 'disabled' : ''} oninput="OW.tpIdentHint()">`, edit ? 'No editable una vez creada.' : '<span id="ident-hint"></span>')}
+      `<form class="card" onsubmit="event.preventDefault();VigIA.tpSave()" novalidate><div class="card-body"><div class="form">
+        ${ff('cat', 'Categoría', true, `<input id="f-cat" class="field mono" list="cats" value="${esc(v.category)}" ${edit ? 'disabled' : ''} oninput="VigIA.tpCatChange()"><datalist id="cats">${cats.map((x) => `<option value="${x}">`).join('')}</datalist>`, 'Elige una existente o escribe una nueva (slug).')}
+        ${ff('ident', 'Identificador', true, `<input id="f-ident" class="field mono" value="${esc(v.identifier)}" ${edit ? 'disabled' : ''} oninput="VigIA.tpIdentHint()">`, edit ? 'No editable una vez creada.' : '<span id="ident-hint"></span>')}
         ${ff('name', 'Nombre', true, `<input id="f-name" class="field" value="${esc(v.name)}" maxlength="200">`, 'Máximo 200 caracteres.', 'full')}
         ${ff('tpl', 'Plantilla de prompt', true, `<div id="ph-bar" class="tags" style="margin-bottom:8px"></div><textarea id="f-tpl" class="field">${esc(v.template)}</textarea>`, 'Admite los placeholders que documenta cada funcionalidad consumidora.', 'full')}
         <div class="ff full"><label>Palabras de alerta</label><div class="chip-input" id="kw-box" onclick="document.getElementById('kw-in').focus()"></div><div class="hint">Opcional. Pulsa Intro para añadir. ESP-08 las usa para decidir si escala al LLM; vacío = lista por defecto.</div></div>
@@ -1149,23 +1160,23 @@
   }
   function kwRender() {
     const box = document.getElementById('kw-box'); if (!box) return;
-    box.innerHTML = formCtx.keywords.map((k, n) => `<span class="tag">${esc(k)}<button type="button" aria-label="Quitar ${esc(k)}" onclick="OW.kwDel(${n})">×</button></span>`).join('') + '<input id="kw-in" placeholder="deprecat, breaking…" aria-label="Añadir palabra de alerta">';
+    box.innerHTML = formCtx.keywords.map((k, n) => `<span class="tag">${esc(k)}<button type="button" aria-label="Quitar ${esc(k)}" onclick="VigIA.kwDel(${n})">×</button></span>`).join('') + '<input id="kw-in" placeholder="deprecat, breaking…" aria-label="Añadir palabra de alerta">';
     document.getElementById('kw-in').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); const val = e.target.value.trim(); if (val && !formCtx.keywords.includes(val)) formCtx.keywords.push(val); kwRender(); document.getElementById('kw-in').focus(); } };
   }
-  OW.kwDel = (n) => { formCtx.keywords.splice(n, 1); kwRender(); };
-  OW.tpCatChange = () => {
+  VigIA.kwDel = (n) => { formCtx.keywords.splice(n, 1); kwRender(); };
+  VigIA.tpCatChange = () => {
     const cat = document.getElementById('f-cat').value.trim();
-    document.getElementById('ph-bar').innerHTML = cat === 'vigilancia' ? `<span class="cell-sub" style="align-self:center">Placeholders de ESP-08:</span>` + ESP08_PH.map(([p, d]) => `<button type="button" class="tag" style="border:0;cursor:pointer${p === '{{contenido}}' ? ';font-weight:600' : ''}" title="${d}" onclick="OW.phIns('${p}')">${p}${p === '{{contenido}}' ? ' · obligatorio' : ''}</button>`).join('') : '';
-    OW.tpIdentHint();
+    document.getElementById('ph-bar').innerHTML = cat === 'vigilancia' ? `<span class="cell-sub" style="align-self:center">Placeholders de ESP-08:</span>` + ESP08_PH.map(([p, d]) => `<button type="button" class="tag" style="border:0;cursor:pointer${p === '{{contenido}}' ? ';font-weight:600' : ''}" title="${d}" onclick="VigIA.phIns('${p}')">${p}${p === '{{contenido}}' ? ' · obligatorio' : ''}</button>`).join('') : '';
+    VigIA.tpIdentHint();
   };
-  OW.phIns = (p) => { const ta = document.getElementById('f-tpl'); const s = ta.selectionStart; ta.value = ta.value.slice(0, s) + p + ta.value.slice(ta.selectionEnd); ta.focus(); ta.selectionStart = ta.selectionEnd = s + p.length; };
-  OW.tpIdentHint = () => {
+  VigIA.phIns = (p) => { const ta = document.getElementById('f-tpl'); const s = ta.selectionStart; ta.value = ta.value.slice(0, s) + p + ta.value.slice(ta.selectionEnd); ta.focus(); ta.selectionStart = ta.selectionEnd = s + p.length; };
+  VigIA.tpIdentHint = () => {
     const h = document.getElementById('ident-hint'); if (!h) return;
     const cat = document.getElementById('f-cat').value.trim(), id = document.getElementById('f-ident').value.trim();
     const catExists = D.templates.some((t) => t.category === cat);
-    h.innerHTML = id === 'generico' ? (catExists ? '<span style="color:var(--ow-warning)">Esta categoría ya tiene plantilla genérica: sustitúyelo por un identificador propio (p. ej. <span class="mono">azure-updates</span>).</span>' : 'Primera plantilla de una categoría nueva: <span class="mono">generico</span> es correcto.') : 'Identificador propio del caso de uso (slug), único en la categoría.';
+    h.innerHTML = id === 'generico' ? (catExists ? '<span style="color:var(--vigia-warning)">Esta categoría ya tiene plantilla genérica: sustitúyelo por un identificador propio (p. ej. <span class="mono">azure-updates</span>).</span>' : 'Primera plantilla de una categoría nueva: <span class="mono">generico</span> es correcto.') : 'Identificador propio del caso de uso (slug), único en la categoría.';
   };
-  OW.tpSave = () => {
+  VigIA.tpSave = () => {
     const g = (id) => document.getElementById('f-' + id);
     const v = { category: g('cat').value.trim(), identifier: g('ident').value.trim(), name: g('name').value.trim(), template: g('tpl').value, enabled: g('enabled').checked };
     const { edit, orig } = formCtx; const e = {};
@@ -1190,33 +1201,382 @@
     snack(edit ? `Plantilla guardada · versión ${t.version}` : 'Plantilla creada en versión 1');
   };
 
+  /* ======================= VigIA · Clasificación de riesgo (marco de gobierno de vibecoding) =======================
+   * Nivel base = matriz audiencia (A1–A3) × dato (D1–D3); +1 por cada agravante; máximo N3.
+   * Ante la duda sobre el dato, se toma el nivel más alto (D3). */
+  const AUD = { A1: ['Para mí', 'Solo la usa su creador. Ej.: un agente que resume mis correos.'], A2: ['Para mi equipo', 'Un equipo o departamento, hasta 10 usuarios. Ej.: informes semanales de preventa.'], A3: ['Para la organización', 'Varios departamentos o más de 10 usuarios. Ej.: buscador de políticas de RR. HH.'] };
+  const DAT = { D1: ['Confidencialidad baja', 'Público o interno no sensible: sin datos personales de terceros; procedimientos, datos agregados o anonimizados.'], D2: ['Confidencialidad media', 'Interno o confidencial: datos básicos de empleados con riesgo bajo (nombre, correo, puesto, equipo).'], D3: ['Confidencialidad alta', 'Restringido: datos de clientes (incluidos servicios gestionados), financieros, secretos comerciales, salud o nóminas.'] };
+  const AGG = [
+    ['escritura', 'Escritura', '¿Crea, modifica o borra datos en un sistema de registro (ERP, CRM, ITSM, SWODP, RR. HH.)?'],
+    ['autonomia', 'Autonomía', '¿Algún agente ejecuta acciones sin aprobación humana en cada paso?'],
+    ['dependencia', 'Dependencia operativa', '¿Se detiene algún proceso si la aplicación falla más de un día?'],
+    ['decisiones', 'Decisiones críticas', '¿Influye en decisiones críticas: contratación de personas, Go/NoGo de una oportunidad o contratación de un proveedor?'],
+  ];
+  const AGG_L = Object.fromEntries(AGG.map(([k, l]) => [k, l]));
+  const MATRIX = { D1: { A1: 'N1', A2: 'N1', A3: 'N2' }, D2: { A1: 'N1', A2: 'N2', A3: 'N2' }, D3: { A1: 'N3', A2: 'N3', A3: 'N3' } };
+  const LV_NAME = { N1: 'Bajo', N2: 'Medio', N3: 'Alto' };
+  const REQ = {
+    N1: [['Acciones permitidas', 'Solo lectura y borradores para revisión humana'], ['Vía de construcción', 'Low-code o full code en sandbox'], ['Aprobación', 'Autoaprobación con registro en el catálogo'], ['Revisión periódica', 'Anual; se retira a los 90 días sin uso'], ['Soporte', 'El creador']],
+    N2: [['Acciones permitidas', 'Escritura en sistemas no críticos con confirmación humana'], ['Vía de construcción', 'Low-code en entorno gestionado o full code en suscripción de equipo'], ['Aprobación', 'Revisión asíncrona de Arquitectura y Seguridad (≤ 5 días hábiles)'], ['Revisión periódica', 'Semestral'], ['Soporte', 'El equipo propietario, con responsable técnico nombrado']],
+    N3: [['Acciones permitidas', 'Escritura en sistemas de registro; agentes con autonomía acotada'], ['Vía de construcción', 'Full code en landing zone corporativa; low-code solo por excepción'], ['Aprobación', 'Comité de aprobación; DPIA si hay datos personales'], ['Revisión periódica', 'Trimestral, más pentest antes de producción'], ['Soporte', 'IT con SLA y runbook de operación']],
+  };
+  const BUILD = { lowcode: 'Low-code / no-code', fullcode: 'Full code' };
+  const riskOf = (aud, dat, aggs) => { const base = MATRIX[dat][aud]; return { base, level: 'N' + Math.min(3, +base[1] + aggs.length) }; };
+  const lvChip = (l, big) => (l ? `<span class="lv ${l.toLowerCase()} ${big ? 'big' : ''}" title="Nivel ${l} · ${LV_NAME[l]}">${l}${big ? ` · ${LV_NAME[l]}` : ''}</span>` : '<span class="chip plain">Sin clasificar</span>');
+  // ESP-21 R10: etiqueta de clasificación en una línea, p. ej. «N3 (A1 - D2 - +2A)»; vacía si no está clasificada.
+  const riskLabel = (r) => (r ? `${r.level} (${r.audience} - ${r.data} - +${r.aggravants.length}A)` : '');
+  const riskTag = (r, big) => (r ? `<span class="risk-tag">${lvChip(r.level, big)}<span>(${r.audience} - ${r.data} - +${r.aggravants.length}A)</span></span>` : '');
+  // ESP-21 R7 / ESP-22 R11: icono de alerta para N3 construida en low-code.
+  const lowcodeN3 = (r) => r && r.level === 'N3' && r.build === 'lowcode';
+  const lcIcon = (r) => (lowcodeN3(r) ? `<span class="lc-alert" role="img" aria-label="N3 en low-code: solo por excepción del comité" title="N3 en low-code: solo por excepción del comité">${icon('warning', 'sm')}</span>` : '');
+  const appAlerts = (k) => D.alerts.filter((a) => isOpen(a) && a.apps.includes(k));
+  const PRIO_N = { P1: 1, P2: 2, P3: 3 };
+  const worst = (als) => als.reduce((w, a) => (!w || PRIO_N[a.priority] < PRIO_N[w] ? a.priority : w), null);
+  const catName = (id) => (D.catalog.find((c) => c.id === id) || {}).name || id;
+  const catType = (id) => (D.catalog.find((c) => c.id === id) || {}).type || (id.startsWith('model:') ? 'modelo' : id.startsWith('provider:') ? 'proveedor' : 'librería');
+
+  /* ---------- Vista de Aplicaciones: alertas y componentes por repositorio ---------- */
+  const apSt = { lv: '', aud: '', dat: '', q: '', onlyAlerts: false };
+  // ESP-22 R1/R1b: nivel, audiencia y datos se combinan con AND; las no clasificadas solo salen con «Todas» o «Sin clasificar».
+  const apMatch = (a, skip) => (skip === 'lv' || !apSt.lv || (apSt.lv === 'none' ? !a.risk : a.risk && a.risk.level === apSt.lv)) &&
+    (skip === 'aud' || !apSt.aud || (a.risk && a.risk.audience === apSt.aud)) &&
+    (skip === 'dat' || !apSt.dat || (a.risk && a.risk.data === apSt.dat)) &&
+    (!apSt.q || norm(a.name + ' ' + a.key).includes(norm(apSt.q)));
+  function apList() { return D.applications.filter((a) => apMatch(a)); }
+  function viewApps() {
+    const list = apList();
+    const cnt = (g, f) => D.applications.filter((x) => apMatch(x, g) && f(x)).length;
+    const segOf = (g, opts) => `<div class="seg" role="group" aria-label="${{ lv: 'Filtrar por nivel', aud: 'Filtrar por audiencia', dat: 'Filtrar por datos' }[g]}">${opts.map(([v, l, f]) => `<button type="button" class="${apSt[g] === v ? 'on' : ''}" aria-pressed="${apSt[g] === v}" onclick="VigIA.apF('${g}','${v}')">${l}<span class="n">${cnt(g, f)}</span></button>`).join('')}</div>`;
+    const any = () => true;
+    const lv = segOf('lv', [['', 'Todas', any], ['N1', 'N1', (x) => x.risk && x.risk.level === 'N1'], ['N2', 'N2', (x) => x.risk && x.risk.level === 'N2'], ['N3', 'N3', (x) => x.risk && x.risk.level === 'N3'], ['none', 'Sin clasificar', (x) => !x.risk]]);
+    const au = segOf('aud', [['', 'Audiencia: todas', any], ...['A1', 'A2', 'A3'].map((k) => [k, k, (x) => x.risk && x.risk.audience === k])]);
+    const da = segOf('dat', [['', 'Datos: todos', any], ...['D1', 'D2', 'D3'].map((k) => [k, k, (x) => x.risk && x.risk.data === k])]);
+    return head('Aplicaciones', 'Clasificación de riesgo, alertas abiertas y estado de los componentes de cada aplicación. Pulsa una fila para ver el detalle.', `<a class="btn stroked" href="#/aplicaciones/matriz">${icon('grid')}Matriz de riesgo</a>`) +
+      `<section class="card"><div class="filters">${lv}${au}${da}
+          <label class="search">${icon('search')}<input class="field" placeholder="Buscar aplicación" value="${esc(apSt.q)}" oninput="VigIA.apQ(this.value)" aria-label="Buscar aplicación"></label>
+          <span class="count" id="ap-count">${list.length} de ${D.applications.length}</span></div>
+        <div id="ap-items">${apTable(list)}</div></section>`;
+  }
+  // Resumen de componentes de una aplicación: total y con alertas abiertas (repositorios + modelos registrados).
+  function apCompStats(a) {
+    const al = appAlerts(a.key); let total = 0, withAl = 0;
+    a.repos.forEach((repo) => (D.repoComponents[repo] || []).forEach(([id]) => { total++; if (al.some((x) => x.component === id && x.repos.includes(repo))) withAl++; }));
+    (a.models || []).forEach((m) => { total++; const id = resolveModel(m.name); if (id && al.some((x) => x.component === id)) withAl++; });
+    return { total, withAl };
+  }
+  function apTable(list) {
+    if (!list.length) return `<div class="empty">Ninguna aplicación coincide con los filtros.<div style="margin-top:12px"><button class="btn stroked" onclick="VigIA.apClear()">Limpiar filtros</button></div></div>`;
+    return `<div class="table-wrap"><table class="t"><thead><tr><th>Aplicación</th><th>Clasificación</th><th>Vía</th><th>Alertas abiertas</th><th class="num">Componentes con alertas</th><th class="num">Repositorios</th><th>Contacto</th><th>Clasificada</th></tr></thead><tbody>
+      ${list.map((x) => {
+        const al = appAlerts(x.key); const by = (p) => al.filter((y) => y.priority === p).length;
+        const dots = ['P1', 'P2', 'P3'].filter((p) => by(p)).map((p) => `<span class="adot ${p.toLowerCase()}" title="${by(p)} alertas ${p} abiertas">${by(p)}</span>`).join(' ');
+        const st = apCompStats(x);
+        return `<tr class="clickable ${x.active ? '' : 'dim'}" onclick="location.hash='#/aplicaciones/${x.key}'">
+          <td><div style="display:flex;align-items:center;gap:6px;white-space:nowrap"><a class="cell-title" href="#/aplicaciones/${x.key}" style="color:inherit;text-decoration:none">${esc(x.name)}</a>${lcIcon(x.risk)}${x.active ? '' : '<span class="cell-sub">· inactiva</span>'}</div><div class="cell-sub mono">${esc(x.key)}</div></td>
+          <td>${riskTag(x.risk)}</td><td style="white-space:nowrap">${x.risk ? (x.risk.build === 'lowcode' ? 'Low-code' : 'Full code') : '<span class="muted">—</span>'}</td>
+          <td><div style="display:flex;gap:4px">${dots || '<span class="adot none" title="Sin alertas abiertas">0</span>'}</div></td>
+          <td class="num">${st.withAl ? `<b>${st.withAl}</b>` : '0'} de ${st.total}</td><td class="num">${x.repos.length}</td>
+          <td>${x.contact ? esc(x.contact) : '<span class="muted">—</span>'}</td><td>${x.risk ? fmtDay(x.risk.classified) : '<a href="#/aplicaciones/' + x.key + '/clasificacion" onclick="event.stopPropagation()">Clasificar</a>'}</td></tr>`;
+      }).join('')}</tbody></table></div>`;
+  }
+  function viewAppDetail(key) {
+    const a = findApp(key); if (!a) return `<a class="back" href="#/aplicaciones">${icon('back', 'sm')}Aplicaciones</a>` + head('Aplicación no encontrada', `No existe ninguna aplicación con la clave <span class="mono">${esc(key)}</span>.`);
+    return `<a class="back" href="#/aplicaciones">${icon('back', 'sm')}Aplicaciones</a>` + apDetail(a);
+  }
+  function cmpRow(id, ver, als) {
+    const w = worst(als); const cls = w ? w.toLowerCase() : 'ok';
+    const state = w ? `${w} · ${als.length === 1 ? 'alerta abierta' : `${als.length} alertas abiertas`}` : 'Sin alertas';
+    return `<div class="cmp c-${cls}">
+      <span class="cmp-dot" aria-hidden="true"></span>
+      <div style="min-width:0;flex:1"><div class="cell-title">${esc(catName(id))}</div><div class="cell-sub mono">${esc(id)}</div></div>
+      <span class="mono cmp-ver">${ver ? esc(ver) : '<span class="muted">—</span>'}</span>
+      <span class="tag">${catType(id)}</span>
+      <span class="cmp-state">${state}</span>
+      <span class="cmp-al">${als.map((x) => `<button type="button" class="linkish mono" onclick="VigIA.alDetail('${x.id}')">${x.id}</button>`).join(' ')}</span>
+    </div>`;
+  }
+  function apDetail(a) {
+    const r = a.risk; const al = appAlerts(a.key);
+    const by = (p) => al.filter((y) => y.priority === p).length;
+    const repoBlocks = a.repos.map((repo) => {
+      const meta = D.repositories[repo] || {}; const comps = D.repoComponents[repo] || [];
+      const rows = comps.map(([id, ver]) => ({ id, ver, als: al.filter((x) => x.component === id && x.repos.includes(repo)) })).filter((c) => !apSt.onlyAlerts || c.als.length);
+      const w = worst(rows.flatMap((c) => c.als));
+      const body = meta.access === 'no-access' ? `<div class="cell-sub" style="padding:12px 16px">${icon('lock', 'sm')} Sin acceso al repositorio: no se pueden listar sus componentes.</div>`
+        : !comps.length ? '<div class="cell-sub" style="padding:12px 16px">Sin componentes de IA detectados.</div>'
+        : !rows.length ? '<div class="cell-sub" style="padding:12px 16px">Ningún componente con alertas abiertas.</div>' : rows.map((c) => cmpRow(c.id, c.ver, c.als)).join('');
+      return `<div class="repo-block"><div class="repo-head"><span class="cmp-dot ${w ? w.toLowerCase() : comps.length ? 'ok' : 'none'}" aria-hidden="true"></span><b class="mono">${esc(repo)}</b><span class="cell-sub">${esc(meta.branch || '—')} · ${comps.length} componentes de IA</span></div>${body}</div>`;
+    }).join('');
+    const models = (a.models || []).map((m) => { const id = resolveModel(m.name); return { id, m, als: id ? al.filter((x) => x.component === id) : [] }; }).filter((x) => !apSt.onlyAlerts || x.als.length);
+    const modelBlock = `<div class="repo-block"><div class="repo-head"><span class="cmp-dot ${worst(models.flatMap((x) => x.als)) ? worst(models.flatMap((x) => x.als)).toLowerCase() : models.length ? 'ok' : 'none'}" aria-hidden="true"></span><b>Modelos registrados en la aplicación</b><span class="cell-sub">ESP-03 · ${(a.models || []).length} modelos</span></div>
+      ${models.length ? models.map((x) => (x.id ? cmpRow(x.id, null, x.als) : `<div class="cmp c-none"><span class="cmp-dot" aria-hidden="true"></span><div style="min-width:0;flex:1"><div class="cell-title">${esc(x.m.name)}</div><div class="cell-sub">No está en el catálogo: no puede generar alertas</div></div><span class="cmp-state">Sin catálogo</span></div>`)).join('') : `<div class="cell-sub" style="padding:12px 16px">${apSt.onlyAlerts ? 'Ningún modelo con alertas abiertas.' : 'Sin modelos registrados.'}</div>`}</div>`;
+    return `<div class="stack">
+      <section class="card"><div class="card-body ap-head">
+        <div style="flex:1 1 320px;min-width:0">
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0;font-size:20px">${esc(a.name)}</h2>${riskTag(r)}${lcIcon(r)}</div>
+          <div class="cell-sub" style="margin-top:4px"><span class="mono">${esc(a.key)}</span> · ${a.contact ? esc(a.contact) : 'sin contacto'}${r ? ` · ${BUILD[r.build]}` : ''}</div>
+          ${r ? `<div style="margin-top:10px;font-size:13px">Base <b>${r.base}</b> (${r.audience} ${AUD[r.audience][0].toLowerCase()} × ${r.data} ${DAT[r.data][0].toLowerCase()})${r.aggravants.map((g) => ` + <b>${AGG_L[g]}</b>`).join('')} = <b>${r.level}</b> <span class="cell-sub">· clasificada el ${fmt(r.classified)} por ${esc(r.classifiedBy)}</span></div>`
+            : `<div class="banner warn" style="margin-top:12px">${icon('warning')}<div>Esta aplicación aún no tiene nivel de riesgo. Responde el cuestionario para clasificarla.</div></div>`}
+          ${r && r.level === 'N3' && r.build === 'lowcode' ? `<div class="banner warn" style="margin-top:12px">${icon('warning')}<div>N3 en low-code: solo por excepción del comité. Debería pasar a full code.</div></div>` : ''}
+        </div>
+        <div class="actions" style="align-self:flex-start"><a class="btn stroked" href="#/inventario/aplicaciones/${a.key}/editar">${icon('edit')}Editar en inventario</a><a class="btn flat" href="#/aplicaciones/${a.key}/clasificacion">${icon('quiz')}${r ? 'Reclasificar' : 'Clasificar'}</a></div>
+      </div></section>
+      <section class="card"><div class="card-head"><h2>Alertas abiertas</h2><span class="cell-sub" style="margin-left:auto">${['P1', 'P2', 'P3'].map((p) => `${prio(p)} ${by(p)}`).join(' &nbsp; ')}</span></div>
+        ${al.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>Prioridad</th><th style="min-width:260px">Alerta</th><th>Componente</th><th>Repositorios</th><th>Estado</th><th>Detectada</th></tr></thead><tbody>
+          ${al.sort((x, y) => PRIO_N[x.priority] - PRIO_N[y.priority]).map((x) => `<tr class="clickable" onclick="VigIA.alDetail('${x.id}')"><td>${prio(x.priority)}</td><td><div class="cell-title">${esc(x.title)}</div><div class="cell-sub mono">${x.id}</div></td><td class="mono" style="font-size:12px">${esc(x.component)}</td><td class="mono" style="font-size:12px">${x.repos.map(esc).join('<br>')}</td><td>${alertChip(x.status)}</td><td>${fmt(x.detected)}</td></tr>`).join('')}
+        </tbody></table></div>` : '<div class="empty" style="padding:28px">Sin alertas abiertas.</div>'}</section>
+      <section class="card"><div class="card-head" style="flex-wrap:wrap;gap:8px 16px"><h2>Componentes y modelos por repositorio</h2>
+        <div class="legend" style="margin-left:auto"><span><i class="cmp-dot p1"></i>P1</span><span><i class="cmp-dot p2"></i>P2</span><span><i class="cmp-dot p3"></i>P3</span><span><i class="cmp-dot ok"></i>Sin alertas</span></div>
+        <label class="toggle" style="font-size:13px"><input type="checkbox" ${apSt.onlyAlerts ? 'checked' : ''} onchange="VigIA.apF('onlyAlerts',this.checked)"><span class="track"></span>Solo con alertas</label></div>
+        <div class="card-body stack" style="gap:12px">${a.repos.length ? repoBlocks : `<div class="banner">${icon('info')}<div>Aplicación ${r && r.build === 'lowcode' ? 'low-code' : ''} sin repositorios: solo se vigilan sus modelos registrados.</div></div>`}${modelBlock}</div></section>
+    </div>`;
+  }
+  VigIA.apF = (k, v) => { apSt[k] = v; render(); };
+  VigIA.apClear = () => { Object.assign(apSt, { lv: '', aud: '', dat: '', q: '' }); render(); };
+  VigIA.apQ = (v) => { apSt.q = v; const list = apList(); document.getElementById('ap-items').innerHTML = apTable(list); document.getElementById('ap-count').textContent = `${list.length} de ${D.applications.length}`; };
+
+  /* ---------- Cuestionario de clasificación ---------- */
+  let clSt = null;
+  function viewClassify(key) {
+    const a = findApp(key); if (!a) return notFound();
+    if (!clSt || clSt.key !== key) { const r = a.risk; clSt = { key, a: r ? r.audience : '', d: r ? r.data : '', unsure: false, ag: r ? Object.fromEntries(AGG.map(([k]) => [k, r.aggravants.includes(k)])) : {}, build: r ? r.build : '' }; }
+    const s = clSt;
+    const opt = (name, val, title, desc, on, fn) => `<label class="opt ${on ? 'on' : ''}"><input type="radio" name="${name}" value="${val}" ${on ? 'checked' : ''} onchange="${fn}"><span><b>${title}</b><span class="cell-sub">${desc}</span></span></label>`;
+    const q = (n, id, title, hint, body) => `<fieldset class="q" id="ff-${id}"><legend><span class="qn">${n}</span>${title}</legend>${hint ? `<p class="cell-sub" style="margin:0 0 10px">${hint}</p>` : ''}${body}<div class="err" id="err-${id}"></div></fieldset>`;
+    return head(`Clasificar ${esc(a.name)}`, 'Siete preguntas para obtener el nivel de riesgo (N1, N2 o N3) según el marco de gobierno de aplicaciones internas con IA.', '', [`#/aplicaciones/${key}`, a.name]) +
+      `<div class="cl-layout"><form class="card" onsubmit="event.preventDefault();VigIA.clSave()" novalidate><div class="card-body stack" style="gap:24px">
+        ${q(1, 'aud', '¿Quién va a usar la aplicación?', 'Audiencia: cuenta a todas las personas que la usan, no solo a quien la creó.', `<div class="opts">${Object.entries(AUD).map(([k, [t, d]]) => opt('aud', k, `${k} · ${t}`, d, s.a === k, `VigIA.clSet('a','${k}')`)).join('')}</div>`)}
+        ${q(2, 'dat', '¿Qué datos usa o puede ver la aplicación?', 'Nivel de confidencialidad del dato más sensible que toca, aunque sea de forma ocasional.', `<div class="opts">${Object.entries(DAT).map(([k, [t, d]]) => opt('dat', k, `${k} · ${t}`, d, s.d === k && !s.unsure, `VigIA.clSet('d','${k}')`)).join('')}${opt('dat', 'x', 'No estoy seguro', 'Se aplica el nivel más alto (D3) hasta que se confirme.', s.unsure, "VigIA.clSet('d','x')")}</div>`)}
+        ${AGG.map(([k, l, txt], i) => q(i + 3, 'ag-' + k, txt, `Agravante: ${l}. Si la respuesta es sí, sube un nivel.`, `<div class="opts yn">${opt('ag-' + k, '1', 'Sí', '', s.ag[k] === true, `VigIA.clAg('${k}',true)`)}${opt('ag-' + k, '0', 'No', '', s.ag[k] === false, `VigIA.clAg('${k}',false)`)}</div>`)).join('')}
+        ${q(7, 'build', '¿Con qué vía se construye?', 'No cambia el nivel, pero genera una alerta si la aplicación es N3.', `<div class="opts">${opt('build', 'lowcode', 'Low-code / no-code', 'Microsoft 365 Copilot, Copilot Studio, Power Apps, Gemini Enterprise.', s.build === 'lowcode', "VigIA.clSet('build','lowcode')")}${opt('build', 'fullcode', 'Full code', '.NET, Python, Angular en Azure, AWS o GCP, con toda la IA a través de LiteLLM.', s.build === 'fullcode', "VigIA.clSet('build','fullcode')")}</div>`)}
+      </div>
+      <div class="form-actions"><a class="btn" href="#/aplicaciones/${key}">Cancelar</a><button type="submit" class="btn flat">Guardar clasificación</button></div></form>
+      <aside class="card cl-res" aria-live="polite"><div class="card-head"><h2>Resultado</h2></div><div class="card-body" id="cl-res"></div></aside></div>`;
+  }
+  function clRender() {
+    const el = document.getElementById('cl-res'); if (!el) return; const s = clSt;
+    const d = s.unsure ? 'D3' : s.d;
+    if (!s.a || !d) { el.innerHTML = '<div class="empty" style="padding:24px 8px">Responde las preguntas 1 y 2 para ver el nivel base.</div>'; return; }
+    const aggs = AGG.filter(([k]) => s.ag[k]).map(([k]) => k); const { base, level } = riskOf(s.a, d, aggs);
+    const pend = AGG.filter(([k]) => s.ag[k] === undefined).length;
+    el.innerHTML = `<div class="mini-mx" role="img" aria-label="Matriz: ${s.a} por ${d} da ${base}"><span></span>${['A1', 'A2', 'A3'].map((x) => `<span class="h">${x}</span>`).join('')}
+        ${['D1', 'D2', 'D3'].map((y) => `<span class="h">${y}</span>${['A1', 'A2', 'A3'].map((x) => `<span class="c ${MATRIX[y][x].toLowerCase()} ${x === s.a && y === d ? 'sel' : ''}">${MATRIX[y][x]}</span>`).join('')}`).join('')}</div>
+      <dl class="dl" style="grid-template-columns:1fr auto;margin-top:12px">
+        <dt>Nivel base (${s.a} × ${d}${s.unsure ? ', por duda' : ''})</dt><dd>${lvChip(base)}</dd>
+        ${aggs.map((g) => `<dt>+ ${AGG_L[g]}</dt><dd><b>+1</b></dd>`).join('')}
+        <dt><b>Nivel final</b>${+base[1] + aggs.length > 3 ? ' <span class="cell-sub">(máximo N3)</span>' : ''}</dt><dd>${lvChip(level, true)}</dd></dl>
+      ${pend ? `<div class="banner" style="margin-top:12px">${icon('info')}<div>Faltan ${pend} preguntas de agravantes: el nivel puede subir.</div></div>` : ''}
+      ${level === 'N3' && s.build === 'lowcode' ? `<div class="banner warn" style="margin-top:12px">${icon('warning')}<div>N3 en low-code solo es posible por excepción del comité.</div></div>` : ''}
+      <h3 style="font-size:13px;margin:16px 0 4px;color:var(--vigia-text-2)">Qué exige ${level}</h3>
+      <dl class="dl req">${REQ[level].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+  }
+  VigIA.clSet = (k, v) => { if (k === 'd') { clSt.unsure = v === 'x'; clSt.d = v === 'x' ? '' : v; } else clSt[k] = v; setErr({ a: 'aud', d: 'dat', build: 'build' }[k]); render(); };
+  VigIA.clAg = (k, v) => { clSt.ag[k] = v; setErr('ag-' + k); render(); };
+  VigIA.clSave = () => {
+    const s = clSt; const e = {};
+    if (!s.a) e.aud = 'Elige quién usará la aplicación.';
+    if (!s.d && !s.unsure) e.dat = 'Elige el tipo de datos, o «No estoy seguro».';
+    AGG.forEach(([k]) => { if (s.ag[k] === undefined) e['ag-' + k] = 'Responde sí o no.'; });
+    if (!s.build) e.build = 'Elige la vía de construcción.';
+    ['aud', 'dat', 'build', ...AGG.map(([k]) => 'ag-' + k)].forEach((k) => setErr(k, e[k]));
+    if (Object.keys(e).length) { document.querySelector('.q .err:not(:empty)')?.closest('.q').scrollIntoView({ block: 'center' }); return; }
+    const a = findApp(s.key); const d = s.unsure ? 'D3' : s.d; const aggs = AGG.filter(([k]) => s.ag[k]).map(([k]) => k);
+    a.risk = { audience: s.a, data: d, aggravants: aggs, build: s.build, ...riskOf(s.a, d, aggs), classified: nowIso(), classifiedBy: D.user.email };
+    clSt = null; location.hash = `#/aplicaciones/${a.key}`; snack(`${a.name} clasificada como ${a.risk.level} · ${LV_NAME[a.risk.level]}`);
+  };
+
+  /* ---------- Matriz de riesgo ---------- */
+  function viewMatrix() {
+    const act = D.applications.filter((a) => a.active); const apps = act.filter((a) => a.risk); const none = act.filter((a) => !a.risk); // ESP-23 R6: sin inactivas
+    const n = (l) => apps.filter((a) => a.risk.level === l).length;
+    const cell = (d, au) => {
+      const base = MATRIX[d][au]; const here = apps.filter((a) => a.risk.data === d && a.risk.audience === au);
+      return `<div class="mx-cell ${base.toLowerCase()}"><span class="mx-base">${base}</span><div class="mx-apps">${here.map((a) => `<a class="mx-app" href="#/aplicaciones/${a.key}" title="${esc(a.name)}: base ${a.risk.base}${a.risk.aggravants.map((g) => ' + ' + AGG_L[g]).join('')} = ${a.risk.level}">${esc(a.name)}<span class="mx-lbl">${riskLabel(a.risk)}</span>${a.risk.level !== base ? `<span class="mx-up">↑ ${a.risk.level} · +${a.risk.aggravants.length}</span>` : ''}</a>`).join('')}</div></div>`;
+    };
+    return head('Matriz de riesgo', 'Aplicaciones situadas por audiencia y tipo de dato. El color de la celda es el nivel base; ↑ indica que los agravantes suben el nivel final.', `<a class="btn stroked" href="#/aplicaciones">${icon('apps')}Ver aplicaciones</a>`) +
+      `<div class="kpis">${kpi('N1 · Bajo', n('N1'), 'nivel final', 'lv-k n1')}${kpi('N2 · Medio', n('N2'), 'nivel final', 'lv-k n2')}${kpi('N3 · Alto', n('N3'), 'nivel final', 'lv-k n3')}${kpi('Sin clasificar', none.length, 'pendientes del cuestionario')}</div>
+      <div class="grid-3-1">
+        <section class="card"><div class="card-body"><div class="mx" role="table" aria-label="Matriz de riesgo: dato por audiencia">
+          <div class="mx-h corner">Dato \\ Audiencia</div>${['A1', 'A2', 'A3'].map((x) => `<div class="mx-h">${x} · ${AUD[x][0]}</div>`).join('')}
+          ${['D1', 'D2', 'D3'].map((d) => `<div class="mx-h row">${d} · ${DAT[d][0]}<span>${{ D1: 'No sensible', D2: 'Empleados, riesgo bajo', D3: 'Clientes, financiero, salud, secretos' }[d]}</span></div>${['A1', 'A2', 'A3'].map((au) => cell(d, au)).join('')}`).join('')}
+        </div>
+        <div class="mx-foot"><b class="t-n1">N1</b> bajo · <b class="t-n2">N2</b> medio · <b class="t-n3">N3</b> alto: cada nivel tiene su vía, su aprobación y su revisión.</div></div></section>
+        <div class="stack">
+          <section class="card"><div class="card-head"><h2>Cómo se calcula</h2></div><div class="card-body"><ol class="steps">
+            <li><b>Cruzar audiencia y dato</b><span>La matriz da el nivel base.</span></li>
+            <li><b>Sumar agravantes</b><span>+1 nivel por cada uno: escritura, autonomía, dependencia operativa y decisiones críticas. Máximo N3.</span></li>
+            <li><b>Ante la duda, el nivel más alto</b><span>Arquitectura audita una muestra de N1 cada trimestre.</span></li></ol></div></section>
+          <section class="card"><div class="card-head"><h2>Sin clasificar</h2><span class="cell-sub" style="margin-left:auto">${none.length}</span></div>
+            ${none.length ? `<div class="card-body" style="padding-top:4px">${none.map((a) => `<div class="li-row"><div style="flex:1;min-width:0"><div class="cell-title">${esc(a.name)}</div><div class="cell-sub mono">${a.key}</div></div><a class="btn stroked sm" href="#/aplicaciones/${a.key}/clasificacion">Clasificar</a></div>`).join('')}</div>` : '<div class="empty" style="padding:24px">Todas las aplicaciones están clasificadas.</div>'}</section>
+        </div>
+      </div>`;
+  }
+
+  /* ======================= VigIA · Maestro de Líderes de práctica =======================
+   * Cada registro tiene un líder (único que lo edita), una fuente, un prompt de resumen,
+   * un prompt de tema de interés y un umbral de certeza. Cuando una noticia de la fuente
+   * cumple el interés con certeza ≥ umbral, se envía su resumen al líder y a los suscriptores.
+   * Los suscriptores reciben las notificaciones y ven el registro en solo lectura. */
+  const plSt = { q: '', st: '' };
+  const findPl = (c) => D.practiceLeads.find((p) => p.code === c);
+  const uName = (e) => (D.users.find((u) => u.email === e) || { name: e }).name;
+  const canEditPl = (p) => p.leader === D.user.email;
+  const isSub = (p) => p.subscribers.some((s) => s.email === D.user.email);
+  const CH = { email: 'Email', slack: 'Slack' };
+  const PL_PH = [['{{titulo}}', 'Título de la noticia'], ['{{contenido}}', 'Texto de la noticia (obligatorio)'], ['{{fuente}}', 'Nombre de la fuente'], ['{{fecha}}', 'Fecha de publicación']];
+  function viewLeads() {
+    return head('Líderes de práctica', 'Cada líder vigila una fuente con su propio criterio de interés y recibe un resumen de las noticias que lo cumplen. Otras personas pueden suscribirse en modo solo lectura.', `<a class="btn flat" href="#/maestros/lideres/nuevo">${icon('add')}Nuevo líder de práctica</a>`) +
+      `<section class="card"><div class="filters">
+        <label class="search">${icon('search')}<input class="field" placeholder="Buscar práctica o líder" value="${esc(plSt.q)}" oninput="VigIA.plF('q',this.value)" aria-label="Buscar"></label>
+        <select class="field" onchange="VigIA.plF('st',this.value)" aria-label="Estado"><option value="">Todos los estados</option><option value="on" ${plSt.st === 'on' ? 'selected' : ''}>Activos</option><option value="off" ${plSt.st === 'off' ? 'selected' : ''}>Inactivos</option><option value="mine" ${plSt.st === 'mine' ? 'selected' : ''}>Mis suscripciones</option></select>
+        <span class="count" id="pl-count"></span></div><div id="pl-table"></div></section>`;
+  }
+  function plRefresh() {
+    const rows = D.practiceLeads.filter((p) => (!plSt.q || norm(p.name + ' ' + p.code + ' ' + uName(p.leader)).includes(norm(plSt.q))) &&
+      (!plSt.st || (plSt.st === 'on' ? p.enabled : plSt.st === 'off' ? !p.enabled : isSub(p) || canEditPl(p))));
+    document.getElementById('pl-count').textContent = `${rows.length} de ${D.practiceLeads.length}`;
+    document.getElementById('pl-table').innerHTML = rows.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>Práctica</th><th>Líder</th><th>Fuente</th><th class="num">Certeza mínima</th><th>Canales</th><th class="num">Suscriptores</th><th>Última notificación</th><th>Estado</th><th></th></tr></thead><tbody>
+      ${rows.map((p) => `<tr class="clickable ${p.enabled ? '' : 'dim'}" onclick="location.hash='#/maestros/lideres/${p.code}'">
+        <td><div class="cell-title">${esc(p.name)}</div><div class="cell-sub mono">${p.code}</div></td>
+        <td>${esc(uName(p.leader))}${canEditPl(p) ? ' <span class="tag">Tú</span>' : ''}</td><td class="mono" style="font-size:12px">${esc(p.source)}</td><td class="num">${p.threshold} %</td>
+        <td>${p.channels.map((c) => CH[c]).join(' · ')}</td><td class="num">${p.subscribers.length}${isSub(p) ? ' <span class="tag">Suscrito</span>' : ''}</td>
+        <td>${p.sent.length ? fmt(p.sent[0].date) : '<span class="muted">—</span>'}</td><td>${p.enabled ? '<span class="chip ok">Activo</span>' : '<span class="chip">Inactivo</span>'}</td>
+        <td class="num"><button class="icon-btn" aria-label="Acciones de ${esc(p.name)}" onclick="event.stopPropagation();VigIA.plMenu(event,'${p.code}')">${icon('more')}</button></td></tr>`).join('')}
+      </tbody></table></div>` : '<div class="empty">Ningún líder de práctica coincide con el filtro.</div>';
+  }
+  VigIA.plF = (k, v) => { plSt[k] = v; plRefresh(); };
+  VigIA.plMenu = (ev, c) => {
+    const p = findPl(c);
+    VigIA.menu(ev, canEditPl(p) ? [
+      { label: 'Ver detalle', icon: 'eye', action: () => (location.hash = `#/maestros/lideres/${c}`) },
+      { label: 'Editar', icon: 'edit', action: () => (location.hash = `#/maestros/lideres/${c}/editar`) },
+      { label: p.enabled ? 'Desactivar' : 'Activar', icon: 'power', action: () => VigIA.plToggle(c) }, '-',
+      { label: 'Eliminar', icon: 'delete', danger: true, action: () => VigIA.plDelete(c) },
+    ] : [
+      { label: 'Ver detalle', icon: 'eye', action: () => (location.hash = `#/maestros/lideres/${c}`) },
+      isSub(p) ? { label: 'Cancelar suscripción', icon: 'close', action: () => VigIA.plSub(c, false) } : { label: 'Suscribirme', icon: 'bell', action: () => VigIA.plSub(c, true) },
+    ]);
+  };
+  VigIA.plToggle = (c) => { const p = findPl(c); p.enabled = !p.enabled; touch(p); render(); snack(`${p.name} ${p.enabled ? 'activado' : 'desactivado'}`); };
+  VigIA.plDelete = (c) => {
+    const p = findPl(c);
+    dialog({ title: '¿Eliminar el líder de práctica?', tone: 'error', body: `<p>Se eliminará <b>${esc(p.name)}</b>. ${p.subscribers.length ? `Sus <b>${p.subscribers.length} suscriptores</b> dejarán de recibir notificaciones.` : ''} El historial de notificaciones enviadas se conserva en Actividad.</p>`,
+      actions: [{ label: 'Cancelar' }, { label: 'Eliminar', cls: 'danger flat', action: () => { D.practiceLeads.splice(D.practiceLeads.indexOf(p), 1); location.hash = '#/maestros/lideres'; snack(`${p.name} eliminado`); } }] });
+  };
+  VigIA.plSub = (c, on, email) => {
+    const p = findPl(c); const e = email || D.user.email;
+    if (on) { if (!p.subscribers.some((s) => s.email === e)) p.subscribers.push({ email: e, since: nowIso() }); }
+    else p.subscribers = p.subscribers.filter((s) => s.email !== e);
+    render(); snack(email ? (on ? `${uName(e)} suscrito en modo solo lectura` : `${uName(e)} ya no está suscrito`) : on ? `Te has suscrito a ${p.name}: recibirás sus notificaciones` : `Has cancelado tu suscripción a ${p.name}`);
+  };
+  VigIA.plAddSub = (c) => {
+    const p = findPl(c); const opts = D.users.filter((u) => u.email !== p.leader && !p.subscribers.some((s) => s.email === u.email));
+    dialog({ title: 'Añadir suscriptor', body: `<p style="margin-top:0">El suscriptor recibe las notificaciones de <b>${esc(p.name)}</b> y ve el registro en <b>solo lectura</b>: no puede editarlo.</p>
+      <div class="ff"><label for="f-sub">Persona</label><select id="f-sub" class="field" style="width:100%">${opts.map((u) => `<option value="${u.email}">${esc(u.name)} · ${u.email}</option>`).join('')}</select></div>`,
+      actions: [{ label: 'Cancelar' }, { label: 'Añadir', cls: 'flat', keepOpen: true, action: () => { const v = document.getElementById('f-sub').value; closeOverlay(); VigIA.plSub(c, true, v); } }] });
+  };
+  const plHl = (t) => esc(t).replace(/\{\{\w+\}\}/g, (m) => `<span class="ph">${m}</span>`);
+  function viewLeadDetail(c) {
+    const p = findPl(c); if (!p) return notFound(); const edit = canEditPl(p); const sub = isSub(p); const src = findSrc(p.source);
+    const acts = edit ? `<button class="btn stroked" onclick="VigIA.plToggle('${c}')">${icon('power')}${p.enabled ? 'Desactivar' : 'Activar'}</button><button class="btn stroked danger" onclick="VigIA.plDelete('${c}')">${icon('delete')}Eliminar</button><a class="btn flat" href="#/maestros/lideres/${c}/editar">${icon('edit')}Editar</a>`
+      : sub ? `<button class="btn stroked" onclick="VigIA.plSub('${c}',false)">${icon('close')}Cancelar suscripción</button>` : `<button class="btn flat" onclick="VigIA.plSub('${c}',true)">${icon('bell')}Suscribirme</button>`;
+    return head(`${esc(p.name)} ${p.enabled ? '<span class="chip ok">Activo</span>' : '<span class="chip">Inactivo</span>'}`, `<span class="mono">${p.code}</span> · Líder: <b>${esc(uName(p.leader))}</b>`, acts, ['#/maestros/lideres', 'Líderes de práctica']) +
+      (!edit ? `<div class="banner">${icon('lock')}<div>${sub ? 'Estás suscrito en <b>modo solo lectura</b>: recibes las notificaciones, pero solo el líder puede editar este registro.' : 'Solo el líder puede editar este registro. Puedes suscribirte para recibir sus notificaciones en modo solo lectura.'}</div></div>` : '') +
+      `<div class="grid-3-1">
+        <div class="stack">
+          <section class="card"><div class="card-head"><h2>Configuración</h2></div><div class="card-body"><dl class="dl">
+            <dt>Fuente de noticias</dt><dd>${src ? `<a href="#/maestros/fuentes/${src.code}">${esc(src.name)}</a> <span class="cell-sub mono">${src.code}</span> ${src.status === 'error' ? '<span class="chip error">En error</span>' : ''}` : esc(p.source)}</dd>
+            <dt>Certeza mínima</dt><dd><div style="display:flex;align-items:center;gap:10px"><span class="bar" style="width:160px"><span style="width:${p.threshold}%;background:var(--vigia-primary)"></span></span><b>${p.threshold} %</b></div><div class="cell-sub">Se notifica cuando el LLM devuelve una certeza igual o superior.</div></dd>
+            <dt>Canales</dt><dd>${p.channels.map((ch) => `<span class="tag">${CH[ch]}</span>`).join(' ')}</dd>
+            <dt>Actividad</dt><dd>${p.sent.length} notificaciones enviadas · ${p.discarded} noticias por debajo del umbral</dd></dl></div></section>
+          <section class="card"><div class="card-head"><h2>Prompt de tema de interés</h2></div><div class="card-body"><pre class="code prompt">${plHl(p.interestPrompt)}</pre><p class="cell-sub" style="margin:8px 0 0">Decide si la noticia interesa a la práctica y con qué certeza (0–100).</p></div></section>
+          <section class="card"><div class="card-head"><h2>Prompt de resumen</h2></div><div class="card-body"><pre class="code prompt">${plHl(p.summaryPrompt)}</pre><p class="cell-sub" style="margin:8px 0 0">Genera el texto que reciben el líder y los suscriptores.</p></div></section>
+          <section class="card"><div class="card-head"><h2>Últimas notificaciones</h2></div>
+            ${p.sent.length ? `<div class="card-body" style="padding-top:4px">${p.sent.map((n) => `<article class="li-row" style="align-items:flex-start"><div style="flex:1;min-width:0"><div class="cell-title">${esc(n.title)}</div><div class="cell-sub">${fmt(n.date)}</div><p style="margin:6px 0 0;font-size:13px">${esc(n.summary)}</p></div><span class="chip plain ok" title="Certeza del criterio de interés">${n.certainty} %</span></article>`).join('')}</div>` : '<div class="empty" style="padding:28px">Aún no se ha enviado ninguna notificación.</div>'}</section>
+        </div>
+        <div class="stack">
+          <section class="card"><div class="card-head"><h2>Suscriptores</h2><span class="cell-sub" style="margin-left:auto">${p.subscribers.length}</span></div><div class="card-body" style="padding-top:4px">
+            <div class="li-row"><span class="avatar sm">${uName(p.leader).split(' ').map((w) => w[0]).join('').slice(0, 2)}</span><div style="flex:1;min-width:0"><div class="cell-title">${esc(uName(p.leader))}</div><div class="cell-sub">${p.leader}</div></div><span class="tag">Líder · edita</span></div>
+            ${p.subscribers.map((s) => `<div class="li-row"><span class="avatar sm">${uName(s.email).split(' ').map((w) => w[0]).join('').slice(0, 2)}</span><div style="flex:1;min-width:0"><div class="cell-title">${esc(uName(s.email))}${s.email === D.user.email ? ' <span class="cell-sub">(tú)</span>' : ''}</div><div class="cell-sub">${s.email} · desde ${fmtDay(s.since)}</div></div><span class="tag">${icon('lock', 'sm')}Solo lectura</span>${edit ? `<button class="icon-btn" aria-label="Quitar a ${esc(uName(s.email))}" onclick="VigIA.plSub('${c}',false,'${s.email}')">${icon('close')}</button>` : ''}</div>`).join('')}
+            ${!p.subscribers.length ? '<p class="cell-sub" style="margin:8px 0">Todavía no hay suscriptores.</p>' : ''}
+            ${edit ? `<button class="btn stroked" style="margin-top:12px" onclick="VigIA.plAddSub('${c}')">${icon('add')}Añadir suscriptor</button>` : ''}
+          </div></section>
+          <section class="card"><div class="card-head"><h2>Auditoría</h2></div><div class="card-body"><dl class="dl" style="grid-template-columns:120px 1fr">
+            <dt>Alta</dt><dd>${fmt(p.created)}<div class="cell-sub">${esc(p.createdBy)}</div></dd><dt>Modificación</dt><dd>${fmt(p.updated)}<div class="cell-sub">${esc(p.updatedBy)}</div></dd></dl></div></section>
+        </div>
+      </div>`;
+  }
+  function viewLeadForm(c) {
+    const edit = !!c; const p = edit ? findPl(c) : null; if (edit && !p) return notFound();
+    if (edit && !canEditPl(p)) return head('Sin permiso para editar', `Solo el líder de práctica (${esc(uName(p.leader))}) puede editar este registro. Los suscriptores lo ven en modo solo lectura.`, `<a class="btn flat" href="#/maestros/lideres/${c}">Volver al detalle</a>`);
+    const v = p || { code: '', name: '', leader: D.user.email, source: '', threshold: 75, channels: ['email'], enabled: true, summaryPrompt: 'Resume en 3 frases la noticia {{titulo}} de {{fuente}}: qué cambia, a quién afecta y desde cuándo.\n\n{{contenido}}', interestPrompt: '' };
+    formCtx = { kind: 'lead', edit, orig: p };
+    const ff = (id, label, req, control, hint, cls = '') => `<div class="ff ${cls}" id="ff-${id}"><label for="f-${id}">${label}${req ? '<span class="req">*</span>' : ''}</label>${control}<div class="hint">${hint}</div><div class="err" id="err-${id}"></div></div>`;
+    const phBar = (t) => `<div class="ph-bar">${PL_PH.map(([ph, d]) => `<button type="button" class="tag mono" title="${d}" onclick="VigIA.plIns('${t}','${ph}')">${ph === '{{contenido}}' ? `<b>${ph}</b> · obligatorio` : ph}</button>`).join('')}</div>`;
+    return head(edit ? 'Editar líder de práctica' : 'Nuevo líder de práctica', edit ? `<span class="mono">${c}</span> · solo el líder puede editarlo` : 'Los campos con * son obligatorios.', '', edit ? [`#/maestros/lideres/${c}`, 'Detalle'] : ['#/maestros/lideres', 'Líderes de práctica']) +
+      `<form class="card" onsubmit="event.preventDefault();VigIA.plSave()" novalidate><div class="card-body"><div class="form">
+        ${ff('code', 'Identificador', true, `<input id="f-code" class="field mono" value="${esc(v.code)}" ${edit ? 'disabled' : ''} placeholder="ia-generativa" maxlength="64">`, edit ? 'No editable una vez creado.' : 'Formato slug: minúsculas, números y guiones.')}
+        ${ff('name', 'Práctica', true, `<input id="f-name" class="field" value="${esc(v.name)}" maxlength="120" placeholder="IA generativa">`, 'Nombre de la práctica que vigila el líder.')}
+        ${ff('leader', 'Líder de práctica', true, `<select id="f-leader" class="field" style="width:100%">${D.users.map((u) => `<option value="${u.email}" ${v.leader === u.email ? 'selected' : ''}>${esc(u.name)} · ${u.email}</option>`).join('')}</select>`, 'Única persona que puede editar el registro. Recibe también las notificaciones.')}
+        ${ff('source', 'Fuente de noticias', true, `<select id="f-source" class="field" style="width:100%"><option value="">Elige una fuente</option>${D.sources.map((s) => `<option value="${s.code}" ${v.source === s.code ? 'selected' : ''} ${!s.enabled ? 'disabled' : ''}>${esc(s.name)} · ${s.code}${s.enabled ? '' : ' (desactivada)'}${s.status === 'error' ? ' · en error' : ''}</option>`).join('')}</select>`, 'Del maestro Fuentes de noticias. Solo fuentes activas.')}
+        ${ff('interest', 'Prompt de tema de interés', true, phBar('interest') + `<textarea id="f-interest" class="field mono" rows="7" placeholder="Interesan las noticias sobre… No interesan… Devuelve la certeza (0-100) de que la noticia cumple el interés.">${esc(v.interestPrompt)}</textarea>`, 'Describe qué interesa y qué no. El LLM devuelve una certeza de 0 a 100.', 'full')}
+        ${ff('threshold', 'Certeza mínima para notificar (%)', true, `<div style="display:flex;align-items:center;gap:12px"><input id="f-thr-r" type="range" min="50" max="100" step="5" value="${v.threshold}" oninput="document.getElementById('f-threshold').value=this.value" style="flex:1" aria-label="Certeza mínima"><input id="f-threshold" type="number" min="50" max="100" class="field" value="${v.threshold}" style="width:90px" oninput="document.getElementById('f-thr-r').value=this.value"></div>`, 'Entre 50 y 100. Por defecto 75. Más alto: menos avisos y más precisos.')}
+        <div class="ff" id="ff-channels"><label>Canales<span class="req">*</span></label><div style="display:flex;gap:20px;min-height:44px;align-items:center">${Object.entries(CH).map(([k, l]) => `<label class="check"><input type="checkbox" id="f-ch-${k}" ${v.channels.includes(k) ? 'checked' : ''}> ${l}</label>`).join('')}</div><div class="hint">Por dónde reciben el resumen el líder y los suscriptores.</div><div class="err" id="err-channels"></div></div>
+        ${ff('summary', 'Prompt de resumen', true, phBar('summary') + `<textarea id="f-summary" class="field mono" rows="5">${esc(v.summaryPrompt)}</textarea>`, 'Genera el texto de la notificación.', 'full')}
+        <div class="ff"><label class="toggle"><input type="checkbox" id="f-enabled" ${v.enabled ? 'checked' : ''}><span class="track"></span>Activo</label><div class="hint">Si está inactivo no evalúa noticias ni envía notificaciones; los suscriptores se conservan.</div></div>
+        <div class="ff full"><div class="banner">${icon('info')}<div>Los suscriptores se gestionan desde el detalle, una vez guardado. Ven el registro en <b>solo lectura</b>.</div></div></div>
+      </div></div>
+      <div class="form-actions"><a class="btn" href="${edit ? `#/maestros/lideres/${c}` : '#/maestros/lideres'}">Cancelar</a><button type="submit" class="btn flat">Guardar</button></div></form>`;
+  }
+  VigIA.plIns = (t, ph) => { const ta = document.getElementById('f-' + t); const s = ta.selectionStart; ta.value = ta.value.slice(0, s) + ph + ta.value.slice(ta.selectionEnd); ta.focus(); ta.selectionStart = ta.selectionEnd = s + ph.length; };
+  VigIA.plSave = () => {
+    const g = (id) => document.getElementById('f-' + id); const { edit, orig } = formCtx;
+    const v = { code: g('code').value.trim(), name: g('name').value.trim(), leader: g('leader').value, source: g('source').value, interestPrompt: g('interest').value.trim(), summaryPrompt: g('summary').value.trim(), threshold: g('threshold').value, channels: Object.keys(CH).filter((k) => g('ch-' + k).checked), enabled: g('enabled').checked };
+    const e = {};
+    if (!edit) { if (!v.code) e.code = 'Obligatorio.'; else if (!SLUG.test(v.code)) e.code = 'Formato slug: minúsculas, números y guiones.'; else if (findPl(v.code) || v.code === 'nuevo') e.code = 'El identificador ya existe.'; }
+    if (!v.name) e.name = 'Obligatorio.';
+    if (!v.source) e.source = 'Elige la fuente que vigila el líder.';
+    if (!v.interestPrompt) e.interest = 'Obligatorio.'; else if (!v.interestPrompt.includes('{{contenido}}')) e.interest = 'Debe incluir el placeholder obligatorio {{contenido}}.';
+    if (!v.summaryPrompt) e.summary = 'Obligatorio.'; else if (!v.summaryPrompt.includes('{{contenido}}')) e.summary = 'Debe incluir el placeholder obligatorio {{contenido}}.';
+    const t = Number(v.threshold); if (!Number.isInteger(t) || t < 50 || t > 100) e.threshold = 'Debe ser un número entero entre 50 y 100.';
+    if (!v.channels.length) e.channels = 'Elige al menos un canal.';
+    ['code', 'name', 'source', 'interest', 'summary', 'threshold', 'channels'].forEach((k) => setErr(k, e[k]));
+    if (Object.keys(e).length) { document.querySelector('.ff.invalid .field')?.focus(); return; }
+    let p;
+    if (edit) { p = orig; Object.assign(p, { ...v, code: orig.code, threshold: t }); p.subscribers = p.subscribers.filter((s) => s.email !== p.leader); }
+    else { p = { ...v, threshold: t, subscribers: [], sent: [], discarded: 0, created: nowIso(), createdBy: D.user.email }; D.practiceLeads.push(p); }
+    touch(p);
+    location.hash = canEditPl(p) ? `#/maestros/lideres/${p.code}` : '#/maestros/lideres';
+    snack(edit ? 'Líder de práctica guardado' : `Líder de práctica ${p.name} creado`);
+  };
+
   /* ======================= ESP-10 / ESP-11: canales externos ======================= */
   function viewEmail() {
     const groups = {}; D.alerts.filter((a) => ['nueva', 'notificada'].includes(a.status)).forEach((a) => a.apps.forEach((k) => (groups[k] = groups[k] || []).push(a)));
     const all = Object.values(groups).flat(); const c = (p) => all.filter((a) => a.priority === p).length;
     return `<div class="map-wrap">${head('Digest semanal — email', 'Plantilla HTML sencilla del correo (ESP-10). Cada responsable recibe solo sus aplicaciones; este ejemplo muestra todas.', '', ['#/_mapa', 'Mapa del prototipo'])}
       <div class="email">
-        <div class="eh"><div style="opacity:.8;font-size:13px">OneWatch · Digest semanal</div><h1>Del 28/09/2026 al 05/10/2026</h1><div class="tot"><span>${all.length} alertas nuevas</span><span>P1: ${c('P1')}</span><span>P2: ${c('P2')}</span><span>P3: ${c('P3')}</span></div></div>
+        <div class="eh"><div style="opacity:.8;font-size:13px">VigIA · Digest semanal</div><h1>Del 28/09/2026 al 05/10/2026</h1><div class="tot"><span>${all.length} alertas nuevas</span><span>P1: ${c('P1')}</span><span>P2: ${c('P2')}</span><span>P3: ${c('P3')}</span></div></div>
         ${Object.entries(groups).map(([k, list]) => `<div class="app"><h2>${esc(D.applications.find((x) => x.key === k).name)}</h2>${list.sort(cmp('priority', 1)).map((a) => `<div class="al ${a.priority.toLowerCase()}">
           <b>${a.priority}</b> · <a href="#">${esc(a.title)}</a><div class="meta">Componente: <code>${esc(a.component)}</code> · Repos: ${a.repos.join(', ')}${a.effective ? ` · Fecha efectiva: ${fmtDay(a.effective)}` : ''}${a.flags.length ? ` · <b>${a.flags.join(', ')}</b>` : ''}</div>
           <div class="rate">Valorar: <a href="#">Útil</a> · <a href="#">Ruido</a> · <a href="#">Resuelta</a> &nbsp;|&nbsp; CLI: <code>rate-alert ${a.id} util</code></div></div>`).join('')}</div>`).join('')}
-        <div class="ef">Recibes este correo porque eres responsable de una o más aplicaciones en OneWatch. Envío programado los lunes a las 08:00.</div>
+        <div class="ef">Recibes este correo porque eres responsable de una o más aplicaciones en VigIA. Envío programado los lunes a las 08:00.</div>
       </div></div>`;
   }
   const slackRated = {};
   function viewSlack() {
     const msg = (a, immediate) => `<div class="msg"><div class="bot">${icon('eyeLogo', 'sm')}</div><div style="flex:1;min-width:0">
-      <div class="who">OneWatch <small>APP · ${immediate ? 'alerta inmediata' : 'digest semanal'}</small></div>
+      <div class="who">VigIA <small>APP · ${immediate ? 'alerta inmediata' : 'digest semanal'}</small></div>
       ${immediate ? '<div>🚨 <b>Nueva alerta P1</b></div>' : ''}
       <div class="att ${a.priority === 'P1' ? '' : 'p2'}"><b>${a.priority} · ${esc(a.title)}</b><br><span style="font-size:14px">${esc(D.applications.find((x) => x.key === a.apps[0]).name)} · <code>${esc(a.component)}</code> · ${a.repos.join(', ')}${a.effective ? ` · efectiva ${fmtDay(a.effective)}` : ''}</span></div>
-      <div id="rate-${a.id}">${slackRated[a.id] ? `<div class="rated">✅ Valorada como <b>${esc(slackRated[a.id])}</b> por @alejo · ahora</div>` : `<div class="sbtns"><button class="sbtn primary" onclick="OW.slRate('${a.id}','Útil')">Útil</button><button class="sbtn" onclick="OW.slNoise('${a.id}')">Ruido</button><button class="sbtn" onclick="OW.slRate('${a.id}','Resuelta')">Resuelta</button></div>`}</div>
+      <div id="rate-${a.id}">${slackRated[a.id] ? `<div class="rated">✅ Valorada como <b>${esc(slackRated[a.id])}</b> por @alejo · ahora</div>` : `<div class="sbtns"><button class="sbtn primary" onclick="VigIA.slRate('${a.id}','Útil')">Útil</button><button class="sbtn" onclick="VigIA.slNoise('${a.id}')">Ruido</button><button class="sbtn" onclick="VigIA.slRate('${a.id}','Resuelta')">Resuelta</button></div>`}</div>
     </div></div>`;
     const p1 = D.alerts.find((a) => a.id === 'A-1042'), p2 = D.alerts.find((a) => a.id === 'A-1041');
     return `<div class="map-wrap">${head('Slack — alertas y valoración', 'Mensaje inmediato de una alerta P1 (ESP-10 Regla 4) y alerta del digest con los botones de valoración (ESP-11). Tras valorar, los botones se sustituyen por el texto de la valoración.', '', ['#/_mapa', 'Mapa del prototipo'])}
       <div class="slack">${msg(p1, true)}${msg(p2, false)}</div></div>`;
   }
-  OW.slRate = (id, val) => { slackRated[id] = val; render(); };
-  OW.slNoise = (id) => {
+  VigIA.slRate = (id, val) => { slackRated[id] = val; render(); };
+  VigIA.slNoise = (id) => {
     dialog({ title: 'Marcar como ruido', body: `<div class="ff"><label>Motivo<span class="req">*</span></label><select class="field" id="nz-r" style="width:100%"><option>componente equivocado</option><option>no nos afecta</option><option>versión no afectada</option><option>noticia irrelevante</option><option>otro</option></select></div>
       <div class="ff" style="margin-top:14px"><label>Comentario (opcional)</label><input class="field" id="nz-c"></div>`,
       actions: [{ label: 'Cancelar' }, { label: 'Enviar', cls: 'flat', keepOpen: true, action: () => { slackRated[id] = `Ruido (${document.getElementById('nz-r').value})`; render(); } }] });
@@ -1224,16 +1584,18 @@
 
   /* ======================= Mapa del prototipo ======================= */
   const MAP = [
-    ['Acceso (ESP-14)', [['#/bienvenida', 'Bienvenida', 'Botón Iniciar sesión con Microsoft (MSAL → Entra ID).'], ['#/sin-acceso', 'Sin acceso', 'Cuenta autenticada sin rol de OneWatch.']]],
+    ['Acceso (ESP-14)', [['#/bienvenida', 'Bienvenida', 'Botón Iniciar sesión con Microsoft (MSAL → Entra ID).'], ['#/sin-acceso', 'Sin acceso', 'Cuenta autenticada sin rol de VigIA.']]],
     ['Espacio de trabajo', [['#/resumen', 'Resumen', 'Totales de inventario, alertas, fuentes y actividad.'], ['#/inventario', 'Inventario (ESP-01/02/03/05)', 'Aplicaciones y repositorios: alta, edición, activar/desactivar y Sincronizar.'], ['#/inventario/aplicaciones/nueva', 'Inventario — nueva aplicación (ESP-01)', 'Formulario de aplicación con la sección Modelos de IA (ESP-03); los repositorios se agregan después en un diálogo.'], ['#/inventario/aplicaciones/chatbot/editar', 'Inventario — editar aplicación (ESP-01)', 'Identificador bloqueado, auditoría y Modelos de IA: agregar, editar, eliminar e importar archivo de configuración.'], ['#/catalogo', 'Catálogo (ESP-04/05)', 'Componentes, alias y elementos sin resolver.'], ['#/alertas', 'Alertas (ESP-09)', 'Listado con pestañas, filtros y Marcar revisadas.']]],
+    ['Gobierno de aplicaciones (VigIA)', [['#/aplicaciones', 'Aplicaciones — listado', 'Tabla filtrable por N1/N2/N3 con alertas abiertas y componentes con alertas.'], ['#/aplicaciones/chatbot', 'Aplicaciones — detalle', 'Alertas abiertas y componentes por repositorio coloreados por prioridad.'], ['#/aplicaciones/copiloto-ventas/clasificacion', 'Cuestionario de clasificación', 'Siete preguntas: audiencia, datos, cuatro agravantes y vía de construcción.'], ['#/aplicaciones/matriz', 'Matriz de riesgo', 'Aplicaciones situadas en la matriz audiencia × dato.']]],
+    ['Líderes de práctica', [['#/maestros/lideres', 'Líderes de práctica — listado', 'Fuente, certeza mínima, canales y suscriptores.'], ['#/maestros/lideres/nuevo', 'Líderes de práctica — alta', 'Fuente, prompt de interés, prompt de resumen y umbral.'], ['#/maestros/lideres/ia-generativa', 'Líderes de práctica — detalle (líder)', 'Edición y gestión de suscriptores.'], ['#/maestros/lideres/finops-cloud', 'Líderes de práctica — detalle (suscriptor)', 'Modo solo lectura.']]],
     ['Maestros', [['#/maestros/fuentes', 'Fuentes — listado (ESP-06)', 'Tabla paginada, búsqueda, filtros y acciones por fila.'], ['#/maestros/fuentes/nueva', 'Fuentes — alta (ESP-06)', 'Formulario con Probar feed, Probar prompt y validaciones.'], ['#/maestros/fuentes/angular-releases', 'Fuentes — detalle (ESP-06)', 'Datos, auditoría y Prompt de clasificación.'], ['#/maestros/fuentes/nueva', 'Fuentes — probar prompt (ESP-06, BUG-03)', 'Desde el alta: rellena identificador y URL y pulsa Probar prompt. También desde el detalle de una fuente.'], ['#/maestros/fuentes/openai-blog/editar', 'Fuentes — edición en error (ESP-06)', 'Cambia la URL para revalidar.'],
       ['#/maestros/plantillas', 'Plantillas — listado (ESP-13)', 'Agrupadas por categoría, genérico destacado.'], ['#/maestros/plantillas/nueva', 'Plantillas — alta (ESP-13)', 'Identificador propuesto generico; exige {{contenido}} en vigilancia.'], ['#/maestros/plantillas/vigilancia/azure-updates', 'Plantillas — detalle (ESP-13)', 'Versión vigente e historial.']]],
     ['Sistema', [['#/sistema/actividad', 'Actividad (ESP-02 y procesos)', 'Ejecuciones de sync-apps, import-sbom, resolve-usages, ingest-news, classify-news, correlate…']]],
     ['Canales fuera de la app', [['#/canales/email', 'Digest por email (ESP-10)', 'Plantilla HTML del correo semanal.'], ['#/canales/slack', 'Slack (ESP-10/11)', 'Alerta P1 inmediata y botones Útil / Ruido / Resuelta.']]],
   ];
   function viewMap() {
-    return `<div class="map-wrap">${head('Mapa del prototipo', 'Todas las pantallas de OneWatch. Cada ruta coincide con la ruta Angular prevista (ver README).', `<a class="btn flat" href="#/resumen">Entrar en la aplicación</a>`)}
-      ${MAP.map(([g, items]) => `<h2 style="font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--ow-text-3);margin:28px 0 12px">${g}</h2><div class="map-grid">${items.map(([h, t, d]) => `<a class="card map-item" href="${h}"><div class="route">${h.slice(1)}</div><h3>${t}</h3><p>${d}</p></a>`).join('')}</div>`).join('')}</div>`;
+    return `<div class="map-wrap">${head('Mapa del prototipo', 'Todas las pantallas de VigIA. Cada ruta coincide con la ruta Angular prevista (ver README).', `<a class="btn flat" href="#/resumen">Entrar en la aplicación</a>`)}
+      ${MAP.map(([g, items]) => `<h2 style="font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--vigia-text-3);margin:28px 0 12px">${g}</h2><div class="map-grid">${items.map(([h, t, d]) => `<a class="card map-item" href="${h}"><div class="route">${h.slice(1)}</div><h3>${t}</h3><p>${d}</p></a>`).join('')}</div>`).join('')}</div>`;
   }
   function notFound() { return head('No encontrado', 'El elemento no existe o ha sido eliminado.', '<a class="btn flat" href="#/resumen">Ir al resumen</a>'); }
 
@@ -1251,17 +1613,25 @@
     [/^\/catalogo$/, () => ({ nav: 'catalogo', crumbs: ['Espacio de trabajo', 'Catálogo'], html: viewCatalog(), after: catRefresh })],
     [/^\/alertas$/, () => ({ nav: 'alertas', crumbs: ['Espacio de trabajo', 'Alertas'], html: viewAlerts(), after: alRefresh })],
     [/^\/sistema\/actividad$/, () => ({ nav: 'actividad', crumbs: ['Sistema', 'Actividad'], html: viewActivity(), after: acRefresh })],
+    [/^\/aplicaciones$/, () => ({ nav: 'aplicaciones', crumbs: ['Espacio de trabajo', 'Aplicaciones'], html: viewApps() })],
+    [/^\/aplicaciones\/matriz$/, () => ({ nav: 'matriz', crumbs: ['Espacio de trabajo', 'Matriz de riesgo'], html: viewMatrix() })],
+    [/^\/aplicaciones\/([\w-]+)\/clasificacion$/, (m) => ({ nav: 'aplicaciones', crumbs: ['Espacio de trabajo', 'Aplicaciones', m[1], 'Clasificación'], html: viewClassify(m[1]), after: clRender })],
+    [/^\/aplicaciones\/([\w-]+)$/, (m) => ({ nav: 'aplicaciones', crumbs: ['Espacio de trabajo', 'Aplicaciones', m[1]], html: viewAppDetail(m[1]) })],
+    [/^\/maestros\/lideres$/, () => ({ nav: 'lideres', crumbs: ['Maestros', 'Líderes de práctica'], html: viewLeads(), after: plRefresh })],
+    [/^\/maestros\/lideres\/nuevo$/, () => ({ nav: 'lideres', crumbs: ['Maestros', 'Líderes de práctica', 'Nuevo'], html: viewLeadForm() })],
+    [/^\/maestros\/lideres\/([\w-]+)\/editar$/, (m) => ({ nav: 'lideres', crumbs: ['Maestros', 'Líderes de práctica', m[1], 'Editar'], html: viewLeadForm(m[1]) })],
+    [/^\/maestros\/lideres\/([\w-]+)$/, (m) => ({ nav: 'lideres', crumbs: ['Maestros', 'Líderes de práctica', m[1]], html: viewLeadDetail(m[1]) })],
     [/^\/maestros\/fuentes$/, () => ({ nav: 'fuentes', crumbs: ['Maestros', 'Fuentes de noticias'], html: viewSources(), after: srcRefresh })],
-    [/^\/maestros\/fuentes\/nueva$/, () => ({ nav: 'fuentes', crumbs: ['Maestros', 'Fuentes de noticias', 'Nueva fuente'], html: viewSourceForm(), after: OW.srcTypeChange })],
-    [/^\/maestros\/fuentes\/([\w-]+)\/editar$/, (m) => ({ nav: 'fuentes', crumbs: ['Maestros', 'Fuentes de noticias', m[1], 'Editar'], html: viewSourceForm(m[1]), after: () => findSrc(m[1]) && OW.srcTypeChange() })],
+    [/^\/maestros\/fuentes\/nueva$/, () => ({ nav: 'fuentes', crumbs: ['Maestros', 'Fuentes de noticias', 'Nueva fuente'], html: viewSourceForm(), after: VigIA.srcTypeChange })],
+    [/^\/maestros\/fuentes\/([\w-]+)\/editar$/, (m) => ({ nav: 'fuentes', crumbs: ['Maestros', 'Fuentes de noticias', m[1], 'Editar'], html: viewSourceForm(m[1]), after: () => findSrc(m[1]) && VigIA.srcTypeChange() })],
     [/^\/maestros\/fuentes\/probar-prompt$/, () => {
       if (!ptDraft) { setTimeout(() => { location.replace('#/maestros/fuentes/nueva'); snack('La prueba del prompt no se conserva al recargar la página.'); }); return { nav: 'fuentes', crumbs: ['Maestros', 'Fuentes de noticias'], html: '' }; }
       return { nav: 'fuentes', crumbs: ['Maestros', 'Fuentes de noticias', ptDraft.form ? (ptDraft.saved ? ptDraft.src.code : 'Nueva fuente') : ptDraft.src.code, 'Probar prompt'], html: viewPromptTest(), after: () => { ptEstimate(); ptRender(); } };
     }],
     [/^\/maestros\/fuentes\/([\w-]+)$/, (m) => ({ nav: 'fuentes', crumbs: ['Maestros', 'Fuentes de noticias', m[1]], html: viewSourceDetail(m[1]) })],
     [/^\/maestros\/plantillas$/, () => ({ nav: 'plantillas', crumbs: ['Maestros', 'Plantillas de prompt'], html: viewTemplates(), after: tpRefresh })],
-    [/^\/maestros\/plantillas\/nueva$/, (m, q) => ({ nav: 'plantillas', crumbs: ['Maestros', 'Plantillas de prompt', 'Nueva plantilla'], html: viewTemplateForm(null, null, q), after: () => { kwRender(); OW.tpCatChange(); } })],
-    [/^\/maestros\/plantillas\/([\w-]+)\/([\w-]+)\/editar$/, (m, q) => ({ nav: 'plantillas', crumbs: ['Maestros', 'Plantillas de prompt', `${m[1]} / ${m[2]}`, 'Editar'], html: viewTemplateForm(m[1], m[2], q), after: () => { if (findTpl(m[1], m[2])) { kwRender(); OW.tpCatChange(); } } })],
+    [/^\/maestros\/plantillas\/nueva$/, (m, q) => ({ nav: 'plantillas', crumbs: ['Maestros', 'Plantillas de prompt', 'Nueva plantilla'], html: viewTemplateForm(null, null, q), after: () => { kwRender(); VigIA.tpCatChange(); } })],
+    [/^\/maestros\/plantillas\/([\w-]+)\/([\w-]+)\/editar$/, (m, q) => ({ nav: 'plantillas', crumbs: ['Maestros', 'Plantillas de prompt', `${m[1]} / ${m[2]}`, 'Editar'], html: viewTemplateForm(m[1], m[2], q), after: () => { if (findTpl(m[1], m[2])) { kwRender(); VigIA.tpCatChange(); } } })],
     [/^\/maestros\/plantillas\/([\w-]+)\/([\w-]+)$/, (m) => ({ nav: 'plantillas', crumbs: ['Maestros', 'Plantillas de prompt', `${m[1]} / ${m[2]}`], html: viewTemplateDetail(m[1], m[2]) })],
   ];
   function render() {
@@ -1273,7 +1643,7 @@
     if (!out) { location.replace('#/resumen'); return; }
     app.innerHTML = (out.bare ?? shell(out.nav, out.crumbs, out.html)) + (out.noFab || !out.bare ? '' : `<a class="proto-fab" href="#/_mapa">${icon('map', 'sm')}Mapa del prototipo</a>`);
     out.after && out.after();
-    document.title = `${out.crumbs ? out.crumbs[out.crumbs.length - 1] : 'OneWatch'} · OneWatch`;
+    document.title = `${out.crumbs ? out.crumbs[out.crumbs.length - 1] : 'VigIA'} · VigIA`;
   }
   document.addEventListener('input', (e) => { const f = e.target.closest && e.target.closest('.ff.invalid'); if (f) f.classList.remove('invalid'); });
   let lastPath = '';
