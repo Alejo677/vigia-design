@@ -1,7 +1,7 @@
-// OneWatch — Tokens como variables SCSS (alias de las custom properties)
+// VigIA — Tokens como variables SCSS (alias de las custom properties)
 // Úsalos en los .scss de los componentes: @use 'design/tokens/tokens' as ow;
 //   .card { padding: ow.$space-4; border-radius: ow.$radius-lg; }
-// Los colores apuntan a var(--ow-*) para que respeten el modo oscuro.
+// Los colores apuntan a var(--vigia-*) para que respeten el modo oscuro.
 
 // Espaciado
 $space-1: 4px;  $space-2: 8px;  $space-3: 12px; $space-4: 16px;
@@ -26,25 +26,33 @@ $text-xs: 12px; $text-sm: 13px; $text-md: 14px;
 $text-lg: 16px; $text-xl: 22px; $text-kpi: 28px;
 
 // Colores (siempre vía custom property)
-$bg: var(--ow-bg);
-$surface: var(--ow-surface);
-$surface-2: var(--ow-surface-2);
-$border: var(--ow-border);
-$text: var(--ow-text);
-$text-2: var(--ow-text-2);
-$text-3: var(--ow-text-3);
-$primary: var(--ow-primary);
+$bg: var(--vigia-bg);
+$surface: var(--vigia-surface);
+$surface-2: var(--vigia-surface-2);
+$border: var(--vigia-border);
+$text: var(--vigia-text);
+$text-2: var(--vigia-text-2);
+$text-3: var(--vigia-text-3);
+$primary: var(--vigia-primary);
 
-// Mapas semánticos para <ow-status-chip>
+// Mapas semánticos para <vigia-status-chip>
 $status: (
-  pending: (fg: var(--ow-neutral), bg: var(--ow-neutral-soft)),
-  ok:      (fg: var(--ow-success), bg: var(--ow-success-soft)),
-  error:   (fg: var(--ow-danger),  bg: var(--ow-danger-soft)),
-  warning: (fg: var(--ow-warning), bg: var(--ow-warning-soft)),
+  pending: (fg: var(--vigia-neutral), bg: var(--vigia-neutral-soft)),
+  ok:      (fg: var(--vigia-success), bg: var(--vigia-success-soft)),
+  error:   (fg: var(--vigia-danger),  bg: var(--vigia-danger-soft)),
+  warning: (fg: var(--vigia-warning), bg: var(--vigia-warning-soft)),
 );
 
 $priority: (
-  p1: (fg: var(--ow-danger),  bg: var(--ow-danger-soft)),
-  p2: (fg: var(--ow-warning), bg: var(--ow-warning-soft)),
-  p3: (fg: var(--ow-info),    bg: var(--ow-info-soft)),
+  p1: (fg: var(--vigia-alert-p1), bg: var(--vigia-alert-p1-soft)),
+  p2: (fg: var(--vigia-alert-p2), bg: var(--vigia-alert-p2-soft)),
+  p3: (fg: var(--vigia-alert-p3), bg: var(--vigia-alert-p3-soft)),
+  none: (fg: var(--vigia-alert-none), bg: var(--vigia-alert-none-soft)),
+);
+
+// VigIA · nivel de riesgo (matriz del marco de gobierno)
+$risk-level: (
+  n1: (fg: var(--vigia-level-n1), bg: var(--vigia-level-n1-soft)),
+  n2: (fg: var(--vigia-level-n2), bg: var(--vigia-level-n2-soft)),
+  n3: (fg: var(--vigia-level-n3), bg: var(--vigia-level-n3-soft)),
 );

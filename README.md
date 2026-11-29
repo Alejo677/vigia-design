@@ -1,8 +1,10 @@
-# OneWatch — Diseño de la aplicación web
+# VigIA — Diseño de la aplicación web
 
-Diseño de referencia del front Angular (`~/OneWatch/front`) para el MVP descrito en `Especificaciones.md`.
+Diseño de referencia del front Angular de **VigIA** (antes OneWatch; el repositorio sigue en `~/OneWatch/front`) para el MVP descrito en `Especificaciones.md`.
 
-**Diseño principal: [OneWatch — Diseño MVP en Claude Design](https://claude.ai/artifact/HM5mQWAyMTAnMxm21gWiM6)**. Es un lienzo con una mesa de trabajo por pantalla (más componentes y diálogos), navegable en modo Play. Es la referencia visual que enlazan las especificaciones; los cambios de diseño se hacen allí. Es privado hasta que se comparte desde su menú Compartir.
+**Diseño principal: [VigIA — Diseño MVP en Claude Design](https://claude.ai/artifact/HM5mQWAyMTAnMxm21gWiM6)**. Es un lienzo con una mesa de trabajo por pantalla (más componentes y diálogos), navegable en modo Play. Es la referencia visual que enlazan las especificaciones; los cambios de diseño se hacen allí. Es privado hasta que se comparte desde su menú Compartir.
+
+Los identificadores del diseño usan el nombre del producto (ESP-20): tokens `--vigia-*`, componentes `vigia-*` y, en el prototipo, el espacio de nombres `VigIA` y los datos `VIGIA_DATA`.
 
 Esta carpeta es el complemento técnico: tokens de diseño, tema de Angular Material, mapa de rutas y componentes, y un prototipo HTML con las mismas pantallas.
 
@@ -11,11 +13,13 @@ Esta carpeta es el complemento técnico: tokens de diseño, tema de Angular Mate
 | Componentes y estados | — |
 | Bienvenida · Sin acceso | `/bienvenida` · `/sin-acceso` |
 | Resumen | `/resumen` |
+| Aplicaciones — listado · detalle · Clasificación de riesgo · Matriz de riesgo | `/aplicaciones` · `/aplicaciones/:key` · `/aplicaciones/:key/clasificacion` · `/aplicaciones/matriz` |
 | Inventario · Inventario — aplicación · Inventario — repositorio y diálogos | `/inventario` · `/inventario/aplicaciones/nueva` · `/inventario/aplicaciones/:key/editar` |
 | Catálogo | `/catalogo` |
 | Alertas | `/alertas` |
 | Fuentes — listado · alta y edición · detalle · diálogos | `/maestros/fuentes…` |
 | Plantillas — listado · alta · edición · detalle · diálogos | `/maestros/plantillas…` |
+| Líderes de práctica — listado · alta y edición · detalle (líder) · detalle (suscriptor) | `/maestros/lideres…` |
 | Actividad | `/sistema/actividad` |
 | Digest por email · Slack | fuera de la app |
 
@@ -40,7 +44,7 @@ design/
 ## Principios
 
 - **Herramienta interna, densa y sobria.** Tablas a 44 px por fila (densidad −1 de Material), una sola acción primaria por pantalla, color reservado para estados.
-- **El estado siempre es una etiqueta de color con texto**, nunca solo color: gris = pendiente, verde = correcto/operativa, rojo = error, ámbar = aviso. Prioridades P1 rojo, P2 ámbar, P3 azul.
+- **El estado siempre es una etiqueta de color con texto**, nunca solo color: gris = pendiente, verde = correcto/operativa, rojo = error, ámbar = aviso. Prioridades P1 rojo, P2 naranja, P3 amarillo; en componentes, verde = sin alertas abiertas. Niveles de riesgo con los colores de la matriz del marco de gobierno: N1 verde azulado, N2 morado, N3 naranja (chip sólido con el texto N1/N2/N3).
 - **Lo que no se puede hacer no se ofrece.** Las pantallas de solo consulta (Catálogo, Actividad) no tienen formularios; donde el MVP mantiene el alta por YAML/CLI se dice en la propia cabecera.
 - **Tipografía IBM Plex Sans** para la interfaz e **IBM Plex Mono** para identificadores (`slug`, `purl`, `owner/repo`, comandos CLI).
 - **Accesible:** contraste AA en ambos temas, foco visible, `aria-sort` en columnas ordenables, `aria-live` en resultados de pruebas.
@@ -49,8 +53,8 @@ design/
 
 | Zona | Componente Angular Material | Contenido |
 | --- | --- | --- |
-| Menú lateral | `mat-sidenav` (`mode="side"`, `over` por debajo de 960 px) + `mat-nav-list` | Tres grupos: **Espacio de trabajo** (Resumen, Inventario, Catálogo, Alertas), **Maestros** (Fuentes de noticias, Plantillas de prompt), **Sistema** (Actividad). Alertas muestra un badge con las P1 sin revisar. |
-| Cabecera | `mat-toolbar` | Migas de pan, conmutador de tema, avatar con iniciales, nombre del usuario y botón **Cerrar sesión** (ESP-14). El rol no se muestra. |
+| Menú lateral | `mat-sidenav` (`mode="side"`, `over` por debajo de 960 px) + `mat-nav-list` | Tres grupos: **Espacio de trabajo** (Resumen, Aplicaciones, Matriz de riesgo, Inventario, Catálogo, Alertas), **Maestros** (Fuentes de noticias, Plantillas de prompt, Líderes de práctica), **Sistema** (Actividad). La marca es **VigIA**. Alertas muestra un badge con las P1 sin revisar. |
+| Cabecera | `mat-toolbar` | Migas de pan, botón de tema (ESP-20: icono **luna** en tema claro, «Cambiar a tema oscuro»; icono **sol** en tema oscuro, «Cambiar a tema claro»; sin elección previa sigue al sistema y la elección se guarda en el navegador con la clave `vigia-theme`), avatar con iniciales, nombre del usuario y botón **Cerrar sesión** (ESP-14). El rol no se muestra. |
 | Contenido | `<router-outlet>` | Ancho máximo 1360 px, márgenes de 24 px (16 px en móvil). |
 
 ## Rutas y pantallas
@@ -60,8 +64,12 @@ Las rutas del prototipo son las rutas propuestas para `app.routes.ts`. Todas exi
 | Ruta | Pantalla | Especificación | Componente sugerido |
 | --- | --- | --- | --- |
 | `/bienvenida` | Inicio de sesión con Microsoft | ESP-14 | `WelcomePage` |
-| `/sin-acceso` | Cuenta sin rol de OneWatch | ESP-14 | `NoAccessPage` |
+| `/sin-acceso` | Cuenta sin rol de VigIA | ESP-14 | `NoAccessPage` |
 | `/resumen` | Resumen (ruta por defecto) | ESP-01, ESP-06, ESP-09, ESP-02 | `SummaryPage` |
+| `/aplicaciones` | Aplicaciones — listado: tabla filtrable por nivel (N1, N2, N3, sin clasificar), audiencia (A1–A3) y datos (D1–D3) | ESP-22 | `ApplicationListPage` |
+| `/aplicaciones/:key` | Aplicaciones — detalle en pantalla completa: alertas abiertas y componentes por repositorio | ESP-22 | `ApplicationDetailPage` |
+| `/aplicaciones/:key/clasificacion` | Cuestionario de clasificación de riesgo (también al crear una aplicación) | ESP-21 | `RiskQuestionnairePage` |
+| `/aplicaciones/matriz` | Matriz de riesgo (audiencia × dato; solo aplicaciones activas) | ESP-23 | `RiskMatrixPage` |
 | `/inventario` | Inventario: listado, acciones y diálogo de repositorio | ESP-01, ESP-02, ESP-03, ESP-05 | `InventoryPage` + `RepositoryDialog` |
 | `/inventario/aplicaciones/nueva` | Inventario — alta de aplicación (con sección Modelos de IA) | ESP-01, ESP-03 | `ApplicationFormPage` + `AppModelsSection` |
 | `/inventario/aplicaciones/:key/editar` | Inventario — edición de aplicación (con sección Modelos de IA) | ESP-01, ESP-03 | `ApplicationFormPage` + `AppModelsSection`, `ModelDialog`, `ImportConfigDialog` |
@@ -76,7 +84,10 @@ Las rutas del prototipo son las rutas propuestas para `app.routes.ts`. Todas exi
 | `/maestros/plantillas/nueva?categoria=&identificador=` | Plantillas — alta | ESP-13 | `PromptTemplateFormPage` |
 | `/maestros/plantillas/:categoria/:identificador` | Plantillas — detalle | ESP-13 | `PromptTemplateDetailPage` |
 | `/maestros/plantillas/:categoria/:identificador/editar` | Plantillas — edición | ESP-13 | `PromptTemplateFormPage` |
-| `/sistema/actividad` | Actividad de procesos | ESP-02 (y todos los procesos CLI) | `ActivityPage` |
+| `/maestros/lideres` | Líderes de práctica — listado | ESP-24 | `PracticeLeadListPage` |
+| `/maestros/lideres/nuevo` · `/maestros/lideres/:code/editar` | Líderes de práctica — alta y edición (solo el líder) | ESP-24 | `PracticeLeadFormPage` |
+| `/maestros/lideres/:code` | Líderes de práctica — detalle, suscriptores y últimas notificaciones | ESP-24 | `PracticeLeadDetailPage` + `AddSubscriberDialog` |
+| `/sistema/actividad` | Actividad de procesos (incluye `notify-leads`, ESP-25) | ESP-02 (y todos los procesos CLI), ESP-25 | `ActivityPage` |
 
 Fuera de la aplicación (solo en el prototipo, para fijar el formato de los mensajes):
 
@@ -93,14 +104,14 @@ Crear en `front/src/app/shared/ui/`:
 
 | Componente | Base | Uso |
 | --- | --- | --- |
-| `ow-page-header` | propio | Título, descripción, enlace "volver" y zona de acciones. Todas las páginas. |
-| `ow-kpi-card` | `mat-card appearance="outlined"` | Fila de 4 KPIs en Resumen, Inventario, Catálogo y Actividad. Variantes `warn` y `bad` colorean la cifra. |
-| `ow-status-chip` | propio (no `mat-chip`, no es interactivo) | Estado de fuente, resultado de proceso, estado de alerta, criticidad. Recibe `tone: neutral \| ok \| warn \| error \| info`. |
-| `ow-priority-badge` | propio | P1 / P2 / P3. |
-| `ow-filter-bar` | `mat-form-field appearance="outline" subscriptSizing="dynamic"` + `mat-select` | Búsqueda libre + filtros + contador de resultados. |
-| `ow-data-table` (patrón) | `mat-table` + `matSort` + `mat-paginator` | Tablas de todos los listados; filas atenuadas para elementos desactivados/inactivos. |
-| `ow-confirm-dialog` | `MatDialog` | Confirmaciones y bloqueos (eliminar fuente con noticias, último genérico, Guardar igualmente). |
-| `ow-detail-drawer` | `mat-drawer position="end"` o `MatDialog` lateral | Detalle de solo lectura en Catálogo, Alertas y Actividad. |
+| `vigia-page-header` | propio | Título, descripción, enlace "volver" y zona de acciones. Todas las páginas. |
+| `vigia-kpi-card` | `mat-card appearance="outlined"` | Fila de 4 KPIs en Resumen, Inventario, Catálogo y Actividad. Variantes `warn` y `bad` colorean la cifra. |
+| `vigia-status-chip` | propio (no `mat-chip`, no es interactivo) | Estado de fuente, resultado de proceso, estado de alerta, criticidad. Recibe `tone: neutral \| ok \| warn \| error \| info`. |
+| `vigia-priority-badge` | propio | P1 / P2 / P3. |
+| `vigia-filter-bar` | `mat-form-field appearance="outline" subscriptSizing="dynamic"` + `mat-select` | Búsqueda libre + filtros + contador de resultados. |
+| `vigia-data-table` (patrón) | `mat-table` + `matSort` + `mat-paginator` | Tablas de todos los listados; filas atenuadas para elementos desactivados/inactivos. |
+| `vigia-confirm-dialog` | `MatDialog` | Confirmaciones y bloqueos (eliminar fuente con noticias, último genérico, Guardar igualmente). |
+| `vigia-detail-drawer` | `mat-drawer position="end"` o `MatDialog` lateral | Detalle de solo lectura en Catálogo, Alertas y Actividad. |
 | Confirmaciones | `MatSnackBar` (4,5 s) | "Fuente creada", "Plantilla guardada · versión 3", etc. |
 | Acciones por fila | `mat-icon-button` + `mat-menu` | Ver detalle, Editar, Activar/Desactivar, Validar ahora (solo fuentes), Eliminar (en rojo, tras un separador). |
 
@@ -109,7 +120,7 @@ Iconos: Material Symbols (`dashboard`, `apps`, `library_books`, `notifications`,
 ## Detalle por pantalla
 
 ### Bienvenida y Sin acceso (ESP-14)
-Tarjeta centrada con el logotipo, una frase y el botón **Iniciar sesión con Microsoft** (estilo del botón de Microsoft: fondo neutro, logotipo de cuatro colores). Sin campos de email ni contraseña. *Sin acceso* reutiliza la tarjeta con icono de candado, el texto "No tienes acceso a OneWatch. Solicítalo a un administrador." y el botón **Cerrar sesión**.
+Tarjeta centrada con el logotipo, una frase y el botón **Iniciar sesión con Microsoft** (estilo del botón de Microsoft: fondo neutro, logotipo de cuatro colores). Sin campos de email ni contraseña. *Sin acceso* reutiliza la tarjeta con icono de candado, el texto "No tienes acceso a VigIA. Solicítalo a un administrador." y el botón **Cerrar sesión**.
 
 ### Resumen
 KPIs: aplicaciones activas, componentes en uso, alertas sin revisar (con P1) y fuentes en error. Debajo, alertas recientes (5) y, a la derecha, barra de estado de las fuentes y últimas 5 ejecuciones de Actividad. Todo enlaza a su pantalla. *No la pide ninguna especificación de forma explícita; se propone como ruta por defecto tras el login.*
@@ -172,7 +183,7 @@ Las aplicaciones y sus repositorios se dan de alta y se mantienen desde aquí (E
 - KPIs del día: procesos ejecutados, correctos, con avisos y tiempo medio.
 - Tabla: proceso (nombre + comando), origen (Programada / CLI / Web), inicio, duración, resultado y resumen truncado. Filtros por proceso y resultado.
 - Clic en fila → panel lateral con el resumen completo (el mismo que imprime la consola).
-- Nombres de proceso: Sincronización de aplicaciones (`sync-apps`), Importación SBOM (`import-sbom`), Resolución de usos (`resolve-usages`), Ingesta de noticias (`ingest-news`), Clasificación LLM (`classify-news`), Correlación de alertas (`correlate`), Envío de digest (`send-digest`).
+- Nombres de proceso: Sincronización de aplicaciones (`sync-apps`), Importación SBOM (`import-sbom`), Resolución de usos (`resolve-usages`), Ingesta de noticias (`ingest-news`), Clasificación LLM (`classify-news`), Correlación de alertas (`correlate`), Envío de digest (`send-digest`), Notificación de líderes de práctica (`notify-leads`, ESP-25: «N noticias evaluadas · X notificadas · Y por debajo del umbral · Z errores»).
 
 ### Fuentes de noticias (ESP-06)
 - **Listado:** columnas, filtros, búsqueda, ordenación por nombre y colores de estado exactamente como la especificación; fuentes desactivadas atenuadas; paginación de 10; menú por fila con las cinco acciones.
@@ -191,6 +202,34 @@ Las aplicaciones y sus repositorios se dan de alta y se mantienen desde aquí (E
 - **Detalle:** plantilla con placeholders resaltados, datos, tabla de versiones (vigente + historial) y auditoría. Acciones: Activar/Desactivar, Eliminar y Editar; **sin Probar** (BUG-03). El menú ⋮ del listado tampoco incluye Probar. El dato **Usada por** se ha retirado del MVP (ver Próximos releases).
 - **Bloqueos:** eliminar o desactivar el último `generico` → diálogo "la categoría se quedaría sin plantilla de respaldo" (Caso 2).
 
+### Aplicaciones (gobierno de riesgo · ESP-21, ESP-22, ESP-23)
+- **Origen:** marco de gobierno de aplicaciones vibecoding internas. El nivel base sale de cruzar **audiencia** (A1 para mí, A2 para mi equipo, A3 para la organización) y **dato** (D1 confidencialidad baja, D2 media, D3 alta). Cada **agravante** (escritura, autonomía, dependencia operativa, decisiones críticas) sube un nivel, con N3 como máximo. Ante la duda, el nivel más alto. Matriz: D1 → N1 · N1 · N2; D2 → N1 · N2 · N2; D3 → N3 · N3 · N3.
+- **Etiqueta de clasificación (ESP-21 R10):** en una línea, chip del nivel y `(audiencia - datos - +nA)`, p. ej. **N3 (A1 - D2 - +2A)**. Vacía si la aplicación no está clasificada. Se usa en el listado, en la cabecera del detalle y en las tarjetas de la Matriz.
+- **Icono de alerta N3 low-code (ESP-21 R7, ESP-22 R11):** triángulo ámbar junto al nombre (listado y detalle) con tooltip y texto accesible «N3 en low-code: solo por excepción del comité». Solo si el nivel es N3 y la vía es low-code.
+- **Listado (`/aplicaciones`):** tabla a ancho completo. Encima, tres filtros segmentados con recuento por opción: **Todas · N1 · N2 · N3 · Sin clasificar**, **Audiencia: todas · A1 · A2 · A3** y **Datos: todos · D1 · D2 · D3**; se combinan con AND y cada recuento se calcula sobre lo filtrado por los otros dos grupos (las no clasificadas solo salen con «Todas» o «Sin clasificar»). Después, buscador y contador "x de y". Sin resultados → estado vacío con **Limpiar filtros**. Columnas: aplicación (nombre, icono N3 low-code y clave; inactivas atenuadas), clasificación (etiqueta), vía (Low-code / Full code), alertas abiertas (círculos P1 rojo, P2 naranja, P3 amarillo, o 0 verde), componentes con alertas ("4 de 12"), repositorios, contacto y fecha de clasificación (o enlace **Clasificar**). Pulsar una fila abre el detalle.
+- **Detalle (`/aplicaciones/:key`), pantalla completa** con enlace de vuelta a Aplicaciones:
+  - El enlace de vuelta conserva los filtros del listado. Clave inexistente → «Aplicación no encontrada».
+  - *Cabecera:* nombre, etiqueta de clasificación (`N3 (A3 - D3 - +2A)`), icono N3 low-code, contacto y vía, y el cálculo ("Base N1 (A2 para mi equipo × D1 confidencialidad baja) + Escritura + Autonomía = N3 · clasificada el … por …"). Sin clasificar → aviso ámbar. N3 en low-code → aviso "solo por excepción del comité". Acciones: **Editar en inventario** y **Clasificar / Reclasificar** (principal).
+  - *Alertas abiertas* (nueva y notificada): recuento P1/P2/P3 en la cabecera y tabla ordenada por prioridad (prioridad, alerta, componente, repositorios, estado, detectada). La fila abre el panel de detalle de la alerta.
+  - *Componentes y modelos por repositorio:* leyenda de colores e interruptor **Solo con alertas**. Un bloque por repositorio (nombre, rama, nº de componentes y un punto con el peor color). Cada componente: punto y borde izquierdo de color, nombre, `purl`/id, versión, tipo y el estado en texto ("P1 · alerta abierta", "Sin alertas") con enlace a la alerta. Colores: **rojo P1, naranja P2, amarillo P3, verde sin alertas**; el color nunca va solo. Repositorio sin acceso o sin componentes → texto explicativo. Al final, el bloque **Modelos registrados en la aplicación** (ESP-03), con los que no están en el catálogo en gris ("No puede generar alertas"). Las aplicaciones low-code sin repositorios solo muestran este bloque.
+- **Cuestionario (`/aplicaciones/:key/clasificacion`):** se abre desde **Clasificar / Reclasificar**, desde **Sin clasificar** en la Matriz y **al crear una aplicación** en Inventario (ESP-21 R11: tras guardar el alta, el aviso «Aplicación … creada. Clasifica su nivel de riesgo para terminar el alta.»). Siete preguntas en tarjetas de opción (`mat-radio-group`), todas obligatorias:
+  1. ¿Quién va a usar la aplicación? A1 · Para mí / A2 · Para mi equipo (hasta 10 usuarios) / A3 · Para la organización (varios departamentos o más de 10).
+  2. ¿Qué datos usa o puede ver? D1 · Confidencialidad baja / D2 · media / D3 · alta, más **No estoy seguro** (cuenta como D3).
+  3. ¿Crea, modifica o borra datos en un sistema de registro (ERP, CRM, ITSM, SWODP, RR. HH.)? Sí / No.
+  4. ¿Algún agente ejecuta acciones sin aprobación humana en cada paso? Sí / No.
+  5. ¿Se detiene algún proceso si la aplicación falla más de un día? Sí / No.
+  6. ¿Influye en decisiones críticas (contratación de personas, Go/NoGo de una oportunidad, contratación de un proveedor)? Sí / No.
+  7. ¿Con qué vía se construye? Low-code / no-code o Full code (no cambia el nivel, pero genera una alerta si la aplicación es N3).
+  - *Panel Resultado (fijo, `aria-live`):* minimatriz 3×3 con la celda elegida resaltada, nivel base, una línea "+1" por agravante, **nivel final** y "Qué exige N…" (acciones permitidas, vía, aprobación, revisión periódica y soporte). Avisos: agravantes sin responder ("el nivel puede subir") y N3 en low-code.
+  - Al guardar sin responder, cada pregunta muestra su error en rojo. Guardar vuelve a la vista con el aviso "{Aplicación} clasificada como N3 · Alto".
+- **Matriz de riesgo (`/aplicaciones/matriz`):** solo aplicaciones **activas** (ESP-23 R6: las inactivas no salen en la cuadrícula, los KPIs ni «Sin clasificar»). KPIs N1 · N2 · N3 (por nivel final, con borde superior del color) y Sin clasificar. Cuadrícula como la del marco: cabeceras azules A1–A3, filas azul marino D1–D3 y celdas del color del nivel base con el nivel en grande y en transparencia. Dentro, una tarjeta blanca por aplicación (enlace a su detalle) con su nombre y la etiqueta de clasificación; si los agravantes suben el nivel, "↑ N3 · +2" en naranja. Pie negro "N1 bajo · N2 medio · N3 alto". A la derecha, **Cómo se calcula** (tres pasos) y **Sin clasificar** con el botón **Clasificar**.
+
+### Líderes de práctica (ESP-24, ESP-25)
+- **Concepto:** cada registro tiene un **líder** (el único que lo edita), una **fuente de noticias**, un **prompt de tema de interés** (el LLM devuelve una certeza de 0 a 100), una **certeza mínima** y un **prompt de resumen**. Cuando una noticia de la fuente cumple el interés con certeza igual o superior al umbral, se envía su resumen por los canales elegidos al líder y a los **suscriptores**, que ven el registro en **solo lectura**.
+- **Listado:** búsqueda, filtro Todos / Activos / Inactivos / Mis suscripciones; columnas práctica (nombre e identificador), líder (etiqueta "Tú"), fuente, certeza mínima, canales, suscriptores (etiqueta "Suscrito"), última notificación y estado. Menú ⋮: para el líder, Ver, Editar, Activar/Desactivar y Eliminar; para los demás, Ver y **Suscribirme / Cancelar suscripción**.
+- **Formulario (alta y edición):** identificador (slug, no editable), práctica, líder (`mat-select` de usuarios; por defecto quien da el alta), fuente (solo fuentes activas, se indica si está en error), prompt de tema de interés y prompt de resumen (con botones de placeholders `{{titulo}}`, `{{contenido}}` obligatorio, `{{fuente}}`, `{{fecha}}`), certeza mínima (deslizador + número, 50–100, por defecto 75), canales Email y Slack (al menos uno) y Activo. Errores bajo cada campo. Si quien abre la edición no es el líder → pantalla "Sin permiso para editar".
+- **Detalle:** cabecera con estado y líder. Si no eres el líder, banner con candado: "Estás suscrito en modo solo lectura…" o "Solo el líder puede editar este registro…" y botón **Suscribirme**. Tarjetas: Configuración (fuente con enlace y estado, certeza mínima con barra, canales, actividad: notificaciones enviadas y noticias por debajo del umbral), Prompt de tema de interés, Prompt de resumen y **Últimas notificaciones** (título, fecha, resumen y certeza). A la derecha, **Suscriptores**: el líder ("Líder · edita") y cada suscriptor con la etiqueta "🔒 Solo lectura"; el líder puede quitar suscriptores y **Añadir suscriptor** (diálogo con la persona). Auditoría.
+
 ### Canales: email y Slack (ESP-10, ESP-11)
 - **Email:** cabecera azul con el periodo y totales por prioridad, un bloque por aplicación y, dentro, las alertas ordenadas por prioridad con borde de color, enlace a la noticia, componente, repositorios, fecha efectiva, indicadores y enlaces/comando para valorar.
 - **Slack:** alerta P1 inmediata y alerta de digest con botones **Útil** (primario), **Ruido** y **Resuelta**. Ruido abre un modal con el motivo (lista cerrada de ESP-11 Regla 2) y comentario opcional. Tras valorar, los botones se sustituyen por "✅ Valorada como … por @usuario".
@@ -207,6 +246,9 @@ El prototipo usa `data.js`, con nombres alineados a la API de las especificacion
 | Alertas | `GET /api/alerts` y `POST /api/alerts/review` (masivo) |
 | Actividad | `GET /api/process-runs` |
 | Resumen | `GET /api/summary` (o componer los anteriores) |
+| Aplicaciones | `GET /api/applications/{key}/overview` (alertas abiertas y componentes por repositorio con su peor prioridad) |
+| Clasificación de riesgo | `PUT /api/applications/{key}/risk` (`audience`, `data`, `aggravants[]`, `build`; el back calcula `baseLevel` y `level`) y `GET /api/applications/risk-matrix` |
+| Líderes de práctica | `GET/POST /api/practice-leads`, `GET/PUT/DELETE /api/practice-leads/{code}` (solo el líder), `PATCH …/{code}/enabled`, `POST`/`DELETE …/{code}/subscribers/{email}` (el propio usuario o el líder) y `GET …/{code}/notifications` |
 
 ## Próximos releases
 
@@ -218,3 +260,5 @@ El prototipo usa `data.js`, con nombres alineados a la API de las especificacion
 2. **Detalle de alerta, componente y ejecución:** se proponen como paneles laterales de solo lectura; ninguna especificación los pide expresamente.
 3. **Resumen:** pantalla propuesta como ruta por defecto; no figura en las especificaciones.
 4. **Endpoints de lectura** de la tabla anterior: añadirlos a las especificaciones correspondientes.
+
+Resueltas en `Especificaciones-Release2.md` (ESP-20 a ESP-25): filtro N1/N2/N3 por nivel de riesgo y colores por prioridad de alerta, más filtros A1–A3 y D1–D3; la clasificación se hace al crear la aplicación y no dispara aprobación; la Matriz excluye inactivas; una sola fuente por líder de práctica; sin límite de notificaciones.

@@ -1,4 +1,4 @@
-// OneWatch — Tema de Angular Material (M3, Angular Material 19+)
+// VigIA — Tema de Angular Material (M3, Angular Material 19+)
 // --------------------------------------------------------------
 // Uso en src/styles.scss:
 //
@@ -8,7 +8,7 @@
 // Fuentes: añade en index.html el <link> de Google Fonts de IBM Plex Sans (400–700) e IBM Plex Mono (400–500).
 // Requiere: @angular/material >= 19 (API mat.theme / *-overrides).
 // Los colores de estado (P1/P2/P3, Operativa/En error...) NO dependen de
-// Material: salen de tokens.css (--ow-*) y los usa el componente <ow-status-chip>.
+// Material: salen de tokens.css (--vigia-*) y los usa el componente <vigia-status-chip>.
 
 @use '@angular/material' as mat;
 
@@ -36,31 +36,31 @@ html {
   @include mat.sidenav-overrides((
     container-width: 248px,
     container-shape: 0,
-    container-background-color: var(--ow-surface),
-    content-background-color: var(--ow-bg),
+    container-background-color: var(--vigia-surface),
+    content-background-color: var(--vigia-bg),
   ));
 
   @include mat.toolbar-overrides((
     standard-height: 56px,
-    container-background-color: var(--ow-surface),
-    container-text-color: var(--ow-text),
+    container-background-color: var(--vigia-surface),
+    container-text-color: var(--vigia-text),
   ));
 
   @include mat.table-overrides((
-    background-color: var(--ow-surface),
-    header-headline-color: var(--ow-text-2),
+    background-color: var(--vigia-surface),
+    header-headline-color: var(--vigia-text-2),
     header-headline-size: 12px,
     header-headline-weight: 600,
     row-item-label-text-size: 13px,
     row-item-container-height: 44px,
     header-container-height: 40px,
-    row-item-outline-color: var(--ow-border),
+    row-item-outline-color: var(--vigia-border),
   ));
 
   @include mat.card-overrides((
     outlined-container-shape: 14px,
-    outlined-outline-color: var(--ow-border),
-    outlined-container-color: var(--ow-surface),
+    outlined-outline-color: var(--vigia-border),
+    outlined-container-color: var(--vigia-surface),
   ));
 
   @include mat.dialog-overrides((
@@ -77,10 +77,10 @@ html {
 
 body {
   margin: 0;
-  background: var(--ow-bg);
-  color: var(--ow-text);
-  font: 400 14px/1.45 var(--ow-font-sans);
+  background: var(--vigia-bg);
+  color: var(--vigia-text);
+  font: 400 14px/1.45 var(--vigia-font-sans);
 }
 
 // Fuentes monoespaciadas para identificadores (slugs, purl, owner/repo)
-.ow-mono { font-family: var(--ow-font-mono); font-size: 12.5px; }
+.vigia-mono { font-family: var(--vigia-font-mono); font-size: 12.5px; }

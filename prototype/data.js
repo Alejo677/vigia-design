@@ -1,32 +1,45 @@
-/* OneWatch — datos de ejemplo del prototipo.
+/* VigIA — datos de ejemplo del prototipo.
  * Coherentes con los ejemplos y criterios de aceptación de Especificaciones.md.
  * Las formas de los objetos siguen los DTO previstos para la API (ver README). */
 
-window.OW_DATA = {
+window.VIGIA_DATA = {
   user: { name: 'Alejo García', email: 'alejo@acme.com', role: 'admin' },
 
   /* ---------- ESP-01 / ESP-02 / ESP-03 / ESP-05 ---------- */
   applications: [
-    { key: 'chatbot', name: 'Chatbot de atención', contact: 'equipo.chatbot@acme.com', criticality: 'alta', active: true,
+    { key: 'chatbot', name: 'VigIA', contact: 'equipo.chatbot@acme.com', criticality: 'alta', active: true,
+      risk: { audience: 'A3', data: 'D3', aggravants: ['escritura'], build: 'fullcode', base: 'N3', level: 'N3', classified: '2026-11-20T10:00:00', classifiedBy: 'alejo@acme.com' },
       models: [
       { name: 'gpt-4o', provider: 'openai', origin: 'manual', updated: '2026-09-29T10:15:00', updatedBy: 'alejo@acme.com' },
       { name: 'text-embedding-3-small', provider: 'openai', origin: 'config.json', evidence: { line: 14, fragment: '"embeddingModel": "text-embedding-3-small",' }, updated: '2026-10-02T12:40:00', updatedBy: 'alejo@acme.com' },
       { name: 'mistral-large', provider: 'mistral', origin: '.env.example', evidence: { line: 6, fragment: 'FALLBACK_MODEL=mistral-large' }, updated: '2026-10-02T12:41:00', updatedBy: 'alejo@acme.com' },
     ],
       repos: ['acme/chatbot-api', 'acme/chatbot-web', 'acme/shared-llm-utils'], lastSync: '2026-10-03T07:02:00', created: '2026-09-20T09:00:00', createdBy: 'alejo@acme.com', updated: '2026-09-29T10:15:00', updatedBy: 'alejo@acme.com' },
-    { key: 'buscador', name: 'Buscador semántico', contact: 'luis@acme.com', criticality: 'media', active: true,
+    { key: 'buscador', name: 'RAG-Riojanaturepharm', contact: 'luis@acme.com', criticality: 'media', active: true,
+      risk: { audience: 'A3', data: 'D2', aggravants: [], build: 'fullcode', base: 'N2', level: 'N2', classified: '2026-11-18T12:30:00', classifiedBy: 'luis@acme.com' },
       models: [
       { name: 'text-embedding-3-small', provider: 'openai', origin: 'manual', updated: '2026-09-25T09:00:00', updatedBy: 'luis@acme.com' },
     ],
       repos: ['acme/buscador-api', 'acme/shared-llm-utils'], lastSync: '2026-10-03T07:02:00', created: '2026-09-20T09:00:00', createdBy: 'alejo@acme.com', updated: '2026-09-29T10:15:00', updatedBy: 'alejo@acme.com' },
-    { key: 'copiloto-ventas', name: 'Copiloto de ventas', contact: null, criticality: 'baja', active: true,
+    { key: 'copiloto-ventas', name: 'Kinetia', contact: null, criticality: 'baja', active: true,
+      risk: { audience: 'A3', data: 'D3', aggravants: ['escritura', 'autonomia'], build: 'lowcode', base: 'N3', level: 'N3', classified: '2026-11-21T09:10:00', classifiedBy: 'ana@acme.com' },
       models: [
       { name: 'claude-sonnet-4', provider: 'anthropic', origin: 'README.md', evidence: { line: 31, fragment: 'Usamos `claude-sonnet-4` para generar los resúmenes de oportunidad.' }, updated: '2026-09-30T16:20:00', updatedBy: 'ana@acme.com' },
     ],
       repos: ['acme/sales-copilot', 'acme/legacy-crm-hooks'], lastSync: '2026-10-03T07:02:00', created: '2026-09-20T09:00:00', createdBy: 'alejo@acme.com', updated: '2026-09-29T10:15:00', updatedBy: 'alejo@acme.com' },
     { key: 'legacy', name: 'Portal legacy', contact: 'marta@acme.com', criticality: 'media', active: false,
+      risk: null,
       models: [],
       repos: ['acme/legacy-portal'], lastSync: '2026-09-12T07:01:00', created: '2026-09-20T09:00:00', createdBy: 'alejo@acme.com', updated: '2026-10-01T16:40:00', updatedBy: 'ana@acme.com' },
+    /* Aplicaciones low-code: sin repositorios (VigIA · clasificación de riesgo) */
+    { key: 'resumen-correos', name: 'eric_one', contact: 'marta@acme.com', criticality: 'baja', active: true,
+      risk: { audience: 'A3', data: 'D3', aggravants: [], build: 'lowcode', base: 'N3', level: 'N3', classified: '2026-11-15T08:20:00', classifiedBy: 'marta@acme.com' },
+      models: [{ name: 'gpt-4o-mini', provider: 'openai', origin: 'manual', updated: '2026-11-15T08:20:00', updatedBy: 'marta@acme.com' }],
+      repos: [], lastSync: null, created: '2026-11-15T08:00:00', createdBy: 'marta@acme.com', updated: '2026-11-15T08:20:00', updatedBy: 'marta@acme.com' },
+    { key: 'informes-preventa', name: 'Licitaciones-Loxam', contact: 'preventa@acme.com', criticality: 'media', active: true,
+      risk: { audience: 'A3', data: 'D2', aggravants: [], build: 'lowcode', base: 'N2', level: 'N2', classified: '2026-11-19T15:45:00', classifiedBy: 'ana@acme.com' },
+      models: [{ name: 'claude-sonnet-4', provider: 'anthropic', origin: 'manual', updated: '2026-11-19T15:45:00', updatedBy: 'ana@acme.com' }],
+      repos: [], lastSync: null, created: '2026-11-19T15:00:00', createdBy: 'ana@acme.com', updated: '2026-11-19T15:45:00', updatedBy: 'ana@acme.com' },
   ],
   repositories: {
     'acme/chatbot-api':      { branch: 'main',    access: 'ok',        sbom: 'ok',              deps: 84,  ai: 4, active: true, lastSync: '2026-10-03T07:03:00' },
@@ -36,6 +49,17 @@ window.OW_DATA = {
     'acme/sales-copilot':    { branch: 'main',    access: 'ok',        sbom: 'ok',              deps: 141, ai: 2, active: true, lastSync: '2026-10-03T07:03:00' },
     'acme/legacy-crm-hooks': { branch: '—',       access: 'no-access', sbom: '—',               deps: 0,   ai: 0, active: true, lastSync: '2026-10-03T07:03:00' },
     'acme/legacy-portal':    { branch: 'master',  access: 'ok',        sbom: 'ok',              deps: 56,  ai: 0, active: true, lastSync: '2026-09-12T07:01:00' },
+  },
+  /* Componentes de IA por repositorio (SBOM + modelos detectados en código), con la versión en uso.
+   * La vista de Aplicaciones los colorea por la alerta abierta de mayor prioridad. */
+  repoComponents: {
+    'acme/chatbot-api':      [['model:openai/gpt-4o', null], ['model:openai/gpt-4o-mini', '2024-07-18'], ['pkg:pypi/openai', '1.51.0'], ['pkg:pypi/langchain', '0.2.16'], ['provider:openai', null]],
+    'acme/chatbot-web':      [['pkg:npm/openai', '4.55.0']],
+    'acme/shared-llm-utils': [['model:openai/gpt-4o', null], ['pkg:pypi/langchain', '0.2.16'], ['pkg:pypi/openai', '1.51.0']],
+    'acme/buscador-api':     [['model:openai/text-embedding-3-small', null], ['pkg:pypi/llama-index', '0.10.68']],
+    'acme/sales-copilot':    [['model:anthropic/claude-sonnet-4', '20250514'], ['pkg:pypi/anthropic', '0.39.0']],
+    'acme/legacy-crm-hooks': [],
+    'acme/legacy-portal':    [],
   },
   inventoryTotals: { applications: 3, applicationsInactive: 1, repositories: 6, components: 42, pending: 5 },
 
@@ -141,6 +165,34 @@ window.OW_DATA = {
     ],
   },
 
+  /* ---------- Líderes de práctica ---------- */
+  users: [
+    { name: 'Alejo García', email: 'alejo@acme.com' }, { name: 'Ana Ruiz', email: 'ana@acme.com' }, { name: 'Luis Pérez', email: 'luis@acme.com' },
+    { name: 'Marta Gil', email: 'marta@acme.com' }, { name: 'Jorge Sanz', email: 'jorge@acme.com' }, { name: 'Elena Mora', email: 'elena@acme.com' },
+  ],
+  practiceLeads: [
+    { code: 'ia-generativa', name: 'IA generativa', leader: 'alejo@acme.com', source: 'openai-blog', threshold: 75, channels: ['email', 'slack'], enabled: true,
+      summaryPrompt: 'Resume en 3 frases, en español y para un público técnico, la noticia {{titulo}} de {{fuente}}. Indica qué cambia, a quién afecta y desde cuándo.\n\n{{contenido}}',
+      interestPrompt: 'Interesa a la práctica de IA generativa: nuevos modelos o retiradas de OpenAI, cambios de precio, cambios en la API de Assistants o Responses y novedades de agentes. No interesan casos de uso comerciales ni eventos.\n\nNoticia: {{titulo}}\n{{contenido}}\n\nDevuelve la certeza (0-100) de que la noticia cumple el interés.',
+      subscribers: [{ email: 'luis@acme.com', since: '2026-11-10T09:00:00' }, { email: 'elena@acme.com', since: '2026-11-12T11:30:00' }, { email: 'jorge@acme.com', since: '2026-11-20T16:05:00' }],
+      sent: [
+        { date: '2026-11-25T09:04:00', title: 'OpenAI retirará gpt-4o el 22 de octubre de 2026', certainty: 96, summary: 'OpenAI retira gpt-4o el 22/10/2026 y recomienda migrar a gpt-5. Afecta a todas las integraciones que lo usan por API.' },
+        { date: '2026-11-21T09:03:00', title: 'Changes to the Assistants API tool calling', certainty: 82, summary: 'La API de Assistants cambia el formato de las llamadas a herramientas a partir del 01/12/2026; afecta a los SDK desde la 1.40.' },
+        { date: '2026-11-18T09:02:00', title: 'text-embedding-3-small: new pricing from November 1', certainty: 77, summary: 'Nuevo precio por millón de tokens para text-embedding-3-small desde el 01/11/2026.' },
+      ],
+      discarded: 14, created: '2026-11-08T10:00:00', createdBy: 'alejo@acme.com', updated: '2026-11-20T16:05:00', updatedBy: 'alejo@acme.com' },
+    { code: 'finops-cloud', name: 'FinOps cloud', leader: 'ana@acme.com', source: 'azure-updates', threshold: 80, channels: ['email'], enabled: true,
+      summaryPrompt: 'Resume en 2 frases el impacto económico de {{titulo}}.\n\n{{contenido}}',
+      interestPrompt: 'Interesan cambios de precio, retiradas de SKU y nuevas opciones de capacidad reservada o aprovisionada en Azure.\n\n{{titulo}}\n{{contenido}}\n\nDevuelve la certeza (0-100).',
+      subscribers: [{ email: 'alejo@acme.com', since: '2026-11-14T10:00:00' }, { email: 'marta@acme.com', since: '2026-11-14T10:02:00' }],
+      sent: [{ date: '2026-11-24T09:05:00', title: '[Launched] Provisioned throughput for gpt-4o', certainty: 88, summary: 'Azure OpenAI ofrece capacidad aprovisionada para gpt-4o, con precio por PTU mensual.' }],
+      discarded: 37, created: '2026-11-13T09:00:00', createdBy: 'ana@acme.com', updated: '2026-11-14T10:02:00', updatedBy: 'ana@acme.com' },
+    { code: 'seguridad-ia', name: 'Seguridad de IA', leader: 'jorge@acme.com', source: 'anthropic-news', threshold: 70, channels: ['slack'], enabled: false,
+      summaryPrompt: 'Resume la noticia {{titulo}} en 3 frases destacando riesgos de seguridad.\n\n{{contenido}}',
+      interestPrompt: 'Interesan vulnerabilidades, guardarraíles, prompt injection y políticas de uso.\n\n{{titulo}}\n{{contenido}}\n\nDevuelve la certeza (0-100).',
+      subscribers: [], sent: [], discarded: 0, created: '2026-11-22T12:00:00', createdBy: 'jorge@acme.com', updated: '2026-11-22T12:00:00', updatedBy: 'jorge@acme.com' },
+  ],
+
   /* ---------- ESP-02 (Actividad: compartida por todos los procesos) ---------- */
   processes: {
     'sync-apps':      'Sincronización de aplicaciones',
@@ -150,8 +202,10 @@ window.OW_DATA = {
     'classify-news':  'Clasificación LLM',
     'correlate':      'Correlación de alertas',
     'send-digest':    'Envío de digest',
+    'notify-leads':   'Notificación de líderes de práctica',
   },
   runs: [
+    { id: 'R-9313', process: 'notify-leads',   origin: 'Programada', start: '2026-10-03T09:03:10', dur: 38,   result: 'warning', summary: '14 noticias evaluadas · 3 notificadas · 10 por debajo del umbral · 1 error' },
     { id: 'R-9312', process: 'correlate',      origin: 'Programada', start: '2026-10-03T09:05:12', dur: 4,    result: 'ok',      summary: '2 alertas nuevas (1 P1, 1 P2). 0 duplicadas descartadas.' },
     { id: 'R-9311', process: 'classify-news',  origin: 'Programada', start: '2026-10-03T09:02:40', dur: 152,  result: 'warning', summary: '14 noticias: 9 clasificadas por LLM, 3 por regla-adaptador, 1 no relevante, 1 error de clasificación (JSON inválido tras reintento).' },
     { id: 'R-9310', process: 'ingest-news',    origin: 'Programada', start: '2026-10-03T09:00:00', dur: 160,  result: 'warning', summary: '11 fuentes consultadas · 14 noticias nuevas · 3 entradas descartadas por filtros · 1 fuente con error (openai-blog: HTTP 404, 5 fallos consecutivos).' },
@@ -160,7 +214,7 @@ window.OW_DATA = {
     { id: 'R-9306', process: 'sync-apps',      origin: 'CLI',        start: '2026-10-03T07:02:00', dur: 9,    result: 'warning', summary: '7 repositorios comprobados · 6 con acceso · 1 sin acceso (acme/legacy-crm-hooks).' },
     { id: 'R-9305', process: 'ingest-news',    origin: 'Programada', start: '2026-10-03T08:00:00', dur: 98,   result: 'ok',      summary: '4 fuentes consultadas · 2 noticias nuevas · 0 descartadas.' },
     { id: 'R-9304', process: 'sync-apps',      origin: 'Web',        start: '2026-10-02T18:31:00', dur: 8,    result: 'error',   summary: 'Error de autenticación con GitHub (token caducado). No se comprobó ningún repositorio.' },
-    { id: 'R-9303', process: 'send-digest',    origin: 'Programada', start: '2026-09-28T08:00:00', dur: 12,   result: 'ok',      summary: '9 alertas notificadas · Slack #onewatch-alertas · 3 emails.' },
+    { id: 'R-9303', process: 'send-digest',    origin: 'Programada', start: '2026-09-28T08:00:00', dur: 12,   result: 'ok',      summary: '9 alertas notificadas · Slack #vigia-alertas · 3 emails.' },
   ],
   activityToday: { executed: 9, ok: 4, warnings: 4, errors: 0, avgSeconds: 91 },
 };
