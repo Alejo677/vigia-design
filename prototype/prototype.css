@@ -94,7 +94,7 @@ svg.i.sm { width: 16px; height: 16px; }
 .stack { display: flex; flex-direction: column; gap: var(--vigia-space-5); }
 
 /* ================= KPIs (componente propio <vigia-kpi-card>) ================= */
-.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--vigia-space-4); margin-bottom: var(--vigia-space-5); }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--vigia-space-4); margin-bottom: var(--vigia-space-5); }
 .kpi { padding: var(--vigia-space-4) var(--vigia-space-5); }
 .kpi .label { color: var(--vigia-text-2); font-size: var(--vigia-text-sm); display: flex; align-items: center; gap: 6px; }
 .kpi .value { font-size: var(--vigia-text-kpi); font-weight: var(--vigia-weight-bold); letter-spacing: -.02em; margin-top: 6px; font-variant-numeric: tabular-nums; }
@@ -506,3 +506,21 @@ tr.open > td { border-bottom-color: transparent; }
 .fchip .icon-btn { width: 24px; height: 24px; }
 .t.ap-t th { white-space: normal; line-height: 1.25; }
 .t.ap-t th, .t.ap-t td { padding-left: 10px; padding-right: 10px; }
+
+/* ===== ESP-30 · Agregar modelo / proveedor desde el catálogo ===== */
+.tag.t-lib { background: #e6eefb; color: #174a96; } .tag.t-modelo { background: var(--vigia-level-n2-soft); color: var(--vigia-level-n2); }
+.tag.t-proveedor { background: var(--vigia-level-n1-soft); color: #0b6b62; } .tag.t-runtime { background: var(--vigia-level-n3-soft); color: #a8420d; }
+.pk-types { margin: 6px 0 10px; }
+.pk-combo { position: relative; }
+.pk-list { list-style: none; margin: 4px 0 0; padding: 4px; max-height: 264px; overflow: auto; border: 1px solid var(--vigia-border-strong); border-radius: 8px; background: var(--vigia-surface); box-shadow: var(--vigia-shadow-2, 0 4px 12px rgba(16,24,40,.12)); }
+.pk-list li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 6px; cursor: pointer; }
+.pk-list li:hover { background: var(--vigia-surface-2); }
+.pk-list li.sel { background: var(--vigia-primary-soft); }
+.pk-list li.sel .i { color: var(--vigia-primary); }
+.pk-list li.used { cursor: default; opacity: .55; }
+.pk-list li .tag { flex: none; min-width: 74px; justify-content: center; }
+.pk-list .pk-empty { cursor: default; color: var(--vigia-text-2); }
+.pk-selrow { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--vigia-surface-2); }
+
+/* ===== ESP-31 · Frecuencia de análisis ===== */
+.hours-field { display: flex; align-items: center; gap: 8px; } .hours-field .field { width: 120px; } .hours-field span { color: var(--vigia-text-2); }
