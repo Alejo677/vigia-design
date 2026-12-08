@@ -7,36 +7,39 @@ window.VIGIA_DATA = {
 
   /* ---------- ESP-01 / ESP-02 / ESP-03 / ESP-05 ---------- */
   applications: [
-    { key: 'chatbot', name: 'VigIA', contact: 'equipo.chatbot@acme.com', criticality: 'alta', active: true,
+    { key: 'chatbot', name: 'VigIA', contact: 'equipo.chatbot@acme.com', criticality: 'alta', active: true, analysisHours: 6, lastAnalysis: '2026-12-08T06:00:00',
       risk: { audience: 'A3', data: 'D3', aggravants: ['escritura'], build: 'fullcode', base: 'N3', level: 'N3', classified: '2026-11-20T10:00:00', classifiedBy: 'alejo@acme.com' },
       models: [
       { name: 'gpt-4o', provider: 'openai', origin: 'manual', updated: '2026-09-29T10:15:00', updatedBy: 'alejo@acme.com' },
       { name: 'text-embedding-3-small', provider: 'openai', origin: 'config.json', evidence: { line: 14, fragment: '"embeddingModel": "text-embedding-3-small",' }, updated: '2026-10-02T12:40:00', updatedBy: 'alejo@acme.com' },
       { name: 'mistral-large', provider: 'mistral', origin: '.env.example', evidence: { line: 6, fragment: 'FALLBACK_MODEL=mistral-large' }, updated: '2026-10-02T12:41:00', updatedBy: 'alejo@acme.com' },
+      { component: 'provider:azure-openai', name: 'Azure OpenAI', origin: 'manual', updated: '2026-12-08T10:05:00', updatedBy: 'alejo@acme.com' },
+      { component: 'runtime:python', name: 'Python', version: '3.11', origin: 'manual', updated: '2026-12-08T10:06:00', updatedBy: 'alejo@acme.com' },
+      { component: 'pkg:pypi/litellm', name: 'LiteLLM', version: '1.52', origin: 'manual', updated: '2026-12-08T10:06:30', updatedBy: 'alejo@acme.com' },
     ],
       repos: ['acme/chatbot-api', 'acme/chatbot-web', 'acme/shared-llm-utils'], lastSync: '2026-10-03T07:02:00', created: '2026-09-20T09:00:00', createdBy: 'alejo@acme.com', updated: '2026-09-29T10:15:00', updatedBy: 'alejo@acme.com' },
-    { key: 'buscador', name: 'RAG-Riojanaturepharm', contact: 'luis@acme.com', criticality: 'media', active: true,
+    { key: 'buscador', name: 'RAG-Riojanaturepharm', contact: 'luis@acme.com', criticality: 'media', active: true, analysisHours: 24, lastAnalysis: '2026-12-08T02:00:00',
       risk: { audience: 'A3', data: 'D2', aggravants: [], build: 'fullcode', base: 'N2', level: 'N2', classified: '2026-11-18T12:30:00', classifiedBy: 'luis@acme.com' },
       models: [
       { name: 'text-embedding-3-small', provider: 'openai', origin: 'manual', updated: '2026-09-25T09:00:00', updatedBy: 'luis@acme.com' },
     ],
       repos: ['acme/buscador-api', 'acme/shared-llm-utils'], lastSync: '2026-10-03T07:02:00', created: '2026-09-20T09:00:00', createdBy: 'alejo@acme.com', updated: '2026-09-29T10:15:00', updatedBy: 'alejo@acme.com' },
-    { key: 'copiloto-ventas', name: 'Kinetia', contact: null, criticality: 'baja', active: true,
+    { key: 'copiloto-ventas', name: 'Kinetia', contact: null, criticality: 'baja', active: true, analysisHours: 12, lastAnalysis: '2026-12-08T06:00:00',
       risk: { audience: 'A3', data: 'D3', aggravants: ['escritura', 'autonomia'], build: 'lowcode', base: 'N3', level: 'N3', classified: '2026-11-21T09:10:00', classifiedBy: 'ana@acme.com' },
       models: [
       { name: 'claude-sonnet-4', provider: 'anthropic', origin: 'README.md', evidence: { line: 31, fragment: 'Usamos `claude-sonnet-4` para generar los resúmenes de oportunidad.' }, updated: '2026-09-30T16:20:00', updatedBy: 'ana@acme.com' },
     ],
       repos: ['acme/sales-copilot', 'acme/legacy-crm-hooks'], lastSync: '2026-10-03T07:02:00', created: '2026-09-22T11:30:00', createdBy: 'alejo@acme.com', updated: '2026-09-29T10:15:00', updatedBy: 'alejo@acme.com' },
-    { key: 'legacy', name: 'Portal legacy', contact: 'marta@acme.com', criticality: 'media', active: false,
+    { key: 'legacy', name: 'Portal legacy', contact: 'marta@acme.com', criticality: 'media', active: false, analysisHours: 24, lastAnalysis: '2026-12-08T02:00:00',
       risk: null,
       models: [],
       repos: ['acme/legacy-portal'], lastSync: '2026-09-12T07:01:00', created: '2026-09-20T09:00:00', createdBy: 'alejo@acme.com', updated: '2026-10-01T16:40:00', updatedBy: 'ana@acme.com' },
     /* Aplicaciones low-code: sin repositorios (VigIA · clasificación de riesgo) */
-    { key: 'resumen-correos', name: 'eric_one', contact: 'marta@acme.com', criticality: 'baja', active: true,
+    { key: 'resumen-correos', name: 'eric_one', contact: 'marta@acme.com', criticality: 'baja', active: true, analysisHours: 24, lastAnalysis: '2026-12-08T02:00:00',
       risk: { audience: 'A3', data: 'D3', aggravants: [], build: 'lowcode', base: 'N3', level: 'N3', classified: '2026-11-15T08:20:00', classifiedBy: 'marta@acme.com' },
       models: [{ name: 'gpt-4o-mini', provider: 'openai', origin: 'manual', updated: '2026-11-15T08:20:00', updatedBy: 'marta@acme.com' }],
       repos: [], lastSync: null, created: '2026-11-15T08:00:00', createdBy: 'marta@acme.com', updated: '2026-11-15T08:20:00', updatedBy: 'marta@acme.com' },
-    { key: 'informes-preventa', name: 'Licitaciones-Loxam', contact: 'preventa@acme.com', criticality: 'media', active: true,
+    { key: 'informes-preventa', name: 'Licitaciones-Loxam', contact: 'preventa@acme.com', criticality: 'media', active: true, analysisHours: 48, lastAnalysis: '2026-12-08T02:00:00',
       risk: { audience: 'A3', data: 'D2', aggravants: [], build: 'lowcode', base: 'N2', level: 'N2', classified: '2026-11-19T15:45:00', classifiedBy: 'ana@acme.com' },
       models: [{ name: 'claude-sonnet-4', provider: 'anthropic', origin: 'manual', updated: '2026-11-19T15:45:00', updatedBy: 'ana@acme.com' }],
       repos: [], lastSync: null, created: '2026-11-19T15:00:00', createdBy: 'ana@acme.com', updated: '2026-11-19T15:45:00', updatedBy: 'ana@acme.com' },
@@ -79,8 +82,18 @@ window.VIGIA_DATA = {
     { id: 'pkg:npm/openai',               type: 'librería',  name: 'openai (npm)',          aliases: ['openai-node'],                             usage: 1, active: true },
     { id: 'pkg:pypi/llama-index',         type: 'librería',  name: 'LlamaIndex',            aliases: ['llama-index', 'llamaindex'],               usage: 1, active: true },
     { id: 'pkg:pypi/transformers',        type: 'librería',  name: 'Transformers',          aliases: ['transformers'],                            usage: 0, active: false },
+    { id: 'provider:mistral',             type: 'proveedor', name: 'Mistral AI',            aliases: ['mistral', 'mistralai'],                    usage: 1, active: true },
+    { id: 'model:mistral/mistral-large',  type: 'modelo',    name: 'Mistral Large', provider: 'provider:mistral', family: 'mistral-large', aliases: ['mistral-large', 'mistral-large-latest'], usage: 1, active: true },
+    { id: 'pkg:pypi/litellm',             type: 'librería',  name: 'LiteLLM',               aliases: ['litellm'],                                 usage: 1, active: true },
+    { id: 'pkg:npm/@azure/openai',        type: 'librería',  name: '@azure/openai (npm)',   aliases: ['azure-openai-js'],                         usage: 0, active: true },
+    /* Runtimes (ESP-30) */
+    { id: 'runtime:python',               type: 'runtime',   name: 'Python',                aliases: ['python', 'cpython', 'python3'],            usage: 2, active: true },
+    { id: 'runtime:nodejs',               type: 'runtime',   name: 'Node.js',               aliases: ['node', 'nodejs'],                          usage: 1, active: true },
+    { id: 'runtime:dotnet',               type: 'runtime',   name: '.NET',                  aliases: ['dotnet', '.net'],                          usage: 0, active: true },
+    { id: 'runtime:ollama',               type: 'runtime',   name: 'Ollama',                aliases: ['ollama'],                                  usage: 0, active: true },
+    { id: 'runtime:vllm',                 type: 'runtime',   name: 'vLLM',                  aliases: ['vllm'],                                    usage: 0, active: true },
   ],
-  catalogTotals: { libraries: 18, models: 9, providers: 5, unresolved: 5 },
+  catalogTotals: { libraries: 20, models: 10, providers: 6, runtimes: 5, unresolved: 5 },
 
   /* ---------- ESP-09 ---------- */
   alerts: [

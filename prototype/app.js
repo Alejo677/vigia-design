@@ -284,7 +284,7 @@
   /* ---- Formulario de aplicación (alta y edición) ---- */
   function viewAppForm(key) {
     const edit = !!key; const a = edit ? findApp(key) : null; if (edit && !a) return notFound();
-    const v = a || { key: '', name: '', contact: '', criticality: 'media', active: true };
+    const v = a || { key: '', name: '', contact: '', criticality: 'media', active: true, analysisHours: 24 };
     formCtx = { kind: 'app', edit, orig: a, models: a ? (a.models = a.models || []) : [] };
     const ff = (id, label, req, control, hint, cls = '') => `<div class="ff ${cls}" id="ff-${id}"><label for="f-${id}">${label}${req ? '<span class="req">*</span>' : ''}</label>${control}<div class="hint">${hint}</div><div class="err" id="err-${id}"></div></div>`;
     return head(edit ? 'Editar aplicación' : 'Nueva aplicación', edit ? `<span class="mono">${esc(key)}</span> · alta ${fmt(a.created)} (${esc(a.createdBy)}) · última modificación ${fmt(a.updated)} (${esc(a.updatedBy)})` : 'Los campos con * son obligatorios. Al guardar se abre el cuestionario de clasificación de riesgo (N1/N2/N3); los repositorios se agregan después, desde la aplicación creada.', '', edit ? [`#/aplicaciones/${key}`, a.name] : ['#/aplicaciones', 'Aplicaciones']) +
@@ -294,6 +294,7 @@
           ${ff('name', 'Nombre', true, `<input id="f-name" class="field" value="${esc(v.name)}" maxlength="200" placeholder="Chatbot corporativo">`, 'Nombre visible de la aplicación.')}
           ${ff('contact', 'Correo de contacto', false, `<input id="f-contact" type="email" class="field" value="${esc(v.contact || '')}" placeholder="equipo@acme.com">`, 'Recibe el digest de alertas de esta aplicación (ESP-10).')}
           ${ff('crit', 'Criticidad', false, `<select id="f-crit" class="field" style="width:100%">${['alta', 'media', 'baja'].map((c) => `<option value="${c}" ${v.criticality === c ? 'selected' : ''}>${c[0].toUpperCase() + c.slice(1)}</option>`).join('')}</select>`, 'Por defecto media. Interviene en la prioridad de las alertas (ESP-09).')}
+          ${ff('hours', 'Frecuencia de análisis (horas)', true, `<div class="hours-field"><input id="f-hours" type="number" class="field" min="1" max="720" step="1" value="${esc(v.analysisHours ?? 24)}" inputmode="numeric"><span>horas</span></div>`, `Cada cuántas horas se cruzan sus componentes con las noticias nuevas. Por defecto 24; entre 1 y 720.${edit && a.lastAnalysis ? ` Último análisis: ${fmt(a.lastAnalysis)} · próximo: ${fmt(new Date(new Date(a.lastAnalysis).getTime() + (a.analysisHours || 24) * 3600e3).toISOString())}.` : ''}`)}
           <div class="ff"><label class="toggle"><input type="checkbox" id="f-active" ${v.active ? 'checked' : ''}><span class="track"></span>Activa</label><div class="hint">Una aplicación inactiva se conserva con su histórico, pero no se procesa ni genera alertas nuevas.</div></div>
           ${modelsSection()}
         </div></div>
@@ -302,16 +303,18 @@
   }
   VigIA.appSave = () => {
     const g = (id) => document.getElementById('f-' + id);
-    const v = { key: g('key').value.trim(), name: g('name').value.trim(), contact: g('contact').value.trim(), criticality: g('crit').value, active: g('active').checked };
+    const v = { key: g('key').value.trim(), name: g('name').value.trim(), contact: g('contact').value.trim(), criticality: g('crit').value, active: g('active').checked, analysisHours: g('hours').value.trim() };
     const { edit, orig } = formCtx; const e = {};
     if (!v.key) e.key = 'Obligatorio.'; else if (!KEY_RE.test(v.key)) e.key = 'Solo minúsculas, números, guiones y guion bajo, sin espacios.'; else if (!edit && findApp(v.key)) e.key = 'El identificador ya existe.';
     if (!v.name) e.name = 'Obligatorio.';
     if (v.contact && !EMAIL_RE.test(v.contact)) e.contact = 'Introduce una dirección de email válida.';
-    ['key', 'name', 'contact'].forEach((k) => setErr(k, e[k]));
+    // ESP-31 R2: entero entre 1 y 720.
+    if (!/^\d+$/.test(v.analysisHours) || +v.analysisHours < 1 || +v.analysisHours > 720) e.hours = 'Introduce un número entero de horas entre 1 y 720.'; else v.analysisHours = +v.analysisHours;
+    ['key', 'name', 'contact', 'hours'].forEach((k) => setErr(k, e[k]));
     if (Object.keys(e).length) { document.querySelector('.ff.invalid .field')?.focus(); return; }
     let a;
-    if (edit) { a = orig; Object.assign(a, { name: v.name, contact: v.contact || null, criticality: v.criticality, active: v.active }); }
-    else { a = { ...v, contact: v.contact || null, repos: [], models: formCtx.models, lastSync: null, created: nowIso(), createdBy: D.user.email }; D.applications.push(a); }
+    if (edit) { a = orig; Object.assign(a, { name: v.name, contact: v.contact || null, criticality: v.criticality, active: v.active, analysisHours: v.analysisHours }); }
+    else { a = { ...v, contact: v.contact || null, repos: [], models: formCtx.models, lastSync: null, lastAnalysis: null, created: nowIso(), createdBy: D.user.email }; D.applications.push(a); }
     touch(a); invSt.open.add(a.key);
     // ESP-21 R11: al crear una aplicación se presenta su cuestionario de clasificación de riesgo.
     if (!edit) { clSt = null; location.hash = `#/aplicaciones/${a.key}/clasificacion`; snack(`Aplicación ${a.key} creada. Clasifica su nivel de riesgo para terminar el alta.`); return; }
@@ -329,25 +332,34 @@
     return c ? c.id : null;
   }
   const appLabel = () => (formCtx.edit ? formCtx.orig.name : (document.getElementById('f-name')?.value.trim() || 'la nueva aplicación'));
+  /* ESP-30: los componentes de la aplicación se eligen del catálogo (librerías, modelos, proveedores y runtimes).
+   * Los modelos importados de un archivo (ESP-03) se resuelven por nombre; todos se cruzan con las noticias. */
+  const CTYPES = [['librería', 'Librerías'], ['modelo', 'Modelos'], ['proveedor', 'Proveedores'], ['runtime', 'Runtimes']];
+  const TYPE_L = { librería: 'Librería', modelo: 'Modelo', proveedor: 'Proveedor', runtime: 'Runtime' };
+  const compOf = (m) => m.component || resolveModel(m.name);
+  const catById = (id) => D.catalog.find((c) => c.id === id);
   function modelsSection() {
     const ms = formCtx.models;
-    const rows = ms.map((m, i) => { const cid = resolveModel(m.name); return `<tr>
-      <td><div class="cell-title mono">${esc(m.name)}</div></td>
-      <td>${m.provider ? esc(m.provider) : '<span class="muted">—</span>'}</td>
-      <td>${cid ? `<span class="chip ok">En catálogo</span><div class="cell-sub mono" style="margin-top:2px">${esc(cid)}</div>` : '<span class="chip warn">No está en el catálogo</span>'}</td>
-      <td>${m.origin === 'manual' ? 'Manual' : `Importado de <span class="mono">${esc(m.origin)}</span>`}${m.evidence ? `<div class="cell-sub" style="max-width:280px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${esc(m.evidence.fragment)}">línea ${m.evidence.line} · <span class="mono">${esc(m.evidence.fragment)}</span></div>` : ''}</td>
+    const rows = ms.map((m, i) => { const cid = compOf(m); const c = cid && catById(cid); return `<tr>
+      <td><div class="cell-title">${esc(c ? c.name : m.name)}</div><div class="cell-sub mono">${esc(cid || m.name)}</div></td>
+      <td>${c ? `<span class="tag t-${c.type === 'librería' ? 'lib' : c.type}">${TYPE_L[c.type]}</span>` : '<span class="muted">—</span>'}</td>
+      <td class="mono">${m.version ? esc(m.version) : '<span class="muted">—</span>'}</td>
+      <td>${cid ? '<span class="chip ok">Se analiza</span>' : '<span class="chip warn">No está en el catálogo</span>'}</td>
+      <td>${m.origin === 'manual' ? 'Manual' : `Importado de <span class="mono">${esc(m.origin)}</span>`}${m.evidence ? `<div class="cell-sub" style="max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${esc(m.evidence.fragment)}">línea ${m.evidence.line} · <span class="mono">${esc(m.evidence.fragment)}</span></div>` : ''}</td>
       <td>${fmt(m.updated)}<div class="cell-sub">${esc(m.updatedBy)}</div></td>
       <td class="act"><button type="button" class="icon-btn" aria-label="Acciones de ${esc(m.name)}" onclick="VigIA.modelMenu(event,${i})">${icon('more')}</button></td></tr>`; }).join('');
-    const pend = ms.filter((m) => !resolveModel(m.name)).length;
+    const pend = ms.filter((m) => !compOf(m)).length;
+    const CT_ONE = { librería: 'librería', modelo: 'modelo', proveedor: 'proveedor', runtime: 'runtime' };
+    const byType = CTYPES.map(([t, l]) => [t, l, ms.filter((m) => { const c = compOf(m) && catById(compOf(m)); return c && c.type === t; }).length]).filter(([, , n]) => n);
     return `<div id="models-sec" class="full" style="border-top:1px solid var(--vigia-border);margin:4px -20px 0;padding:20px 20px 0">
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;margin-bottom:12px">
-        <div style="flex:1 1 320px"><h3 style="margin:0;font-size:16px">Modelos de IA <span class="tags" style="display:inline-flex;margin-left:6px;vertical-align:2px"><span class="tag">${ms.length}</span>${pend ? `<span class="tag warn">${pend} sin catálogo</span>` : ''}</span></h3>
-        <div class="cell-sub" style="margin-top:2px">Modelos que usa la aplicación. Los que están en el catálogo generan usos y alertas; los demás cuentan como pendientes.${formCtx.edit ? '' : ' <b>Se guardarán junto con la aplicación.</b>'}</div></div>
+        <div style="flex:1 1 320px"><h3 style="margin:0;font-size:16px">Componentes de IA <span class="tags" style="display:inline-flex;margin-left:6px;vertical-align:2px"><span class="tag">${ms.length}</span>${byType.map(([t, l, n]) => `<span class="tag">${n} ${n === 1 ? CT_ONE[t] : l.toLowerCase()}</span>`).join('')}${pend ? `<span class="tag warn">${pend} sin catálogo</span>` : ''}</span></h3>
+        <div class="cell-sub" style="margin-top:2px">Librerías, modelos, proveedores y runtimes del catálogo que usa la aplicación. Todos se analizan contra las noticias y pueden generar alertas.${formCtx.edit ? '' : ' <b>Se guardarán junto con la aplicación.</b>'}</div></div>
         <button type="button" class="btn stroked" onclick="VigIA.importForm()">${icon('upload')}Importar archivo de configuración</button>
-        <button type="button" class="btn stroked" onclick="VigIA.modelForm()">${icon('add')}${formCtx.edit ? 'Agregar modelo/proveedor' : 'Agregar modelo'}</button>
+        <button type="button" class="btn stroked" onclick="VigIA.modelForm()">${icon('add')}Agregar modelo / proveedor</button>
       </div>
-      ${ms.length ? `<div class="table-wrap" style="border:1px solid var(--vigia-border);border-radius:10px"><table class="t"><thead><tr><th>Modelo</th><th>Proveedor</th><th>Catálogo</th><th>Origen</th><th>Última modificación</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
-        : '<div class="empty" style="padding:24px;border:1px dashed var(--vigia-border-strong);border-radius:10px">Esta aplicación aún no tiene modelos de IA registrados.</div>'}
+      ${ms.length ? `<div class="table-wrap" style="border:1px solid var(--vigia-border);border-radius:10px"><table class="t"><thead><tr><th>Componente</th><th>Tipo</th><th>Versión</th><th>Análisis</th><th>Origen</th><th>Última modificación</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
+        : '<div class="empty" style="padding:24px;border:1px dashed var(--vigia-border-strong);border-radius:10px">Esta aplicación aún no tiene componentes de IA registrados.</div>'}
     </div>`;
   }
   const modelsRefresh = () => { const el = document.getElementById('models-sec'); if (el) el.outerHTML = modelsSection(); };
@@ -355,30 +367,62 @@
     { label: 'Editar', icon: 'edit', action: () => VigIA.modelForm(i) },
     '-', { label: 'Eliminar', icon: 'delete', danger: true, action: () => VigIA.modelDelete(i) },
   ]);
+  /* Diálogo «Agregar modelo / proveedor»: lista desplegable del catálogo con filtro por tipo
+   * y filtrado por texto a medida que se escribe (nombre, identificador y alias). */
+  let pk = null;
+  const normQ = (x) => fold(x).replace(/[\s_-]/g, '');
+  function pkMatches() {
+    const q = normQ(pk.q); const used = new Set(formCtx.models.map(compOf).filter(Boolean));
+    return D.catalog.filter((c) => c.active && (!pk.type || c.type === pk.type) && (!q || [c.name, c.id, ...c.aliases].some((x) => normQ(x).includes(q))))
+      .sort((x, y) => CTYPES.findIndex(([t]) => t === x.type) - CTYPES.findIndex(([t]) => t === y.type) || x.name.localeCompare(y.name, 'es'))
+      .map((c) => ({ c, used: used.has(c.id) && c.id !== pk.editId }));
+  }
+  function pkRender() {
+    const el = document.getElementById('pk-list'); if (!el) return; const list = pkMatches(); const q = normQ(pk.q);
+    const cnt = (t) => D.catalog.filter((c) => c.active && (!t || c.type === t) && (!q || [c.name, c.id, ...c.aliases].some((x) => normQ(x).includes(q)))).length;
+    document.getElementById('pk-types').innerHTML = [['', 'Todos'], ...CTYPES].map(([t, l]) => `<button type="button" class="${pk.type === t ? 'on' : ''}" aria-pressed="${pk.type === t}" onclick="VigIA.pkType('${t}')">${l}<span class="n">${cnt(t)}</span></button>`).join('');
+    el.innerHTML = list.length ? list.map(({ c, used }, i) => `<li role="option" id="pk-o-${i}" aria-selected="${pk.sel === c.id}" aria-disabled="${used}" class="${pk.sel === c.id ? 'sel' : ''} ${used ? 'used' : ''}" ${used ? '' : `onclick="VigIA.pkPick('${c.id}')"`}>
+        <span class="tag t-${c.type === 'librería' ? 'lib' : c.type}">${TYPE_L[c.type]}</span>
+        <span style="min-width:0;flex:1"><span class="cell-title">${esc(c.name)}</span><span class="cell-sub mono" style="display:block">${esc(c.id)}${c.provider ? ` · ${esc(c.provider.replace('provider:', ''))}` : ''}</span></span>
+        ${used ? '<span class="cell-sub">Ya registrado</span>' : pk.sel === c.id ? icon('check', 'sm') : ''}</li>`).join('')
+      : `<li class="pk-empty">Ningún elemento del catálogo coincide${pk.type ? ` en ${CTYPES.find(([t]) => t === pk.type)[1].toLowerCase()}` : ''}. Si falta, pídelo en <a href="#/catalogo" onclick="VigIA.close()">Catálogo</a>.</li>`;
+    document.getElementById('pk-count').textContent = `${list.length} resultado${list.length === 1 ? '' : 's'}`;
+    const c = pk.sel && catById(pk.sel);
+    document.getElementById('pk-sel').innerHTML = c ? `<span class="tag t-${c.type === 'librería' ? 'lib' : c.type}">${TYPE_L[c.type]}</span><b>${esc(c.name)}</b><span class="cell-sub mono">${esc(c.id)}</span>` : '<span class="cell-sub">Ningún elemento seleccionado.</span>';
+  }
+  VigIA.pkType = (t) => { pk.type = t; pkRender(); };
+  VigIA.pkQ = (v) => { pk.q = v; document.getElementById('pk-list').hidden = false; pkRender(); };
+  VigIA.pkPick = (id) => { pk.sel = id; setErr('pk'); pkRender(); };
   VigIA.modelForm = (i) => {
     const m = i == null ? null : formCtx.models[i];
-    dialog({ title: m ? 'Editar modelo' : formCtx.edit ? 'Agregar modelo/proveedor' : 'Agregar modelo', body: `
-      <div class="ff" id="ff-mname" style="margin-bottom:16px"><label for="f-mname">Modelo<span class="req">*</span></label><input id="f-mname" class="field mono" maxlength="200" value="${esc(m ? m.name : '')}" placeholder="gpt-4o"><div class="hint">Nombre del modelo tal como lo usa la aplicación. Máximo 200 caracteres.</div><div class="err" id="err-mname"></div></div>
-      <div class="ff" id="ff-mprov"><label for="f-mprov">Proveedor</label><input id="f-mprov" class="field" maxlength="100" value="${esc(m && m.provider ? m.provider : '')}" placeholder="openai"><div class="hint">Opcional. Máximo 100 caracteres.</div><div class="err" id="err-mprov"></div></div>
-      ${m && m.origin !== 'manual' ? `<p class="cell-sub" style="margin:14px 0 0">Importado de <span class="mono">${esc(m.origin)}</span>. Al guardar se conservan el origen y la evidencia, y se vuelve a resolver contra el catálogo.</p>` : '<p class="cell-sub" style="margin:14px 0 0">Al guardar se resuelve contra el catálogo por su nombre normalizado.</p>'}`,
-      actions: [{ label: 'Cancelar' }, { label: 'Guardar', cls: 'flat', keepOpen: true, action: () => VigIA.modelSave(i) }] });
+    pk = { type: '', q: '', sel: m ? compOf(m) : null, editId: m ? compOf(m) : null };
+    dialog({ title: m ? 'Editar componente' : 'Agregar modelo / proveedor', wide: true, body: `
+      <div class="ff" id="ff-pk"><label for="pk-q">Elemento del catálogo<span class="req">*</span></label>
+        <div class="seg pk-types" id="pk-types" role="group" aria-label="Filtrar por tipo"></div>
+        <div class="pk-combo"><span class="search" style="max-width:none;display:block">${icon('search')}<input id="pk-q" class="field" role="combobox" aria-expanded="true" aria-controls="pk-list" aria-autocomplete="list" autocomplete="off" placeholder="Escribe para filtrar: nombre, identificador o alias" oninput="VigIA.pkQ(this.value)" style="width:100%"></span>
+          <ul id="pk-list" class="pk-list" role="listbox" aria-label="Elementos del catálogo"></ul>
+          <div class="cell-sub" id="pk-count" style="text-align:right;margin-top:4px"></div></div>
+        <div class="err" id="err-pk"></div></div>
+      <div class="pk-selrow"><span class="cell-sub" style="flex:none">Seleccionado:</span><div id="pk-sel" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-width:0"></div></div>
+      <div class="ff" id="ff-pkv" style="margin-top:14px;max-width:260px"><label for="f-pkv">Versión</label><input id="f-pkv" class="field mono" maxlength="50" value="${esc(m && m.version ? m.version : '')}" placeholder="p. ej. 1.52 o 2024-07-18"><div class="hint">Opcional. Afina el cruce con noticias de versiones concretas.</div></div>
+      <div class="banner" style="margin-top:16px">${icon('info')}<div>Todos los elementos agregados se analizan contra las noticias en el próximo análisis de la aplicación y pueden generar alertas (ESP-08, ESP-09).</div></div>`,
+      actions: [{ label: 'Cancelar' }, { label: m ? 'Guardar' : 'Agregar', cls: 'flat', keepOpen: true, action: () => VigIA.modelSave(i) }] });
+    pkRender(); setTimeout(() => document.getElementById('pk-q')?.focus());
   };
   VigIA.modelSave = (i) => {
-    const name = document.getElementById('f-mname').value.trim(), provider = document.getElementById('f-mprov').value.trim();
-    if (!name) return setErr('mname', 'Obligatorio.');
-    if (formCtx.models.some((x, j) => j !== i && normM(x.name) === normM(name))) return setErr('mname', 'Este modelo ya está registrado en la aplicación.');
+    if (!pk.sel) return setErr('pk', 'Elige un elemento del catálogo.');
+    const c = catById(pk.sel); const version = document.getElementById('f-pkv').value.trim();
     closeOverlay();
     const stamp = { updated: nowIso(), updatedBy: D.user.email };
-    if (i == null) formCtx.models.push({ name, provider: provider || null, origin: 'manual', created: stamp.updated, createdBy: stamp.updatedBy, ...stamp });
-    else Object.assign(formCtx.models[i], { name, provider: provider || null }, stamp);
+    if (i == null) formCtx.models.push({ component: c.id, name: c.name, version: version || null, origin: 'manual', created: stamp.updated, createdBy: stamp.updatedBy, ...stamp });
+    else Object.assign(formCtx.models[i], { component: c.id, name: c.name, version: version || null }, stamp);
     modelsRefresh();
-    const cid = resolveModel(name);
-    snack(`Modelo ${name} guardado · ${cid ? `En catálogo (${cid})` : 'No está en el catálogo'}${formCtx.edit ? '' : ' · se guardará con la aplicación'}`);
+    snack(`${c.name} (${TYPE_L[c.type].toLowerCase()}) ${i == null ? 'agregado a la aplicación' : 'guardado'} · se analizará contra las noticias${formCtx.edit ? '' : ' · se guardará con la aplicación'}`);
   };
   VigIA.modelDelete = (i) => {
     const m = formCtx.models[i];
-    dialog({ title: `¿Eliminar el modelo ${m.name} de ${appLabel()}?`, tone: 'error', body: '<p>El modelo dejará de figurar en la aplicación. Las alertas ya generadas se conservan con su componente y su evidencia.</p>',
-      actions: [{ label: 'Cancelar' }, { label: 'Eliminar', cls: 'danger flat', action: () => { formCtx.models.splice(i, 1); modelsRefresh(); snack(`Modelo ${m.name} eliminado`); } }] });
+    dialog({ title: `¿Quitar ${m.name} de ${appLabel()}?`, tone: 'error', body: '<p>El componente dejará de figurar en la aplicación y de analizarse contra las noticias. Las alertas ya generadas se conservan con su componente y su evidencia.</p>',
+      actions: [{ label: 'Cancelar' }, { label: 'Quitar', cls: 'danger flat', action: () => { formCtx.models.splice(i, 1); modelsRefresh(); snack(`${m.name} quitado de la aplicación`); } }] });
   };
 
   /* ---- Importar archivo de configuración (anonimizar → detectar) ----
@@ -559,11 +603,11 @@
     const t = D.catalogTotals;
     return head('Catálogo', 'Vocabulario común de componentes de IA con identificador canónico y alias. Se mantiene en <span class="mono">catalog.yaml</span> con <span class="mono">sync-catalog</span>.',
       `<span class="tag" style="align-self:center">MVP: alta por archivo</span><button class="btn flat" disabled title="No operativo en el MVP: el alta se hace en catalog.yaml + sync-catalog">${icon('add')}Nuevo componente</button>`) +
-      `<div class="kpis">${kpi('Librerías', t.libraries)}${kpi('Modelos', t.models)}${kpi('Proveedores', t.providers)}${kpi('Sin resolver', t.unresolved, 'Usos sin componente (ESP-05)', 'warn')}</div>
+      `<div class="kpis">${kpi('Librerías', t.libraries)}${kpi('Modelos', t.models)}${kpi('Proveedores', t.providers)}${kpi('Runtimes', t.runtimes)}${kpi('Sin resolver', t.unresolved, 'Usos sin componente (ESP-05)', 'warn')}</div>
       <section class="card">
         <div class="filters">
           <div class="search">${icon('search', 'sm')}<input class="field" placeholder="Buscar identificador, nombre o alias" value="${esc(catSt.q)}" oninput="VigIA.catF('q',this.value)" aria-label="Buscar"></div>
-          <select class="field" onchange="VigIA.catF('type',this.value)" aria-label="Tipo"><option value="">Tipo: todos</option>${['librería', 'modelo', 'proveedor'].map((x) => `<option ${catSt.type === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
+          <select class="field" onchange="VigIA.catF('type',this.value)" aria-label="Tipo"><option value="">Tipo: todos</option>${['librería', 'modelo', 'proveedor', 'runtime'].map((x) => `<option ${catSt.type === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
           <select class="field" onchange="VigIA.catF('active',this.value)" aria-label="Estado"><option value="">Estado: todos</option><option value="1">Activos</option><option value="0">Inactivos</option></select>
           <span class="count" id="cat-count"></span>
         </div>
@@ -1259,7 +1303,7 @@
   const PRIO_N = { P1: 1, P2: 2, P3: 3 };
   const worst = (als) => als.reduce((w, a) => (!w || PRIO_N[a.priority] < PRIO_N[w] ? a.priority : w), null);
   const catName = (id) => (D.catalog.find((c) => c.id === id) || {}).name || id;
-  const catType = (id) => (D.catalog.find((c) => c.id === id) || {}).type || (id.startsWith('model:') ? 'modelo' : id.startsWith('provider:') ? 'proveedor' : 'librería');
+  const catType = (id) => (D.catalog.find((c) => c.id === id) || {}).type || (id.startsWith('model:') ? 'modelo' : id.startsWith('provider:') ? 'proveedor' : id.startsWith('runtime:') ? 'runtime' : 'librería');
 
   /* ---------- Vista de Aplicaciones: alertas y componentes por repositorio ---------- */
   const apSt = { lv: '', aud: '', dat: '', st: '', q: '', onlyAlerts: false };
@@ -1298,7 +1342,7 @@
   function apCompStats(a) {
     const al = appAlerts(a.key); let total = 0, withAl = 0;
     a.repos.forEach((repo) => (D.repoComponents[repo] || []).forEach(([id]) => { total++; if (al.some((x) => x.component === id && x.repos.includes(repo))) withAl++; }));
-    (a.models || []).forEach((m) => { total++; const id = resolveModel(m.name); if (id && al.some((x) => x.component === id)) withAl++; });
+    (a.models || []).forEach((m) => { total++; const id = compOf(m); if (id && al.some((x) => x.component === id)) withAl++; });
     return { total, withAl };
   }
   function apRepoSub(a) {
@@ -1358,14 +1402,14 @@
         : !rows.length ? '<div class="cell-sub" style="padding:12px 16px">Ningún componente con alertas abiertas.</div>' : rows.map((c) => cmpRow(c.id, c.ver, c.als)).join('');
       return `<div class="repo-block"><div class="repo-head"><span class="cmp-dot ${w ? w.toLowerCase() : comps.length ? 'ok' : 'none'}" aria-hidden="true"></span><b class="mono">${esc(repo)}</b><span class="cell-sub">${esc(meta.branch || '—')} · ${comps.length} componentes de IA</span></div>${body}</div>`;
     }).join('');
-    const models = (a.models || []).map((m) => { const id = resolveModel(m.name); return { id, m, als: id ? al.filter((x) => x.component === id) : [] }; }).filter((x) => !apSt.onlyAlerts || x.als.length);
-    const modelBlock = `<div class="repo-block"><div class="repo-head"><span class="cmp-dot ${worst(models.flatMap((x) => x.als)) ? worst(models.flatMap((x) => x.als)).toLowerCase() : models.length ? 'ok' : 'none'}" aria-hidden="true"></span><b>Modelos registrados en la aplicación</b><span class="cell-sub">ESP-03 · ${(a.models || []).length} modelos</span></div>
-      ${models.length ? models.map((x) => (x.id ? cmpRow(x.id, null, x.als) : `<div class="cmp c-none"><span class="cmp-dot" aria-hidden="true"></span><div style="min-width:0;flex:1"><div class="cell-title">${esc(x.m.name)}</div><div class="cell-sub">No está en el catálogo: no puede generar alertas</div></div><span class="cmp-state">Sin catálogo</span></div>`)).join('') : `<div class="cell-sub" style="padding:12px 16px">${apSt.onlyAlerts ? 'Ningún modelo con alertas abiertas.' : 'Sin modelos registrados.'}</div>`}</div>`;
+    const models = (a.models || []).map((m) => { const id = compOf(m); return { id, m, als: id ? al.filter((x) => x.component === id) : [] }; }).filter((x) => !apSt.onlyAlerts || x.als.length);
+    const modelBlock = `<div class="repo-block"><div class="repo-head"><span class="cmp-dot ${worst(models.flatMap((x) => x.als)) ? worst(models.flatMap((x) => x.als)).toLowerCase() : models.length ? 'ok' : 'none'}" aria-hidden="true"></span><b>Componentes registrados en la aplicación</b><span class="cell-sub">ESP-03 / ESP-30 · ${(a.models || []).length} componentes</span></div>
+      ${models.length ? models.map((x) => (x.id ? cmpRow(x.id, x.m.version || null, x.als) : `<div class="cmp c-none"><span class="cmp-dot" aria-hidden="true"></span><div style="min-width:0;flex:1"><div class="cell-title">${esc(x.m.name)}</div><div class="cell-sub">No está en el catálogo: no puede generar alertas</div></div><span class="cmp-state">Sin catálogo</span></div>`)).join('') : `<div class="cell-sub" style="padding:12px 16px">${apSt.onlyAlerts ? 'Ningún componente con alertas abiertas.' : 'Sin componentes registrados.'}</div>`}</div>`;
     return `<div class="stack">
       <section class="card"><div class="card-body ap-head">
         <div style="flex:1 1 320px;min-width:0">
           <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0;font-size:20px">${esc(a.name)}</h2>${riskTag(r)}${lcIcon(r)}</div>
-          <div class="cell-sub" style="margin-top:4px"><span class="mono">${esc(a.key)}</span> · ${a.contact ? esc(a.contact) : 'sin contacto'}${r ? ` · ${BUILD[r.build]}` : ''}</div>
+          <div class="cell-sub" style="margin-top:4px"><span class="mono">${esc(a.key)}</span> · ${a.contact ? esc(a.contact) : 'sin contacto'}${r ? ` · ${BUILD[r.build]}` : ''} · ${icon('history', 'sm')} análisis cada <b>${a.analysisHours || 24} h</b>${a.lastAnalysis ? ` (último ${fmt(a.lastAnalysis)})` : ''}</div>
           ${r ? `<div style="margin-top:10px;font-size:13px">Base <b>${r.base}</b> (${r.audience} ${AUD[r.audience][0].toLowerCase()} × ${r.data} ${DAT[r.data][0].toLowerCase()})${r.aggravants.map((g) => ` + <b>${AGG_L[g]}</b>`).join('')} = <b>${r.level}</b> <span class="cell-sub">· clasificada el ${fmt(r.classified)} por ${esc(r.classifiedBy)}</span></div>`
             : `<div class="banner warn" style="margin-top:12px">${icon('warning')}<div>Esta aplicación aún no tiene nivel de riesgo. Responde el cuestionario para clasificarla.</div></div>`}
           ${r && r.level === 'N3' && r.build === 'lowcode' ? `<div class="banner warn" style="margin-top:12px">${icon('warning')}<div>N3 en low-code: solo por excepción del comité. Debería pasar a full code.</div></div>` : ''}
