@@ -1,6 +1,6 @@
 // VigIA — Tokens como variables SCSS (alias de las custom properties)
-// Úsalos en los .scss de los componentes: @use 'design/tokens/tokens' as vigia;
-//   .card { padding: vigia.$space-4; border-radius: vigia.$radius-lg; }
+// Úsalos en los .scss de los componentes: @use 'design/tokens/tokens' as ow;
+//   .card { padding: ow.$space-4; border-radius: ow.$radius-lg; }
 // Los colores apuntan a var(--vigia-*) para que respeten el modo oscuro.
 
 // Espaciado

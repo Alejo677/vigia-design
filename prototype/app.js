@@ -142,8 +142,8 @@
 
   /* ======================= Shell ======================= */
   const NAV = [
-    ['Espacio de trabajo', [['resumen', 'Resumen', '#/resumen', 'dashboard'], ['aplicaciones', 'Aplicaciones', '#/aplicaciones', 'apps'], ['matriz', 'Matriz de riesgo', '#/aplicaciones/matriz', 'grid'], ['inventario', 'Inventario', '#/inventario', 'box'], ['catalogo', 'Catálogo', '#/catalogo', 'catalog'], ['alertas', 'Alertas', '#/alertas', 'bell']]],
-    ['Maestros', [['fuentes', 'Fuentes de noticias', '#/maestros/fuentes', 'rss'], ['plantillas', 'Plantillas de prompt', '#/maestros/plantillas', 'prompt'], ['lideres', 'Líderes de práctica', '#/maestros/lideres', 'leader']]],
+    ['Espacio de trabajo', [['resumen', 'Resumen', '#/resumen', 'dashboard'], ['aplicaciones', 'Aplicaciones', '#/aplicaciones', 'apps'], ['matriz', 'Matriz de riesgo', '#/aplicaciones/matriz', 'grid'], ['catalogo', 'Catálogo', '#/catalogo', 'catalog'], ['alertas', 'Alertas', '#/alertas', 'bell']]],
+    ['Maestros', [['fuentes', 'Fuentes de noticias', '#/maestros/fuentes', 'rss'], ['plantillas', 'Plantillas de prompt', '#/maestros/plantillas', 'prompt']] /* Líderes de práctica: en StandBy, oculto del menú */],
     ['Sistema', [['actividad', 'Actividad', '#/sistema/actividad', 'history']]],
   ];
   function shell(active, crumbs, content) {
@@ -237,7 +237,7 @@
       </div>`;
   }
 
-  /* ======================= ESP-01/02/03/05: Inventario ======================= */
+  /* ======================= ESP-01/02/03/05: Inventario (fusionado en Aplicaciones, ESP-28) ======================= */
   const invSt = { q: '', crit: '', active: '', open: new Set(['chatbot']) };
   const KEY_RE = /^[a-z0-9][a-z0-9_-]*$/;
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -248,63 +248,12 @@
     const repos = [...new Set(act.flatMap((a) => a.repos))].filter((r) => D.repositories[r].active);
     return { apps: act.length, inactive: D.applications.length - act.length, repos: repos.length, noAccess: repos.filter((r) => D.repositories[r].access !== 'ok').length };
   }
-  function viewInventory() {
-    const t = D.inventoryTotals, k = invTotals();
-    const last = D.runs.filter((r) => r.process === 'sync-apps').sort(cmp('start', -1))[0];
-    return head('Inventario', 'Aplicaciones y repositorios de GitHub que las componen. Se dan de alta y se mantienen desde esta pantalla; <b>Sincronizar</b> solo comprueba el acceso a los repositorios.',
-      `<button class="btn stroked" id="sync-btn" onclick="VigIA.sync()">${icon('sync')}Sincronizar</button><a class="btn flat" href="#/inventario/aplicaciones/nueva">${icon('add')}Nueva aplicación</a>`) +
-      `<div class="banner">${icon('info')}<div>Última sincronización: <b>${fmt(last.start)}</b> (${last.origin}) — ${esc(last.summary)} <a href="#/sistema/actividad">Ver en Actividad</a></div></div>
-      <div class="kpis">
-        ${kpi('Aplicaciones', k.apps, `+${k.inactive} inactiva${k.inactive === 1 ? '' : 's'}`)}
-        ${kpi('Repositorios', k.repos, `${k.noAccess} sin acceso`)}
-        ${kpi('Componentes', t.components, 'SBOM (ESP-02) + modelos de IA (ESP-03)')}
-        ${kpi('Pendientes', t.pending, 'Sin resolver en el catálogo · <span class="mono">list-unresolved</span>', 'warn')}
-      </div>
-      <section class="card">
-        <div class="filters">
-          <div class="search">${icon('search', 'sm')}<input class="field" placeholder="Buscar aplicación, contacto o repositorio" value="${esc(invSt.q)}" oninput="VigIA.invF('q',this.value)" aria-label="Buscar"></div>
-          <select class="field" onchange="VigIA.invF('crit',this.value)" aria-label="Criticidad"><option value="">Criticidad: todas</option>${['alta', 'media', 'baja'].map((c) => `<option ${invSt.crit === c ? 'selected' : ''} value="${c}">${c[0].toUpperCase() + c.slice(1)}</option>`).join('')}</select>
-          <select class="field" onchange="VigIA.invF('active',this.value)" aria-label="Estado"><option value="">Estado: todos</option><option value="1" ${invSt.active === '1' ? 'selected' : ''}>Activas</option><option value="0" ${invSt.active === '0' ? 'selected' : ''}>Inactivas</option></select>
-          <span class="count" id="inv-count"></span>
-        </div>
-        <div class="table-wrap"><table class="t"><thead><tr><th style="width:36px"></th><th>Aplicación</th><th>Correo de contacto</th><th>Criticidad</th><th class="num">Repos</th><th>Modelos IA</th><th>Estado</th><th>Última sincronización</th><th></th></tr></thead><tbody id="inv-body"></tbody></table></div>
-      </section>`;
-  }
-  function invRefresh() {
-    const q = norm(invSt.q);
-    const rows = D.applications.filter((a) => (!invSt.crit || a.criticality === invSt.crit) && (!invSt.active || String(+a.active) === invSt.active) &&
-      (!q || [a.key, a.name, a.contact, ...a.repos].some((x) => norm(x).includes(q))));
-    document.getElementById('inv-count').textContent = `${rows.length} aplicaciones`;
-    document.getElementById('inv-body').innerHTML = rows.length ? rows.map((a) => {
-      const open = invSt.open.has(a.key);
-      const main = `<tr class="clickable ${a.active ? '' : 'dim'}" onclick="VigIA.invToggle('${a.key}')" aria-expanded="${open}">
-        <td>${icon(open ? 'expand' : 'chevron', 'sm')}</td>
-        <td><div class="cell-title">${esc(a.name)}</div><div class="cell-sub mono">${esc(a.key)}</div></td>
-        <td>${a.contact ? esc(a.contact) : '<span class="muted">Sin contacto</span>'}</td>
-        <td>${critChip(a.criticality)}</td><td class="num">${a.repos.length}</td>
-        <td>${(a.models || []).length}${(a.models || []).some((m) => !resolveModel(m.name)) ? ` <span class="tag warn">${a.models.filter((m) => !resolveModel(m.name)).length} sin catálogo</span>` : ''}</td>
-        <td>${a.active ? '<span class="chip ok">Activa</span>' : '<span class="chip">Inactiva</span>'}</td>
-        <td>${fmt(a.lastSync)}</td>
-        <td class="act" onclick="event.stopPropagation()"><button class="icon-btn" aria-label="Acciones de ${esc(a.key)}" onclick="VigIA.appMenu(event,'${a.key}')">${icon('more')}</button></td></tr>`;
-      const repoRows = a.repos.map((r) => { const x = D.repositories[r]; return `<tr class="${x.active ? '' : 'dim'}"><td class="mono">${esc(r)}</td><td class="mono">${esc(x.branch || 'por defecto')}</td>
-          <td>${x.active ? '<span class="chip ok plain">Activo</span>' : '<span class="chip plain">Inactivo</span>'}</td>
-          <td>${x.access === 'ok' ? '<span class="chip ok">Con acceso</span>' : x.access === 'pending' ? '<span class="chip">Pendiente</span>' : '<span class="chip error">Sin acceso</span>'}</td>
-          <td>${x.sbom === 'ok' ? '<span class="chip ok">Disponible</span>' : x.sbom === 'unavailable' ? '<span class="chip warn">SBOM no disponible</span>' : '<span class="muted">—</span>'}</td>
-          <td class="num">${x.deps}</td>
-          <td class="act"><button class="icon-btn" aria-label="Acciones de ${esc(r)}" onclick="VigIA.repoMenu(event,'${a.key}','${r}')">${icon('more')}</button></td></tr>`; }).join('');
-      const sub = open ? `<tr class="sub"><td></td><td colspan="8" style="padding:0 16px 12px">${a.repos.length ? `
-        <table class="t" style="border:1px solid var(--vigia-border);border-radius:10px;overflow:hidden"><thead><tr><th>Repositorio</th><th>Rama</th><th>Estado</th><th>Acceso</th><th>SBOM</th><th class="num">Dependencias</th><th></th></tr></thead><tbody>${repoRows}</tbody></table>` :
-        `<div class="empty" style="padding:20px;border:1px dashed var(--vigia-border-strong);border-radius:10px">Esta aplicación aún no tiene repositorios y no genera inventario.</div>`}
-        <button class="btn" style="margin-top:8px" onclick="VigIA.repoForm('${a.key}')">${icon('add')}Agregar repositorio</button></td></tr>` : '';
-      return main + sub;
-    }).join('') : `<tr><td colspan="9" class="empty">No hay aplicaciones con estos filtros.</td></tr>`;
-  }
-  VigIA.invF = (k, v) => { invSt[k] = v; invRefresh(); };
-  VigIA.invToggle = (k) => { invSt.open.has(k) ? invSt.open.delete(k) : invSt.open.add(k); invRefresh(); };
+  // ESP-28 R2: el chevron despliega los repositorios sin navegar; el estado se conserva al volver del detalle.
+  VigIA.invToggle = (k) => { invSt.open.has(k) ? invSt.open.delete(k) : invSt.open.add(k); apRefresh(); };
   VigIA.appMenu = (ev, key) => {
     const a = findApp(key);
     VigIA.menu(ev, [
-      { label: 'Editar', icon: 'edit', action: () => (location.hash = `#/inventario/aplicaciones/${key}/editar`) },
+      { label: 'Editar', icon: 'edit', action: () => (location.hash = `#/aplicaciones/${key}/editar`) },
       { label: a.active ? 'Desactivar' : 'Activar', icon: 'power', action: () => VigIA.appToggle(key) },
       { label: 'Agregar repositorio', icon: 'add', action: () => VigIA.repoForm(key) },
     ]);
@@ -316,7 +265,11 @@
       { label: x.active ? 'Desactivar' : 'Activar', icon: 'power', action: () => { x.active = !x.active; touch(x); render(); snack(`Repositorio ${repo} ${x.active ? 'activado' : 'desactivado'}`); } },
     ]);
   };
-  VigIA.appToggle = (key) => { const a = findApp(key); a.active = !a.active; touch(a); render(); snack(`Aplicación ${key} ${a.active ? 'activada' : 'desactivada'}. Su histórico se conserva.`); };
+  VigIA.appToggle = (key) => {
+    const a = findApp(key); const go = () => { a.active = !a.active; touch(a); render(); snack(`Aplicación ${a.name} ${a.active ? 'activada' : 'desactivada'}. Su histórico se conserva.`); };
+    if (!a.active) return go();
+    dialog({ title: `¿Desactivar ${a.name}?`, tone: 'warn', body: '<p>Dejará de procesarse y de generar alertas nuevas, y saldrá de la Matriz de riesgo. Se conserva con su histórico y puedes volver a activarla.</p>', actions: [{ label: 'Cancelar' }, { label: 'Desactivar', cls: 'flat', action: go }] });
+  };
   VigIA.sync = () => {
     const b = document.getElementById('sync-btn'); b.disabled = true; b.innerHTML = `${icon('sync')}Sincronizando…`;
     setTimeout(() => {
@@ -334,7 +287,7 @@
     const v = a || { key: '', name: '', contact: '', criticality: 'media', active: true };
     formCtx = { kind: 'app', edit, orig: a, models: a ? (a.models = a.models || []) : [] };
     const ff = (id, label, req, control, hint, cls = '') => `<div class="ff ${cls}" id="ff-${id}"><label for="f-${id}">${label}${req ? '<span class="req">*</span>' : ''}</label>${control}<div class="hint">${hint}</div><div class="err" id="err-${id}"></div></div>`;
-    return head(edit ? 'Editar aplicación' : 'Nueva aplicación', edit ? `<span class="mono">${esc(key)}</span> · alta ${fmt(a.created)} (${esc(a.createdBy)}) · última modificación ${fmt(a.updated)} (${esc(a.updatedBy)})` : 'Los campos con * son obligatorios. Al guardar se abre el cuestionario de clasificación de riesgo (N1/N2/N3); los repositorios se agregan después, desde la aplicación creada.', '', ['#/inventario', 'Inventario']) +
+    return head(edit ? 'Editar aplicación' : 'Nueva aplicación', edit ? `<span class="mono">${esc(key)}</span> · alta ${fmt(a.created)} (${esc(a.createdBy)}) · última modificación ${fmt(a.updated)} (${esc(a.updatedBy)})` : 'Los campos con * son obligatorios. Al guardar se abre el cuestionario de clasificación de riesgo (N1/N2/N3); los repositorios se agregan después, desde la aplicación creada.', '', edit ? [`#/aplicaciones/${key}`, a.name] : ['#/aplicaciones', 'Aplicaciones']) +
       `<form class="card" onsubmit="event.preventDefault();VigIA.appSave()" novalidate>
         <div class="card-body"><div class="form">
           ${ff('key', 'Identificador (key)', true, `<input id="f-key" class="field mono" value="${esc(v.key)}" ${edit ? 'disabled' : ''} placeholder="chatbot" maxlength="64">`, edit ? 'No editable una vez creada la aplicación.' : 'Minúsculas, sin espacios. No se podrá cambiar.')}
@@ -344,7 +297,7 @@
           <div class="ff"><label class="toggle"><input type="checkbox" id="f-active" ${v.active ? 'checked' : ''}><span class="track"></span>Activa</label><div class="hint">Una aplicación inactiva se conserva con su histórico, pero no se procesa ni genera alertas nuevas.</div></div>
           ${modelsSection()}
         </div></div>
-        <div class="form-actions"><a class="btn" href="#/inventario">Cancelar</a><button type="submit" class="btn flat">Guardar</button></div>
+        <div class="form-actions"><a class="btn" href="${edit ? `#/aplicaciones/${key}` : '#/aplicaciones'}">Cancelar</a><button type="submit" class="btn flat">Guardar</button></div>
       </form>`;
   }
   VigIA.appSave = () => {
@@ -362,7 +315,7 @@
     touch(a); invSt.open.add(a.key);
     // ESP-21 R11: al crear una aplicación se presenta su cuestionario de clasificación de riesgo.
     if (!edit) { clSt = null; location.hash = `#/aplicaciones/${a.key}/clasificacion`; snack(`Aplicación ${a.key} creada. Clasifica su nivel de riesgo para terminar el alta.`); return; }
-    location.hash = '#/inventario';
+    location.hash = '#/aplicaciones';
     snack(`Aplicación ${a.key} guardada`);
   };
 
@@ -391,7 +344,7 @@
         <div style="flex:1 1 320px"><h3 style="margin:0;font-size:16px">Modelos de IA <span class="tags" style="display:inline-flex;margin-left:6px;vertical-align:2px"><span class="tag">${ms.length}</span>${pend ? `<span class="tag warn">${pend} sin catálogo</span>` : ''}</span></h3>
         <div class="cell-sub" style="margin-top:2px">Modelos que usa la aplicación. Los que están en el catálogo generan usos y alertas; los demás cuentan como pendientes.${formCtx.edit ? '' : ' <b>Se guardarán junto con la aplicación.</b>'}</div></div>
         <button type="button" class="btn stroked" onclick="VigIA.importForm()">${icon('upload')}Importar archivo de configuración</button>
-        <button type="button" class="btn stroked" onclick="VigIA.modelForm()">${icon('add')}Agregar modelo</button>
+        <button type="button" class="btn stroked" onclick="VigIA.modelForm()">${icon('add')}${formCtx.edit ? 'Agregar modelo/proveedor' : 'Agregar modelo'}</button>
       </div>
       ${ms.length ? `<div class="table-wrap" style="border:1px solid var(--vigia-border);border-radius:10px"><table class="t"><thead><tr><th>Modelo</th><th>Proveedor</th><th>Catálogo</th><th>Origen</th><th>Última modificación</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
         : '<div class="empty" style="padding:24px;border:1px dashed var(--vigia-border-strong);border-radius:10px">Esta aplicación aún no tiene modelos de IA registrados.</div>'}
@@ -404,7 +357,7 @@
   ]);
   VigIA.modelForm = (i) => {
     const m = i == null ? null : formCtx.models[i];
-    dialog({ title: m ? 'Editar modelo' : 'Agregar modelo', body: `
+    dialog({ title: m ? 'Editar modelo' : formCtx.edit ? 'Agregar modelo/proveedor' : 'Agregar modelo', body: `
       <div class="ff" id="ff-mname" style="margin-bottom:16px"><label for="f-mname">Modelo<span class="req">*</span></label><input id="f-mname" class="field mono" maxlength="200" value="${esc(m ? m.name : '')}" placeholder="gpt-4o"><div class="hint">Nombre del modelo tal como lo usa la aplicación. Máximo 200 caracteres.</div><div class="err" id="err-mname"></div></div>
       <div class="ff" id="ff-mprov"><label for="f-mprov">Proveedor</label><input id="f-mprov" class="field" maxlength="100" value="${esc(m && m.provider ? m.provider : '')}" placeholder="openai"><div class="hint">Opcional. Máximo 100 caracteres.</div><div class="err" id="err-mprov"></div></div>
       ${m && m.origin !== 'manual' ? `<p class="cell-sub" style="margin:14px 0 0">Importado de <span class="mono">${esc(m.origin)}</span>. Al guardar se conservan el origen y la evidencia, y se vuelve a resolver contra el catálogo.</p>` : '<p class="cell-sub" style="margin:14px 0 0">Al guardar se resuelve contra el catálogo por su nombre normalizado.</p>'}`,
@@ -645,7 +598,7 @@
   };
 
   /* ======================= ESP-09: Alertas ======================= */
-  const alSt = { tab: 'todas', q: '', prio: '', event: '', app: '', sel: new Set(), page: 1, size: 10, sort: 'detected', dir: -1 };
+  const alSt = { tab: 'todas', q: '', prio: '', event: '', app: '', news: '', sel: new Set(), page: 1, size: 10, sort: 'detected', dir: -1 };
   const isOpen = (a) => ['nueva', 'notificada'].includes(a.status);
   function viewAlerts() {
     const n = { todas: D.alerts.length, criticas: D.alerts.filter((a) => a.priority === 'P1').length, sin: D.alerts.filter(isOpen).length };
@@ -659,6 +612,7 @@
           <select class="field" onchange="VigIA.alF('prio',this.value)" aria-label="Prioridad"><option value="">Prioridad: todas</option><option>P1</option><option>P2</option><option>P3</option></select>
           <select class="field" onchange="VigIA.alF('event',this.value)" aria-label="Tipo de evento"><option value="">Tipo de evento: todos</option>${events.map((e) => `<option>${e}</option>`).join('')}</select>
           <select class="field" onchange="VigIA.alF('app',this.value)" aria-label="Aplicación"><option value="">Aplicación: todas</option>${D.applications.filter((a) => a.active).map((a) => `<option value="${a.key}">${esc(a.name)}</option>`).join('')}</select>
+          ${alSt.news && newsById(alSt.news) ? `<span class="fchip">${icon('rss', 'sm')}Noticia: ${esc(newsById(alSt.news).title)}<button type="button" class="icon-btn" aria-label="Quitar filtro de noticia" onclick="location.hash='#/alertas'">${icon('close', 'sm')}</button></span>` : ''}
         </div>
         <div class="table-wrap"><table class="t"><thead id="al-head"></thead><tbody id="al-body"></tbody></table></div>
         <div id="al-pager"></div>
@@ -667,7 +621,7 @@
   function alRows() {
     const q = norm(alSt.q);
     return D.alerts.filter((a) => (alSt.tab === 'todas' || (alSt.tab === 'criticas' ? a.priority === 'P1' : isOpen(a))) &&
-      (!alSt.prio || a.priority === alSt.prio) && (!alSt.event || a.event === alSt.event) && (!alSt.app || a.apps.includes(alSt.app)) &&
+      (!alSt.prio || a.priority === alSt.prio) && (!alSt.news || (newsById(alSt.news) || { alerts: [] }).alerts.includes(a.id)) && (!alSt.event || a.event === alSt.event) && (!alSt.app || a.apps.includes(alSt.app)) &&
       (!q || norm(a.title + ' ' + a.component).includes(q))).sort(cmp(alSt.sort, alSt.dir));
   }
   function alRefresh() {
@@ -679,7 +633,7 @@
       <td>${prio(a.priority)}</td>
       <td style="max-width:420px"><div class="cell-title">${esc(a.title)}</div><div class="tags" style="margin-top:4px"><span class="cell-sub mono">${esc(a.source)}</span>${a.flags.map((f) => `<span class="tag warn">${esc(f)}</span>`).join('')}</div></td>
       <td><div class="mono">${esc(a.component)}</div><div class="cell-sub">${esc(a.event)}${a.effective ? ` · efectiva ${fmtDay(a.effective)}` : ''}</div></td>
-      <td><div>${a.apps.map((k) => esc(D.applications.find((x) => x.key === k).name)).join(', ')}</div><div class="cell-sub">${a.repos.length} repositorio${a.repos.length > 1 ? 's' : ''}</div></td>
+      <td><div>${a.apps.map((k) => esc(D.applications.find((x) => x.key === k).name)).join(', ')}</div><div class="cell-sub">${a.repos.length} repositorio${a.repos.length !== 1 ? 's' : ''}</div></td>
       <td>${fmt(a.detected)}</td><td>${alertChip(a.status)}</td></tr>`).join('') || `<tr><td colspan="7" class="empty">No hay alertas en esta vista.</td></tr>`;
     document.getElementById('al-pager').innerHTML = pager(all.length, alSt, 'alP');
     const m = document.getElementById('al-mark'); m.disabled = !alSt.sel.size; m.innerHTML = `${icon('doneall')}Marcar revisadas${alSt.sel.size ? ` (${alSt.sel.size})` : ''}`;
@@ -811,8 +765,71 @@
       actions: [{ label: 'Cancelar' }, { label: 'Eliminar', cls: 'danger flat', action: () => { D.sources.splice(D.sources.indexOf(s), 1); location.hash = '#/maestros/fuentes'; snack(`Fuente ${code} eliminada`); } }] });
   };
 
+  /* ---------- ESP-29 · Histórico de noticias de una fuente ----------
+   * En la app salen de GET /api/news-sources/{code}/news (paginado en servidor). Aquí se generan de forma
+   * determinista: las noticias que generaron alertas (agrupadas por fuente y título) más relleno hasta el total. */
+  const NEWS_ST = { clasificada: ['Clasificada', 'ok'], 'no-relevante': ['No relevante', ''], pendiente: ['Pendiente', 'info'], error: ['Error', 'error'] };
+  let NEWS_IDX = null;
+  function alertNews() {
+    if (NEWS_IDX) return NEWS_IDX;
+    const g = new Map();
+    [...D.alerts].sort((a, b) => (a.id < b.id ? -1 : 1)).forEach((a) => { const k = a.source + '|' + a.title; if (!g.has(k)) g.set(k, { source: a.source, title: a.title, alerts: [], detected: a.detected, component: a.component }); g.get(k).alerts.push(a.id); });
+    NEWS_IDX = [...g.values()].map((x, i) => { const smp = Object.values(D.newsSamples).flat().find((y) => y.title === x.title && y.r);
+      const d = new Date(new Date(x.detected).getTime() - 2 * 3600e3).toISOString().slice(0, 19);
+      return { id: 'N-' + (55120 + i * 7), title: x.title, url: '#', published: d, ingested: new Date(new Date(x.detected).getTime() - 3600e3).toISOString().slice(0, 19), st: 'clasificada', summary: smp ? smp.r.summary : `Afecta a ${x.component}.`, alerts: x.alerts, source: x.source }; });
+    return NEWS_IDX;
+  }
+  const newsById = (id) => alertNews().find((x) => x.id === id);
+  const NS_FILL = { rss_atom: ['Novedades del mes en la plataforma', 'Guía: buenas prácticas de seguridad', 'Caso de éxito de un cliente', 'Webinar: IA generativa en producción', 'Mejoras de rendimiento en la consola', 'Actualización de la política de uso', 'Nuevas regiones disponibles', 'Cambios en los límites de uso', 'Anuncio de evento para desarrolladores', 'Resumen trimestral de producto'] };
+  function srcNews(s) {
+    if (s._news) return s._news;
+    const own = alertNews().filter((x) => x.source === s.code);
+    let seed = s.code.length * 7919 + 13; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const samples = (D.newsSamples[s.code] || []).filter((x) => !own.some((o) => o.title === x.title));
+    const pool = s.code === 'azure-updates' ? PN_EXTRA_AZ : s.code === 'openai-blog' ? PN_EXTRA : NS_FILL.rss_atom;
+    const list = own.map((x) => ({ ...x }));
+    samples.forEach((x, i) => { const d = (x.date || '2026-09-20') + 'T0' + (6 + (i % 3)) + ':00:00'; list.push({ id: 'N-' + (54000 + s.code.length * 100 + i), title: x.title, url: '#', published: d, ingested: d.replace(/T0(\d)/, (m, h) => 'T0' + (+h + 1)), st: x.r ? 'clasificada' : 'no-relevante', summary: x.r ? x.r.summary : x.nr || 'No afecta a componentes de IA del catálogo.', alerts: [] }); });
+    let t = new Date('2026-10-03T10:00:00').getTime(); let v = [4, 2, 0];
+    for (let i = 0; list.length < s.news; i++) {
+      t -= (6 + rnd() * 16) * 3600e3; const d = new Date(t).toISOString().slice(0, 19);
+      const rel = s.type !== 'rss_atom'; if (rel) { v[2]++; if (rnd() < .15) { v[1]++; v[2] = 0; } }
+      const title = rel ? `${s.name.split(' — ')[1] || s.name} ${v.join('.')}` : pool[Math.floor(rnd() * pool.length)];
+      const stt = i < 2 && s.enabled ? 'pendiente' : i % 23 === 11 ? 'error' : rnd() < .3 ? 'clasificada' : 'no-relevante';
+      list.push({ id: 'N-' + (40000 + s.code.length * 1000 + i), title, url: '#', published: d, ingested: new Date(t + (20 + rnd() * 90) * 60e3).toISOString().slice(0, 19), st: stt,
+        summary: stt === 'clasificada' ? 'Cambio menor sin impacto en los componentes en uso.' : stt === 'no-relevante' ? 'No afecta a componentes de IA del catálogo.' : stt === 'error' ? 'La clasificación devolvió un JSON inválido.' : 'Pendiente de clasificar.', alerts: [] });
+    }
+    s._news = list.sort((a, b) => (a.published < b.published ? 1 : a.published > b.published ? -1 : a.ingested < b.ingested ? 1 : -1));
+    return s._news;
+  }
+  const nsSt = { code: null, q: '', from: '', to: '', page: 1, size: 20, err: '' };
+  const fold = (x) => norm(x).normalize('NFD').replace(/[̀-ͯ]/g, '');
+  function nsRows() {
+    const s = findSrc(nsSt.code); if (!s) return []; const q = fold(nsSt.q); const bad = nsSt.from && nsSt.to && nsSt.from > nsSt.to;
+    return srcNews(s).filter((x) => (!q || fold(x.title + ' ' + x.summary).includes(q)) && (bad || ((!nsSt.from || x.published.slice(0, 10) >= nsSt.from) && (!nsSt.to || x.published.slice(0, 10) <= nsSt.to))));
+  }
+  function nsRefresh() {
+    const el = document.getElementById('ns-table'); if (!el) return; const s = findSrc(nsSt.code); const all = srcNews(s); const rows = nsRows();
+    const bad = nsSt.from && nsSt.to && nsSt.from > nsSt.to;
+    document.getElementById('ns-err').textContent = bad ? 'La fecha Desde no puede ser posterior a Hasta' : '';
+    document.getElementById('ff-ns-from').classList.toggle('invalid', !!bad);
+    document.getElementById('ns-count').textContent = `${rows.length} noticias`;
+    const page = rows.slice((nsSt.page - 1) * nsSt.size, nsSt.page * nsSt.size);
+    el.innerHTML = rows.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>Publicada</th><th style="min-width:320px">Noticia</th><th>Clasificación</th><th>Impacto</th><th>Ingestada</th></tr></thead><tbody>
+      ${page.map((x) => `<tr>
+        <td style="white-space:nowrap">${fmt(x.published)}</td>
+        <td><a class="cell-title" href="${esc(x.url)}" target="_blank" rel="noopener" style="color:inherit">${esc(x.title)}</a><div class="cell-sub" style="max-width:520px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${esc(x.summary)}">${esc(x.summary)}</div></td>
+        <td><span class="chip ${NEWS_ST[x.st][1]}">${NEWS_ST[x.st][0]}</span></td>
+        <td style="white-space:nowrap">${x.alerts.length ? `<a class="impact" href="#/alertas?noticia=${x.id}">${icon('bell', 'sm')}${x.alerts.length} alerta${x.alerts.length > 1 ? 's' : ''}</a>` : '<span class="muted">—</span>'}</td>
+        <td style="white-space:nowrap">${fmtDay(x.ingested)}</td></tr>`).join('')}
+      </tbody></table></div>${pager(rows.length, nsSt, 'nsP')}` : `<div class="empty">${all.length ? 'Ninguna noticia coincide con los filtros.' : 'Esta fuente aún no ha traído noticias.'}${all.length ? '<div style="margin-top:12px"><button class="btn stroked" onclick="VigIA.nsClear()">Limpiar</button></div>' : ''}</div>`;
+  }
+  VigIA.nsF = (k, v) => { nsSt[k] = v; nsSt.page = 1; nsRefresh(); };
+  VigIA.nsP = (d) => { nsSt.page += d; nsRefresh(); };
+  VigIA.nsClear = () => { Object.assign(nsSt, { q: '', from: '', to: '', page: 1 }); render(); };
+
   function viewSourceDetail(code) {
     const s = findSrc(code); if (!s) return notFound();
+    if (nsSt.code !== code) Object.assign(nsSt, { code, q: '', from: '', to: '', page: 1 });
     const own = tplFor(code); const generic = tplFor('generico');
     const usesOwn = own && own.enabled;
     const personalize = own ? `#/maestros/plantillas/vigilancia/${code}/editar` : `#/maestros/plantillas/nueva?categoria=vigilancia&identificador=${code}`;
@@ -842,7 +859,16 @@
           <section class="card"><div class="card-head"><h2>Auditoría</h2></div><div class="card-body"><dl class="dl" style="grid-template-columns:120px 1fr">
             <dt>Alta</dt><dd>${fmt(s.created)}<div class="cell-sub">${esc(s.createdBy)}</div></dd><dt>Modificación</dt><dd>${fmt(s.updated)}<div class="cell-sub">${esc(s.updatedBy)}</div></dd></dl></div></section>
         </div>
-      </div>`;
+      </div>
+      <section class="card" style="margin-top:var(--vigia-space-5)" aria-labelledby="ns-title"><div class="card-head"><h2 id="ns-title">Histórico de noticias</h2><span class="cell-sub" style="margin-left:auto">${srcNews(s).length} noticias · ${srcNews(s).filter((x) => x.alerts.length).length} con impacto</span></div>
+        <div class="filters">
+          <label class="search">${icon('search')}<input class="field" placeholder="Buscar en título o resumen" value="${esc(nsSt.q)}" oninput="VigIA.nsF('q',this.value)" aria-label="Buscar en título o resumen"></label>
+          <div class="ff inline" id="ff-ns-from"><label for="ns-from">Desde</label><input id="ns-from" type="date" class="field" value="${nsSt.from}" onchange="VigIA.nsF('from',this.value)"></div>
+          <div class="ff inline"><label for="ns-to">Hasta</label><input id="ns-to" type="date" class="field" value="${nsSt.to}" onchange="VigIA.nsF('to',this.value)"></div>
+          <button class="btn" onclick="VigIA.nsClear()">Limpiar</button>
+          <span class="err" id="ns-err" role="alert" style="color:var(--vigia-danger);font-size:12px"></span>
+          <span class="count" id="ns-count"></span></div>
+        <div id="ns-table"></div></section>`;
   }
 
   /* ======================= BUG-03 / ESP-06: Probar prompt con noticias reales =======================
@@ -1236,24 +1262,35 @@
   const catType = (id) => (D.catalog.find((c) => c.id === id) || {}).type || (id.startsWith('model:') ? 'modelo' : id.startsWith('provider:') ? 'proveedor' : 'librería');
 
   /* ---------- Vista de Aplicaciones: alertas y componentes por repositorio ---------- */
-  const apSt = { lv: '', aud: '', dat: '', q: '', onlyAlerts: false };
+  const apSt = { lv: '', aud: '', dat: '', st: '', q: '', onlyAlerts: false };
   // ESP-22 R1/R1b: nivel, audiencia y datos se combinan con AND; las no clasificadas solo salen con «Todas» o «Sin clasificar».
   const apMatch = (a, skip) => (skip === 'lv' || !apSt.lv || (apSt.lv === 'none' ? !a.risk : a.risk && a.risk.level === apSt.lv)) &&
     (skip === 'aud' || !apSt.aud || (a.risk && a.risk.audience === apSt.aud)) &&
     (skip === 'dat' || !apSt.dat || (a.risk && a.risk.data === apSt.dat)) &&
-    (!apSt.q || norm(a.name + ' ' + a.key).includes(norm(apSt.q)));
+    (skip === 'st' || !apSt.st || (apSt.st === 'on' ? a.active : !a.active)) &&
+    (!apSt.q || [a.name, a.key, a.contact, ...a.repos].some((x) => norm(x).includes(norm(apSt.q))));
   function apList() { return D.applications.filter((a) => apMatch(a)); }
   function viewApps() {
-    const list = apList();
+    const list = apList(); const t = D.inventoryTotals, k = invTotals();
+    const last = D.runs.filter((r) => r.process === 'sync-apps').sort(cmp('start', -1))[0];
     const cnt = (g, f) => D.applications.filter((x) => apMatch(x, g) && f(x)).length;
-    const segOf = (g, opts) => `<div class="seg" role="group" aria-label="${{ lv: 'Filtrar por nivel', aud: 'Filtrar por audiencia', dat: 'Filtrar por datos' }[g]}">${opts.map(([v, l, f]) => `<button type="button" class="${apSt[g] === v ? 'on' : ''}" aria-pressed="${apSt[g] === v}" onclick="VigIA.apF('${g}','${v}')">${l}<span class="n">${cnt(g, f)}</span></button>`).join('')}</div>`;
+    const segOf = (g, opts) => `<div class="seg" role="group" aria-label="${{ lv: 'Filtrar por nivel', aud: 'Filtrar por audiencia', dat: 'Filtrar por datos', st: 'Filtrar por estado' }[g]}">${opts.map(([v, l, f]) => `<button type="button" class="${apSt[g] === v ? 'on' : ''}" aria-pressed="${apSt[g] === v}" onclick="VigIA.apF('${g}','${v}')">${l}<span class="n">${cnt(g, f)}</span></button>`).join('')}</div>`;
     const any = () => true;
     const lv = segOf('lv', [['', 'Todas', any], ['N1', 'N1', (x) => x.risk && x.risk.level === 'N1'], ['N2', 'N2', (x) => x.risk && x.risk.level === 'N2'], ['N3', 'N3', (x) => x.risk && x.risk.level === 'N3'], ['none', 'Sin clasificar', (x) => !x.risk]]);
-    const au = segOf('aud', [['', 'Audiencia: todas', any], ...['A1', 'A2', 'A3'].map((k) => [k, k, (x) => x.risk && x.risk.audience === k])]);
-    const da = segOf('dat', [['', 'Datos: todos', any], ...['D1', 'D2', 'D3'].map((k) => [k, k, (x) => x.risk && x.risk.data === k])]);
-    return head('Aplicaciones', 'Clasificación de riesgo, alertas abiertas y estado de los componentes de cada aplicación. Pulsa una fila para ver el detalle.', `<a class="btn stroked" href="#/aplicaciones/matriz">${icon('grid')}Matriz de riesgo</a>`) +
-      `<section class="card"><div class="filters">${lv}${au}${da}
-          <label class="search">${icon('search')}<input class="field" placeholder="Buscar aplicación" value="${esc(apSt.q)}" oninput="VigIA.apQ(this.value)" aria-label="Buscar aplicación"></label>
+    const au = segOf('aud', [['', 'Audiencia: todas', any], ...['A1', 'A2', 'A3'].map((k2) => [k2, k2, (x) => x.risk && x.risk.audience === k2])]);
+    const da = segOf('dat', [['', 'Datos: todos', any], ...['D1', 'D2', 'D3'].map((k2) => [k2, k2, (x) => x.risk && x.risk.data === k2])]);
+    const es = segOf('st', [['', 'Estado: todas', any], ['on', 'Activas', (x) => x.active], ['off', 'Inactivas', (x) => !x.active]]);
+    return head('Aplicaciones', 'Inventario de aplicaciones y repositorios con su clasificación de riesgo y alertas. Pulsa <b>v</b> para ver los repositorios o la fila para ver el detalle.',
+      `<a class="btn stroked" href="#/aplicaciones/matriz">${icon('grid')}Matriz de riesgo</a><button class="btn stroked" id="sync-btn" onclick="VigIA.sync()">${icon('sync')}Sincronizar</button><a class="btn flat" href="#/aplicaciones/nueva">${icon('add')}Nueva aplicación</a>`) +
+      `<div class="banner">${icon('info')}<div>Última sincronización: <b>${fmt(last.start)}</b> (${last.origin}) — ${esc(last.summary)} <a href="#/sistema/actividad">Ver en Actividad</a></div></div>
+      <div class="kpis">
+        ${kpi('Aplicaciones', k.apps, `+${k.inactive} inactiva${k.inactive === 1 ? '' : 's'}`)}
+        ${kpi('Repositorios', k.repos, `${k.noAccess} sin acceso`)}
+        ${kpi('Componentes', t.components, 'SBOM (ESP-02) + modelos de IA (ESP-03)')}
+        ${kpi('Pendientes', t.pending, 'Sin resolver en el catálogo · <span class="mono">list-unresolved</span>', 'warn')}
+      </div>
+      <section class="card"><div class="filters">${lv}${au}${da}${es}
+          <label class="search">${icon('search')}<input class="field" placeholder="Buscar aplicación, contacto o repositorio" value="${esc(apSt.q)}" oninput="VigIA.apQ(this.value)" aria-label="Buscar aplicación, contacto o repositorio"></label>
           <span class="count" id="ap-count">${list.length} de ${D.applications.length}</span></div>
         <div id="ap-items">${apTable(list)}</div></section>`;
   }
@@ -1264,19 +1301,33 @@
     (a.models || []).forEach((m) => { total++; const id = resolveModel(m.name); if (id && al.some((x) => x.component === id)) withAl++; });
     return { total, withAl };
   }
+  function apRepoSub(a) {
+    const repoRows = a.repos.map((r) => { const x = D.repositories[r]; return `<tr class="${x.active ? '' : 'dim'}"><td class="mono">${esc(r)}</td><td class="mono">${esc(x.branch || 'por defecto')}</td>
+        <td>${x.active ? '<span class="chip ok plain">Activo</span>' : '<span class="chip plain">Inactivo</span>'}</td>
+        <td>${x.access === 'ok' ? '<span class="chip ok">Con acceso</span>' : x.access === 'pending' ? '<span class="chip">Pendiente</span>' : '<span class="chip error">Sin acceso</span>'}</td>
+        <td>${x.sbom === 'ok' ? '<span class="chip ok">Disponible</span>' : x.sbom === 'unavailable' ? '<span class="chip warn">No disponible</span>' : '<span class="muted">—</span>'}</td>
+        <td class="num">${x.deps}</td>
+        <td class="act"><button class="icon-btn" aria-label="Acciones de ${esc(r)}" onclick="VigIA.repoMenu(event,'${a.key}','${r}')">${icon('more')}</button></td></tr>`; }).join('');
+    return `<tr class="sub"><td></td><td colspan="9" style="padding:0 16px 12px">${a.repos.length ? `
+      <table class="t repo-sub"><thead><tr><th>Repositorio</th><th>Rama</th><th>Estado</th><th>Acceso</th><th>SBOM</th><th class="num">Dependencias</th><th></th></tr></thead><tbody>${repoRows}</tbody></table>` :
+      `<div class="empty" style="padding:20px;border:1px dashed var(--vigia-border-strong);border-radius:10px">Esta aplicación aún no tiene repositorios.</div>`}
+      <button class="btn" style="margin-top:8px" onclick="VigIA.repoForm('${a.key}')">${icon('add')}Agregar repositorio</button></td></tr>`;
+  }
   function apTable(list) {
     if (!list.length) return `<div class="empty">Ninguna aplicación coincide con los filtros.<div style="margin-top:12px"><button class="btn stroked" onclick="VigIA.apClear()">Limpiar filtros</button></div></div>`;
-    return `<div class="table-wrap"><table class="t"><thead><tr><th>Aplicación</th><th>Clasificación</th><th>Vía</th><th>Alertas abiertas</th><th class="num">Componentes con alertas</th><th class="num">Repositorios</th><th>Contacto</th><th>Clasificada</th></tr></thead><tbody>
+    return `<div class="table-wrap"><table class="t ap-t"><thead><tr><th style="width:48px"><span class="sr-only">Repositorios</span></th><th>Aplicación</th><th>Clasificación</th><th>Vía</th><th>Alertas abiertas</th><th class="num">Componentes con alertas</th><th class="num">Repositorios</th><th>Contacto</th><th>Clasificada</th><th style="width:48px"></th></tr></thead><tbody>
       ${list.map((x) => {
         const al = appAlerts(x.key); const by = (p) => al.filter((y) => y.priority === p).length;
         const dots = ['P1', 'P2', 'P3'].filter((p) => by(p)).map((p) => `<span class="adot ${p.toLowerCase()}" title="${by(p)} alertas ${p} abiertas">${by(p)}</span>`).join(' ');
-        const st = apCompStats(x);
-        return `<tr class="clickable ${x.active ? '' : 'dim'}" onclick="location.hash='#/aplicaciones/${x.key}'">
-          <td><div style="display:flex;align-items:center;gap:6px;white-space:nowrap"><a class="cell-title" href="#/aplicaciones/${x.key}" style="color:inherit;text-decoration:none">${esc(x.name)}</a>${lcIcon(x.risk)}${x.active ? '' : '<span class="cell-sub">· inactiva</span>'}</div><div class="cell-sub mono">${esc(x.key)}</div></td>
+        const st = apCompStats(x); const open = invSt.open.has(x.key);
+        return `<tr class="clickable ${x.active ? '' : 'dim'} ${open ? 'open' : ''}" onclick="location.hash='#/aplicaciones/${x.key}'">
+          <td class="act" onclick="event.stopPropagation()"><button class="icon-btn" aria-expanded="${open}" aria-label="${open ? 'Ocultar' : 'Ver'} repositorios de ${esc(x.name)}" title="${open ? 'Ocultar' : 'Ver'} repositorios" onclick="VigIA.invToggle('${x.key}')">${icon(open ? 'expand' : 'chevron')}</button></td>
+          <td><div style="display:flex;align-items:center;gap:6px;white-space:nowrap"><a class="cell-title" href="#/aplicaciones/${x.key}" style="color:inherit;text-decoration:none">${esc(x.name)}</a>${lcIcon(x.risk)}${x.active ? '' : '<span class="chip plain">Inactiva</span>'}</div><div class="cell-sub mono">${esc(x.key)}</div></td>
           <td>${riskTag(x.risk)}</td><td style="white-space:nowrap">${x.risk ? (x.risk.build === 'lowcode' ? 'Low-code' : 'Full code') : '<span class="muted">—</span>'}</td>
           <td><div style="display:flex;gap:4px">${dots || '<span class="adot none" title="Sin alertas abiertas">0</span>'}</div></td>
           <td class="num">${st.withAl ? `<b>${st.withAl}</b>` : '0'} de ${st.total}</td><td class="num">${x.repos.length}</td>
-          <td>${x.contact ? esc(x.contact) : '<span class="muted">—</span>'}</td><td>${x.risk ? fmtDay(x.risk.classified) : '<a href="#/aplicaciones/' + x.key + '/clasificacion" onclick="event.stopPropagation()">Clasificar</a>'}</td></tr>`;
+          <td>${x.contact ? esc(x.contact) : '<span class="muted">—</span>'}</td><td>${x.risk ? fmtDay(x.risk.classified) : '<a href="#/aplicaciones/' + x.key + '/clasificacion" onclick="event.stopPropagation()">Clasificar</a>'}</td>
+          <td class="act" onclick="event.stopPropagation()"><button class="icon-btn" aria-label="Acciones de ${esc(x.name)}" onclick="VigIA.appMenu(event,'${x.key}')">${icon('more')}</button></td></tr>${open ? apRepoSub(x) : ''}`;
       }).join('')}</tbody></table></div>`;
   }
   function viewAppDetail(key) {
@@ -1319,7 +1370,7 @@
             : `<div class="banner warn" style="margin-top:12px">${icon('warning')}<div>Esta aplicación aún no tiene nivel de riesgo. Responde el cuestionario para clasificarla.</div></div>`}
           ${r && r.level === 'N3' && r.build === 'lowcode' ? `<div class="banner warn" style="margin-top:12px">${icon('warning')}<div>N3 en low-code: solo por excepción del comité. Debería pasar a full code.</div></div>` : ''}
         </div>
-        <div class="actions" style="align-self:flex-start"><a class="btn stroked" href="#/inventario/aplicaciones/${a.key}/editar">${icon('edit')}Editar en inventario</a><a class="btn flat" href="#/aplicaciones/${a.key}/clasificacion">${icon('quiz')}${r ? 'Reclasificar' : 'Clasificar'}</a></div>
+        <div class="actions" style="align-self:flex-start"><a class="btn stroked" href="#/aplicaciones/${a.key}/editar">${icon('edit')}Editar</a><a class="btn flat" href="#/aplicaciones/${a.key}/clasificacion">${icon('quiz')}${r ? 'Reclasificar' : 'Clasificar'}</a></div>
       </div></section>
       <section class="card"><div class="card-head"><h2>Alertas abiertas</h2><span class="cell-sub" style="margin-left:auto">${['P1', 'P2', 'P3'].map((p) => `${prio(p)} ${by(p)}`).join(' &nbsp; ')}</span></div>
         ${al.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>Prioridad</th><th style="min-width:260px">Alerta</th><th>Componente</th><th>Repositorios</th><th>Estado</th><th>Detectada</th></tr></thead><tbody>
@@ -1332,8 +1383,9 @@
     </div>`;
   }
   VigIA.apF = (k, v) => { apSt[k] = v; render(); };
-  VigIA.apClear = () => { Object.assign(apSt, { lv: '', aud: '', dat: '', q: '' }); render(); };
-  VigIA.apQ = (v) => { apSt.q = v; const list = apList(); document.getElementById('ap-items').innerHTML = apTable(list); document.getElementById('ap-count').textContent = `${list.length} de ${D.applications.length}`; };
+  VigIA.apClear = () => { Object.assign(apSt, { lv: '', aud: '', dat: '', st: '', q: '' }); render(); };
+  function apRefresh() { const list = apList(); document.getElementById('ap-items').innerHTML = apTable(list); document.getElementById('ap-count').textContent = `${list.length} de ${D.applications.length}`; }
+  VigIA.apQ = (v) => { apSt.q = v; apRefresh(); };
 
   /* ---------- Cuestionario de clasificación ---------- */
   let clSt = null;
@@ -1385,32 +1437,59 @@
     clSt = null; location.hash = `#/aplicaciones/${a.key}`; snack(`${a.name} clasificada como ${a.risk.level} · ${LV_NAME[a.risk.level]}`);
   };
 
-  /* ---------- Matriz de riesgo ---------- */
+  /* ---------- Matriz de riesgo (ESP-23 + ESP-27) ----------
+   * ESP-27 R1: cada aplicación activa clasificada recibe un número: celdas D1→D3 y, en cada fila, A1→A3;
+   * dentro de la celda, por fecha de alta y nombre. El mismo número se usa en las dos gráficas y en el índice. */
+  function mxNumbered() {
+    const apps = D.applications.filter((a) => a.active && a.risk);
+    const out = [];
+    ['D1', 'D2', 'D3'].forEach((d) => ['A1', 'A2', 'A3'].forEach((au) => apps.filter((a) => a.risk.data === d && a.risk.audience === au)
+      .sort((x, y) => (x.created < y.created ? -1 : x.created > y.created ? 1 : x.name.localeCompare(y.name, 'es'))).forEach((a) => out.push({ n: out.length + 1, a }))));
+    return out;
+  }
+  const mxAria = (x) => `Aplicación ${x.n}: ${x.a.name}, ${x.a.risk.level}, ${x.a.risk.aggravants.length ? x.a.risk.aggravants.length + (x.a.risk.aggravants.length === 1 ? ' agravante' : ' agravantes') : 'sin agravantes'}`;
+  const mxTip = (x) => `${x.n} - ${x.a.name} · ${riskLabel(x.a.risk)}${x.a.risk.aggravants.length ? ' · ' + x.a.risk.aggravants.map((g) => AGG_L[g]).join(' · ') : ''}`;
   function viewMatrix() {
-    const act = D.applications.filter((a) => a.active); const apps = act.filter((a) => a.risk); const none = act.filter((a) => !a.risk); // ESP-23 R6: sin inactivas
-    const n = (l) => apps.filter((a) => a.risk.level === l).length;
+    const act = D.applications.filter((a) => a.active); const none = act.filter((a) => !a.risk); // ESP-23 R6: sin inactivas
+    const nums = mxNumbered();
+    const n = (l) => nums.filter((x) => x.a.risk.level === l).length;
+    const dot = (x, extra = '') => `<a class="mx-num ${x.a.risk.level.toLowerCase()}" data-n="${x.n}" href="#/aplicaciones/${x.a.key}" title="${esc(mxTip(x))}" aria-label="${esc(mxAria(x))}" onmouseenter="VigIA.mxHi(${x.n})" onmouseleave="VigIA.mxHi()" onfocus="VigIA.mxHi(${x.n})" onblur="VigIA.mxHi()"><span class="mx-n">${x.n}</span>${extra}</a>`;
+    const areas = ['N1', 'N2', 'N3'].map((l) => { const here = nums.filter((x) => x.a.risk.level === l);
+      return `<div class="lv-area ${l.toLowerCase()}"><div class="lv-area-h"><b>${l} · ${LV_NAME[l]}</b><span>${here.length}</span></div><div class="lv-area-b">${here.length ? here.map((x) => dot(x)).join('') : '<span class="lv-none">Sin aplicaciones</span>'}</div></div>`; }).join('');
     const cell = (d, au) => {
-      const base = MATRIX[d][au]; const here = apps.filter((a) => a.risk.data === d && a.risk.audience === au);
-      return `<div class="mx-cell ${base.toLowerCase()}"><span class="mx-base">${base}</span><div class="mx-apps">${here.map((a) => `<a class="mx-app" href="#/aplicaciones/${a.key}" title="${esc(a.name)}: base ${a.risk.base}${a.risk.aggravants.map((g) => ' + ' + AGG_L[g]).join('')} = ${a.risk.level}">${esc(a.name)}<span class="mx-lbl">${riskLabel(a.risk)}</span>${a.risk.level !== base ? `<span class="mx-up">↑ ${a.risk.level} · +${a.risk.aggravants.length}</span>` : ''}</a>`).join('')}</div></div>`;
+      const base = MATRIX[d][au]; const here = nums.filter((x) => x.a.risk.data === d && x.a.risk.audience === au);
+      return `<div class="mx-cell ${base.toLowerCase()}"><span class="mx-base">${base}</span><div class="mx-dots">${here.map((x) => dot(x, `${x.a.risk.aggravants.length ? `<span class="mx-ag">+${x.a.risk.aggravants.length}A</span>` : ''}${x.a.risk.level !== base ? `<span class="mx-up">↑${x.a.risk.level}</span>` : ''}`)).join('')}</div></div>`;
     };
-    return head('Matriz de riesgo', 'Aplicaciones situadas por audiencia y tipo de dato. El color de la celda es el nivel base; ↑ indica que los agravantes suben el nivel final.', `<a class="btn stroked" href="#/aplicaciones">${icon('apps')}Ver aplicaciones</a>`) +
+    return head(`Matriz de riesgo <button type="button" class="icon-btn info-btn" onclick="VigIA.mxHow()" title="Cómo se calcula" aria-label="Cómo se calcula">${icon('info')}</button>`, 'Primero, el nivel final de cada aplicación; después, su posición en el cruce de datos y audiencia con sus agravantes. Cada número corresponde a una aplicación del índice.', `<a class="btn stroked" href="#/aplicaciones">${icon('apps')}Ver aplicaciones</a>`) +
       `<div class="kpis">${kpi('N1 · Bajo', n('N1'), 'nivel final', 'lv-k n1')}${kpi('N2 · Medio', n('N2'), 'nivel final', 'lv-k n2')}${kpi('N3 · Alto', n('N3'), 'nivel final', 'lv-k n3')}${kpi('Sin clasificar', none.length, 'pendientes del cuestionario')}</div>
-      <div class="grid-3-1">
-        <section class="card"><div class="card-body"><div class="mx" role="table" aria-label="Matriz de riesgo: dato por audiencia">
-          <div class="mx-h corner">Dato \\ Audiencia</div>${['A1', 'A2', 'A3'].map((x) => `<div class="mx-h">${x} · ${AUD[x][0]}</div>`).join('')}
-          ${['D1', 'D2', 'D3'].map((d) => `<div class="mx-h row">${d} · ${DAT[d][0]}<span>${{ D1: 'No sensible', D2: 'Empleados, riesgo bajo', D3: 'Clientes, financiero, salud, secretos' }[d]}</span></div>${['A1', 'A2', 'A3'].map((au) => cell(d, au)).join('')}`).join('')}
-        </div>
-        <div class="mx-foot"><b class="t-n1">N1</b> bajo · <b class="t-n2">N2</b> medio · <b class="t-n3">N3</b> alto: cada nivel tiene su vía, su aprobación y su revisión.</div></div></section>
+      <div class="grid-3-1 mx-layout">
         <div class="stack">
-          <section class="card"><div class="card-head"><h2>Cómo se calcula</h2></div><div class="card-body"><ol class="steps">
-            <li><b>Cruzar audiencia y dato</b><span>La matriz da el nivel base.</span></li>
-            <li><b>Sumar agravantes</b><span>+1 nivel por cada uno: escritura, autonomía, dependencia operativa y decisiones críticas. Máximo N3.</span></li>
-            <li><b>Ante la duda, el nivel más alto</b><span>Arquitectura audita una muestra de N1 cada trimestre.</span></li></ol></div></section>
+          <section class="card"><div class="card-head"><h2>Nivel final</h2><span class="cell-sub" style="margin-left:auto">Calificación final de cada aplicación, con agravantes</span></div>
+            <div class="card-body"><div class="lv-areas" role="list" aria-label="Aplicaciones por nivel final">${areas}</div></div></section>
+          <section class="card"><div class="card-head"><h2>Cruce de datos y audiencia</h2><span class="cell-sub" style="margin-left:auto">Color de celda = nivel base · +nA = agravantes · ↑ = sube de nivel</span></div>
+            <div class="card-body"><div class="mx" role="table" aria-label="Matriz de riesgo: dato por audiencia">
+              <div class="mx-h corner">Dato \\ Audiencia</div>${['A1', 'A2', 'A3'].map((x) => `<div class="mx-h">${x} · ${AUD[x][0]}</div>`).join('')}
+              ${['D1', 'D2', 'D3'].map((d) => `<div class="mx-h row">${d} · ${DAT[d][0]}<span>${{ D1: 'No sensible', D2: 'Empleados, riesgo bajo', D3: 'Clientes, financiero, salud, secretos' }[d]}</span></div>${['A1', 'A2', 'A3'].map((au) => cell(d, au)).join('')}`).join('')}
+            </div>
+            <div class="mx-foot"><b class="t-n1">N1</b> bajo · <b class="t-n2">N2</b> medio · <b class="t-n3">N3</b> alto: cada nivel tiene su vía, su aprobación y su revisión.</div></div></section>
+        </div>
+        <div class="stack mx-side">
+          <section class="card"><div class="card-head"><h2>Aplicaciones</h2><span class="cell-sub" style="margin-left:auto">${nums.length}</span></div>
+            ${nums.length ? `<ol class="mx-index">${nums.map((x) => `<li><a href="#/aplicaciones/${x.a.key}" data-n="${x.n}" onmouseenter="VigIA.mxHi(${x.n})" onmouseleave="VigIA.mxHi()" onfocus="VigIA.mxHi(${x.n})" onblur="VigIA.mxHi()"><span class="mx-num ${x.a.risk.level.toLowerCase()} solid"><span class="mx-n">${x.n}</span></span><span style="min-width:0"><span class="cell-title">${x.n} - ${esc(x.a.name)}</span>${lcIcon(x.a.risk)}<span class="cell-sub mono" style="display:block">${riskLabel(x.a.risk)}</span></span></a></li>`).join('')}</ol>` : '<div class="empty" style="padding:24px">Todavía no hay aplicaciones clasificadas.</div>'}</section>
           <section class="card"><div class="card-head"><h2>Sin clasificar</h2><span class="cell-sub" style="margin-left:auto">${none.length}</span></div>
             ${none.length ? `<div class="card-body" style="padding-top:4px">${none.map((a) => `<div class="li-row"><div style="flex:1;min-width:0"><div class="cell-title">${esc(a.name)}</div><div class="cell-sub mono">${a.key}</div></div><a class="btn stroked sm" href="#/aplicaciones/${a.key}/clasificacion">Clasificar</a></div>`).join('')}</div>` : '<div class="empty" style="padding:24px">Todas las aplicaciones están clasificadas.</div>'}</section>
         </div>
       </div>`;
   }
+  VigIA.mxHi = (n) => document.querySelectorAll('[data-n]').forEach((el) => { el.classList.toggle('hi', n != null && el.dataset.n === String(n)); el.classList.toggle('lo', n != null && el.dataset.n !== String(n) && el.classList.contains('mx-num')); });
+  VigIA.mxHow = () => dialog({ title: 'Cómo se calcula', tone: 'info', body: `<ol class="steps">
+      <li><b>Cruzar audiencia y dato</b><span>La matriz da el nivel base.</span></li>
+      <li><b>Sumar agravantes</b><span>+1 nivel por cada uno: escritura, autonomía, dependencia operativa y decisiones críticas. Máximo N3.</span></li>
+      <li><b>Ante la duda, el nivel más alto</b><span>Arquitectura audita una muestra de N1 cada trimestre.</span></li></ol>
+    <div style="display:grid;grid-template-columns:200px 1fr;gap:20px;margin-top:20px;align-items:start">
+      <div><div class="cell-sub" style="margin-bottom:6px">Nivel base (dato × audiencia)</div><div class="mini-mx"><span></span>${['A1', 'A2', 'A3'].map((x) => `<span class="h">${x}</span>`).join('')}${['D1', 'D2', 'D3'].map((y) => `<span class="h">${y}</span>${['A1', 'A2', 'A3'].map((x) => `<span class="c ${MATRIX[y][x].toLowerCase()}" style="opacity:1">${MATRIX[y][x]}</span>`).join('')}`).join('')}</div></div>
+      <div><div class="cell-sub" style="margin-bottom:6px">Agravantes (+1 cada uno)</div><ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.6">${AGG.map(([, l, t]) => `<li><b>${l}</b>: ${t}</li>`).join('')}</ul></div></div>`,
+    actions: [{ label: 'Entendido', cls: 'flat' }] });
 
   /* ======================= VigIA · Maestro de Líderes de práctica =======================
    * Cada registro tiene un líder (único que lo edita), una fuente, un prompt de resumen,
@@ -1422,7 +1501,7 @@
   const uName = (e) => (D.users.find((u) => u.email === e) || { name: e }).name;
   const canEditPl = (p) => p.leader === D.user.email;
   const isSub = (p) => p.subscribers.some((s) => s.email === D.user.email);
-  const CH = { email: 'Email', slack: 'Slack' };
+  const CH = { email: 'Email' }; // Las notificaciones de líderes de práctica solo se envían por email (Slack retirado).
   const PL_PH = [['{{titulo}}', 'Título de la noticia'], ['{{contenido}}', 'Texto de la noticia (obligatorio)'], ['{{fuente}}', 'Nombre de la fuente'], ['{{fecha}}', 'Fecha de publicación']];
   function viewLeads() {
     return head('Líderes de práctica', 'Cada líder vigila una fuente con su propio criterio de interés y recibe un resumen de las noticias que lo cumplen. Otras personas pueden suscribirse en modo solo lectura.', `<a class="btn flat" href="#/maestros/lideres/nuevo">${icon('add')}Nuevo líder de práctica</a>`) +
@@ -1435,11 +1514,11 @@
     const rows = D.practiceLeads.filter((p) => (!plSt.q || norm(p.name + ' ' + p.code + ' ' + uName(p.leader)).includes(norm(plSt.q))) &&
       (!plSt.st || (plSt.st === 'on' ? p.enabled : plSt.st === 'off' ? !p.enabled : isSub(p) || canEditPl(p))));
     document.getElementById('pl-count').textContent = `${rows.length} de ${D.practiceLeads.length}`;
-    document.getElementById('pl-table').innerHTML = rows.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>Práctica</th><th>Líder</th><th>Fuente</th><th class="num">Certeza mínima</th><th>Canales</th><th class="num">Suscriptores</th><th>Última notificación</th><th>Estado</th><th></th></tr></thead><tbody>
+    document.getElementById('pl-table').innerHTML = rows.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>Práctica</th><th>Líder</th><th>Fuente</th><th class="num">Certeza mínima</th><th class="num">Suscriptores</th><th>Última notificación</th><th>Estado</th><th></th></tr></thead><tbody>
       ${rows.map((p) => `<tr class="clickable ${p.enabled ? '' : 'dim'}" onclick="location.hash='#/maestros/lideres/${p.code}'">
         <td><div class="cell-title">${esc(p.name)}</div><div class="cell-sub mono">${p.code}</div></td>
         <td>${esc(uName(p.leader))}${canEditPl(p) ? ' <span class="tag">Tú</span>' : ''}</td><td class="mono" style="font-size:12px">${esc(p.source)}</td><td class="num">${p.threshold} %</td>
-        <td>${p.channels.map((c) => CH[c]).join(' · ')}</td><td class="num">${p.subscribers.length}${isSub(p) ? ' <span class="tag">Suscrito</span>' : ''}</td>
+        <td class="num">${p.subscribers.length}${isSub(p) ? ' <span class="tag">Suscrito</span>' : ''}</td>
         <td>${p.sent.length ? fmt(p.sent[0].date) : '<span class="muted">—</span>'}</td><td>${p.enabled ? '<span class="chip ok">Activo</span>' : '<span class="chip">Inactivo</span>'}</td>
         <td class="num"><button class="icon-btn" aria-label="Acciones de ${esc(p.name)}" onclick="event.stopPropagation();VigIA.plMenu(event,'${p.code}')">${icon('more')}</button></td></tr>`).join('')}
       </tbody></table></div>` : '<div class="empty">Ningún líder de práctica coincide con el filtro.</div>';
@@ -1478,21 +1557,23 @@
   const plHl = (t) => esc(t).replace(/\{\{\w+\}\}/g, (m) => `<span class="ph">${m}</span>`);
   function viewLeadDetail(c) {
     const p = findPl(c); if (!p) return notFound(); const edit = canEditPl(p); const sub = isSub(p); const src = findSrc(p.source);
+    if (pnSt.code !== c) Object.assign(pnSt, { code: c, from: '', to: '', res: '', page: 1 });
     const acts = edit ? `<button class="btn stroked" onclick="VigIA.plToggle('${c}')">${icon('power')}${p.enabled ? 'Desactivar' : 'Activar'}</button><button class="btn stroked danger" onclick="VigIA.plDelete('${c}')">${icon('delete')}Eliminar</button><a class="btn flat" href="#/maestros/lideres/${c}/editar">${icon('edit')}Editar</a>`
       : sub ? `<button class="btn stroked" onclick="VigIA.plSub('${c}',false)">${icon('close')}Cancelar suscripción</button>` : `<button class="btn flat" onclick="VigIA.plSub('${c}',true)">${icon('bell')}Suscribirme</button>`;
     return head(`${esc(p.name)} ${p.enabled ? '<span class="chip ok">Activo</span>' : '<span class="chip">Inactivo</span>'}`, `<span class="mono">${p.code}</span> · Líder: <b>${esc(uName(p.leader))}</b>`, acts, ['#/maestros/lideres', 'Líderes de práctica']) +
       (!edit ? `<div class="banner">${icon('lock')}<div>${sub ? 'Estás suscrito en <b>modo solo lectura</b>: recibes las notificaciones, pero solo el líder puede editar este registro.' : 'Solo el líder puede editar este registro. Puedes suscribirte para recibir sus notificaciones en modo solo lectura.'}</div></div>` : '') +
       `<div class="grid-3-1">
         <div class="stack">
-          <section class="card"><div class="card-head"><h2>Configuración</h2></div><div class="card-body"><dl class="dl">
+          <section class="card"><div class="card-head"><h2>Datos del líder de práctica</h2></div><div class="card-body"><dl class="dl pl-dl">
+            <dt>Identificador</dt><dd class="mono">${p.code}</dd>
+            <dt>Práctica</dt><dd>${esc(p.name)}</dd>
+            <dt>Líder de práctica</dt><dd>${esc(uName(p.leader))} <span class="cell-sub">${p.leader}</span></dd>
             <dt>Fuente de noticias</dt><dd>${src ? `<a href="#/maestros/fuentes/${src.code}">${esc(src.name)}</a> <span class="cell-sub mono">${src.code}</span> ${src.status === 'error' ? '<span class="chip error">En error</span>' : ''}` : esc(p.source)}</dd>
+            <dt>Prompt del tema de interés</dt><dd><pre class="code prompt">${plHl(p.interestPrompt)}</pre><div class="cell-sub" style="margin-top:6px">Decide si la noticia interesa a la práctica y con qué certeza (0–100).</div></dd>
             <dt>Certeza mínima</dt><dd><div style="display:flex;align-items:center;gap:10px"><span class="bar" style="width:160px"><span style="width:${p.threshold}%;background:var(--vigia-primary)"></span></span><b>${p.threshold} %</b></div><div class="cell-sub">Se notifica cuando el LLM devuelve una certeza igual o superior.</div></dd>
-            <dt>Canales</dt><dd>${p.channels.map((ch) => `<span class="tag">${CH[ch]}</span>`).join(' ')}</dd>
-            <dt>Actividad</dt><dd>${p.sent.length} notificaciones enviadas · ${p.discarded} noticias por debajo del umbral</dd></dl></div></section>
-          <section class="card"><div class="card-head"><h2>Prompt de tema de interés</h2></div><div class="card-body"><pre class="code prompt">${plHl(p.interestPrompt)}</pre><p class="cell-sub" style="margin:8px 0 0">Decide si la noticia interesa a la práctica y con qué certeza (0–100).</p></div></section>
-          <section class="card"><div class="card-head"><h2>Prompt de resumen</h2></div><div class="card-body"><pre class="code prompt">${plHl(p.summaryPrompt)}</pre><p class="cell-sub" style="margin:8px 0 0">Genera el texto que reciben el líder y los suscriptores.</p></div></section>
-          <section class="card"><div class="card-head"><h2>Últimas notificaciones</h2></div>
-            ${p.sent.length ? `<div class="card-body" style="padding-top:4px">${p.sent.map((n) => `<article class="li-row" style="align-items:flex-start"><div style="flex:1;min-width:0"><div class="cell-title">${esc(n.title)}</div><div class="cell-sub">${fmt(n.date)}</div><p style="margin:6px 0 0;font-size:13px">${esc(n.summary)}</p></div><span class="chip plain ok" title="Certeza del criterio de interés">${n.certainty} %</span></article>`).join('')}</div>` : '<div class="empty" style="padding:28px">Aún no se ha enviado ninguna notificación.</div>'}</section>
+            <dt>Prompt de resumen</dt><dd><pre class="code prompt">${plHl(p.summaryPrompt)}</pre><div class="cell-sub" style="margin-top:6px">Genera el texto del email que reciben el líder y los suscriptores.</div></dd>
+            <dt>Activo</dt><dd>${p.enabled ? '<span class="chip ok">Sí</span>' : '<span class="chip">No</span>'}</dd>
+          </dl></div></section>
         </div>
         <div class="stack">
           <section class="card"><div class="card-head"><h2>Suscriptores</h2><span class="cell-sub" style="margin-left:auto">${p.subscribers.length}</span></div><div class="card-body" style="padding-top:4px">
@@ -1503,6 +1584,93 @@
           </div></section>
           <section class="card"><div class="card-head"><h2>Auditoría</h2></div><div class="card-body"><dl class="dl" style="grid-template-columns:120px 1fr">
             <dt>Alta</dt><dd>${fmt(p.created)}<div class="cell-sub">${esc(p.createdBy)}</div></dd><dt>Modificación</dt><dd>${fmt(p.updated)}<div class="cell-sub">${esc(p.updatedBy)}</div></dd></dl></div></section>
+        </div>
+      </div>
+      <section class="card" style="margin-top:var(--vigia-space-5)" aria-labelledby="pn-title"><div class="card-head"><h2 id="pn-title">Noticias evaluadas</h2><span class="cell-sub" style="margin-left:auto" id="pn-sum"></span></div>
+        <div class="filters">
+          <div class="ff inline"><label for="pn-from">Desde</label><input id="pn-from" type="date" class="field" value="${pnSt.from}" onchange="VigIA.pnF('from',this.value)"></div>
+          <div class="ff inline"><label for="pn-to">Hasta</label><input id="pn-to" type="date" class="field" value="${pnSt.to}" onchange="VigIA.pnF('to',this.value)"></div>
+          <select class="field" aria-label="Resultado" onchange="VigIA.pnF('res',this.value)"><option value="">Resultado: todos</option>${Object.entries(PN_RES).map(([k, [l]]) => `<option value="${k}" ${pnSt.res === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+          <button class="btn" onclick="VigIA.pnClear()">Limpiar</button>
+          <span class="count" id="pn-count"></span></div>
+        <div id="pn-table"></div></section>`;
+  }
+  /* Listado de noticias evaluadas por el líder (ESP-24): filtro por fechas y resultado, 50 por página.
+   * En el prototipo se generan de forma determinista; en la app salen de PracticeLeadEvaluation (ESP-25). */
+  const PN_RES = { notified: ['Notificada', 'ok'], below: ['Por debajo del umbral', ''], error: ['Error de evaluación', 'error'] };
+  const pnSt = { code: null, from: '', to: '', res: '', page: 1, size: 50 };
+  const PN_EXTRA = ['OpenAI DevDay: anuncios para desarrolladores', 'Sora disponible en más países', 'ChatGPT Enterprise: nuevas funciones de administración', 'Mejoras en el modo de voz', 'Caso de éxito: banca y LLM', 'Guía de buenas prácticas de prompting', 'Actualización de la política de uso', 'Nuevo programa de investigación en seguridad', 'Integración con hojas de cálculo', 'Webinar: agentes en producción', 'Resultados del benchmark de razonamiento', 'Nuevas regiones de despliegue', 'Fine-tuning de modelos de visión', 'Límites de uso actualizados para la API', 'Mejoras en el Playground'];
+  const PN_EXTRA_AZ = ['[In preview] Azure AI Foundry: nuevos modelos', '[Launched] Reservas de capacidad para Azure OpenAI', 'Retirement: Azure Cognitive Search legacy SKU', '[Launched] Nuevas regiones para Azure OpenAI', 'Cambios en la facturación de Azure Monitor', '[In preview] Batch API en Azure OpenAI', 'Azure Savings Plan: nuevas opciones', '[Launched] Cuotas ampliadas para gpt-4o'];
+  function plNews(p) {
+    if (p._news) return p._news;
+    const n = p.enabled ? (p.code === 'ia-generativa' ? 126 : 58) : 0; let seed = p.code.length * 7919;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const own = D.newsSamples[p.source]; const pool = own ? [...own.map((x) => x.title), ...(p.source === 'openai-blog' ? PN_EXTRA : PN_EXTRA_AZ)] : [...Object.values(D.newsSamples).flat().map((x) => x.title), ...PN_EXTRA];
+    const sentT = new Set(p.sent.map((x) => x.title)); const pool2 = pool.filter((x) => !sentT.has(x));
+    const list = p.sent.map((x) => ({ id: x.id, date: x.newsDate || x.date, title: x.title, url: x.url, certainty: x.certainty, res: 'notified' }));
+    let t = new Date('2026-11-26T10:00:00').getTime();
+    for (let i = 0; list.length < n; i++) {
+      t -= (4 + rnd() * 14) * 3600e3;
+      const err = i % 17 === 9; const cert = err ? null : Math.round(5 + rnd() * (p.threshold - 6));
+      list.push({ id: null, date: new Date(t).toISOString().slice(0, 19), title: pool2[Math.floor(rnd() * pool2.length)], url: '#', certainty: cert, res: err ? 'error' : 'below' });
+    }
+    p._news = list.sort((a, b) => (a.date < b.date ? 1 : -1));
+    return p._news;
+  }
+  function pnRows() {
+    const p = findPl(pnSt.code); if (!p) return [];
+    return plNews(p).filter((x) => (!pnSt.from || x.date.slice(0, 10) >= pnSt.from) && (!pnSt.to || x.date.slice(0, 10) <= pnSt.to) && (!pnSt.res || x.res === pnSt.res));
+  }
+  function pnRefresh() {
+    const el = document.getElementById('pn-table'); if (!el) return; const p = findPl(pnSt.code); const all = plNews(p); const rows = pnRows();
+    document.getElementById('pn-sum').textContent = `${all.filter((x) => x.res === 'notified').length} notificadas · ${all.filter((x) => x.res === 'below').length} por debajo del umbral · ${all.filter((x) => x.res === 'error').length} con error`;
+    document.getElementById('pn-count').textContent = `${rows.length} noticias`;
+    const page = rows.slice((pnSt.page - 1) * pnSt.size, pnSt.page * pnSt.size);
+    el.innerHTML = rows.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>Fecha</th><th>Noticia</th><th>Certeza</th><th>Resultado</th><th></th></tr></thead><tbody>
+      ${page.map((x) => `<tr ${x.id ? `class="clickable" onclick="location.hash='#/maestros/lideres/${p.code}/notificaciones/${x.id}'"` : ''}>
+        <td style="white-space:nowrap">${fmt(x.date)}</td>
+        <td><div class="cell-title">${esc(x.title)}</div><div class="cell-sub">${esc(p.source)}</div></td>
+        <td style="white-space:nowrap">${x.certainty == null ? '<span class="muted">—</span>' : `<span class="bar" style="width:72px;display:inline-block;vertical-align:middle"><span style="width:${x.certainty}%;background:${x.certainty >= p.threshold ? 'var(--vigia-success)' : 'var(--vigia-neutral)'}"></span></span> ${x.certainty} %`}</td>
+        <td><span class="chip ${PN_RES[x.res][1]}">${PN_RES[x.res][0]}</span></td>
+        <td class="num">${x.id ? `<a href="#/maestros/lideres/${p.code}/notificaciones/${x.id}" onclick="event.stopPropagation()">Ver notificación</a>` : ''}</td></tr>`).join('')}
+      </tbody></table></div>${pager(rows.length, pnSt, 'pnP')}` : `<div class="empty">${all.length ? 'Ninguna noticia coincide con los filtros.' : 'Todavía no se ha evaluado ninguna noticia.'}</div>`;
+  }
+  VigIA.pnF = (k, v) => { pnSt[k] = v; pnSt.page = 1; pnRefresh(); };
+  VigIA.pnP = (d) => { pnSt.page += d; pnRefresh(); };
+  VigIA.pnClear = () => { Object.assign(pnSt, { from: '', to: '', res: '', page: 1 }); render(); };
+  /* ESP-24/25 · Detalle de una notificación enviada por el proceso notify-leads.
+   * Lo pueden consultar el líder y cualquier persona con acceso (suscriptores en solo lectura).
+   * Es el destino del enlace «Ver en VigIA» del email y del mensaje de Slack. */
+  function viewLeadNotification(c, id) {
+    const p = findPl(c); const n = p && p.sent.find((x) => x.id === id);
+    if (!n) return `<a class="back" href="#/maestros/lideres${p ? '/' + c : ''}">${icon('back', 'sm')}${p ? esc(p.name) : 'Líderes de práctica'}</a>` + head('Notificación no encontrada', 'La notificación no existe o ya no está disponible.');
+    const src = findSrc(p.source); const recips = [{ email: p.leader, role: 'Líder' }, ...p.subscribers.map((x) => ({ email: x.email, role: 'Suscriptor' }))];
+    const failed = n.failed || {}; const nFail = Object.values(failed).reduce((k, v) => k + v.length, 0);
+    const okRole = !canEditPl(p) && !isSub(p) ? `<div class="banner">${icon('info')}<div>Ves esta notificación en modo consulta. Suscríbete a <b>${esc(p.name)}</b> para recibir las próximas.</div></div>` : '';
+    const deliv = recips.map((r) => `<div class="li-row"><span class="avatar sm">${uName(r.email).split(' ').map((w) => w[0]).join('').slice(0, 2)}</span><div style="flex:1;min-width:0"><div class="cell-title">${esc(uName(r.email))}${r.email === D.user.email ? ' <span class="cell-sub">(tú)</span>' : ''}</div><div class="cell-sub">${r.email} · ${r.role}</div><div class="tags" style="margin-top:6px">${p.channels.map((ch) => (failed[r.email] || []).includes(ch) ? `<span class="chip error">${CH[ch]} · error</span>` : `<span class="chip ok">${CH[ch]} · enviado</span>`).join('')}</div></div></div>`).join('');
+    return head(esc(n.title), `Notificación <span class="mono">${n.id}</span> de <a href="#/maestros/lideres/${c}">${esc(p.name)}</a> · enviada el ${fmt(n.date)}`,
+      `<a class="btn stroked" href="${esc(n.url)}" target="_blank" rel="noopener">${icon('open')}Abrir noticia</a>`, [`#/maestros/lideres/${c}`, p.name]) + okRole +
+      `<div class="grid-3-1">
+        <div class="stack">
+          <section class="card"><div class="card-head"><h2>Resumen enviado</h2></div><div class="card-body"><p style="margin:0;font-size:15px;line-height:1.6">${esc(n.summary)}</p><p class="cell-sub" style="margin:10px 0 0">Generado con el prompt de resumen de la práctica.</p></div></section>
+          <section class="card"><div class="card-head"><h2>Evaluación del interés</h2><span class="chip ok" style="margin-left:auto">Cumple el interés</span></div><div class="card-body">
+            <div class="cert"><div class="cert-bar"><span style="width:${n.certainty}%"></span><i style="left:${p.threshold}%" title="Certeza mínima ${p.threshold} %"></i></div><div class="cert-legend"><b>${n.certainty} %</b> de certeza · mínimo para notificar ${p.threshold} %</div></div>
+            <dl class="dl" style="grid-template-columns:140px 1fr;margin-top:12px"><dt>Motivo del LLM</dt><dd>${esc(n.motivo || '—')}</dd><dt>Criterio aplicado</dt><dd><a href="#/maestros/lideres/${c}">Prompt de tema de interés</a> de ${esc(p.name)}</dd></dl></div></section>
+          <section class="card"><div class="card-head"><h2>Email recibido</h2></div><div class="card-body">
+            <div class="msg-preview"><div class="msg-head">${icon('eyeLogo', 'sm')}<b>VigIA</b><span>· ${esc(p.name)}</span></div>
+              <a class="msg-title" href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>
+              <div class="cell-sub">Práctica ${esc(p.name)} · certeza ${n.certainty} %</div>
+              <p>${esc(n.summary)}</p>
+              <div class="msg-actions"><span class="btn flat sm">Ver en VigIA</span><span class="btn stroked sm">Abrir noticia</span></div>
+              <div class="msg-foot">Recibes esto porque eres líder/suscriptor de ${esc(p.name)} en VigIA.</div></div></div></section>
+        </div>
+        <div class="stack">
+          <section class="card"><div class="card-head"><h2>Noticia</h2></div><div class="card-body"><dl class="dl" style="grid-template-columns:110px 1fr">
+            <dt>Fuente</dt><dd>${src ? `<a href="#/maestros/fuentes/${src.code}">${esc(src.name)}</a>` : esc(p.source)}</dd>
+            <dt>Publicada</dt><dd>${fmt(n.newsDate)}</dd><dt>Enviada</dt><dd>${fmt(n.date)}</dd>
+            <dt>Enlace</dt><dd style="word-break:break-all"><a href="${esc(n.url)}" target="_blank" rel="noopener" class="mono" style="font-size:12px">${esc(n.url)}</a></dd></dl></div></section>
+          <section class="card"><div class="card-head"><h2>Entrega</h2><span class="cell-sub" style="margin-left:auto">${recips.length} destinatarios${nFail ? ` · <span style="color:var(--vigia-danger)">${nFail} error</span>` : ''}</span></div><div class="card-body" style="padding-top:4px">${deliv}
+            ${nFail ? `<p class="cell-sub" style="margin:10px 0 0">El error queda registrado en Actividad.</p>` : ''}</div></section>
         </div>
       </div>`;
   }
@@ -1521,7 +1689,7 @@
         ${ff('source', 'Fuente de noticias', true, `<select id="f-source" class="field" style="width:100%"><option value="">Elige una fuente</option>${D.sources.map((s) => `<option value="${s.code}" ${v.source === s.code ? 'selected' : ''} ${!s.enabled ? 'disabled' : ''}>${esc(s.name)} · ${s.code}${s.enabled ? '' : ' (desactivada)'}${s.status === 'error' ? ' · en error' : ''}</option>`).join('')}</select>`, 'Del maestro Fuentes de noticias. Solo fuentes activas.')}
         ${ff('interest', 'Prompt de tema de interés', true, phBar('interest') + `<textarea id="f-interest" class="field mono" rows="7" placeholder="Interesan las noticias sobre… No interesan… Devuelve la certeza (0-100) de que la noticia cumple el interés.">${esc(v.interestPrompt)}</textarea>`, 'Describe qué interesa y qué no. El LLM devuelve una certeza de 0 a 100.', 'full')}
         ${ff('threshold', 'Certeza mínima para notificar (%)', true, `<div style="display:flex;align-items:center;gap:12px"><input id="f-thr-r" type="range" min="50" max="100" step="5" value="${v.threshold}" oninput="document.getElementById('f-threshold').value=this.value" style="flex:1" aria-label="Certeza mínima"><input id="f-threshold" type="number" min="50" max="100" class="field" value="${v.threshold}" style="width:90px" oninput="document.getElementById('f-thr-r').value=this.value"></div>`, 'Entre 50 y 100. Por defecto 75. Más alto: menos avisos y más precisos.')}
-        <div class="ff" id="ff-channels"><label>Canales<span class="req">*</span></label><div style="display:flex;gap:20px;min-height:44px;align-items:center">${Object.entries(CH).map(([k, l]) => `<label class="check"><input type="checkbox" id="f-ch-${k}" ${v.channels.includes(k) ? 'checked' : ''}> ${l}</label>`).join('')}</div><div class="hint">Por dónde reciben el resumen el líder y los suscriptores.</div><div class="err" id="err-channels"></div></div>
+        <div class="ff"><label>Canal</label><div style="min-height:44px;display:flex;align-items:center"><span class="tag">${icon('mail', 'sm')}Email</span></div><div class="hint">Las notificaciones se envían por email al líder y a los suscriptores.</div></div>
         ${ff('summary', 'Prompt de resumen', true, phBar('summary') + `<textarea id="f-summary" class="field mono" rows="5">${esc(v.summaryPrompt)}</textarea>`, 'Genera el texto de la notificación.', 'full')}
         <div class="ff"><label class="toggle"><input type="checkbox" id="f-enabled" ${v.enabled ? 'checked' : ''}><span class="track"></span>Activo</label><div class="hint">Si está inactivo no evalúa noticias ni envía notificaciones; los suscriptores se conservan.</div></div>
         <div class="ff full"><div class="banner">${icon('info')}<div>Los suscriptores se gestionan desde el detalle, una vez guardado. Ven el registro en <b>solo lectura</b>.</div></div></div>
@@ -1531,7 +1699,7 @@
   VigIA.plIns = (t, ph) => { const ta = document.getElementById('f-' + t); const s = ta.selectionStart; ta.value = ta.value.slice(0, s) + ph + ta.value.slice(ta.selectionEnd); ta.focus(); ta.selectionStart = ta.selectionEnd = s + ph.length; };
   VigIA.plSave = () => {
     const g = (id) => document.getElementById('f-' + id); const { edit, orig } = formCtx;
-    const v = { code: g('code').value.trim(), name: g('name').value.trim(), leader: g('leader').value, source: g('source').value, interestPrompt: g('interest').value.trim(), summaryPrompt: g('summary').value.trim(), threshold: g('threshold').value, channels: Object.keys(CH).filter((k) => g('ch-' + k).checked), enabled: g('enabled').checked };
+    const v = { code: g('code').value.trim(), name: g('name').value.trim(), leader: g('leader').value, source: g('source').value, interestPrompt: g('interest').value.trim(), summaryPrompt: g('summary').value.trim(), threshold: g('threshold').value, channels: ['email'], enabled: g('enabled').checked };
     const e = {};
     if (!edit) { if (!v.code) e.code = 'Obligatorio.'; else if (!SLUG.test(v.code)) e.code = 'Formato slug: minúsculas, números y guiones.'; else if (findPl(v.code) || v.code === 'nuevo') e.code = 'El identificador ya existe.'; }
     if (!v.name) e.name = 'Obligatorio.';
@@ -1539,8 +1707,7 @@
     if (!v.interestPrompt) e.interest = 'Obligatorio.'; else if (!v.interestPrompt.includes('{{contenido}}')) e.interest = 'Debe incluir el placeholder obligatorio {{contenido}}.';
     if (!v.summaryPrompt) e.summary = 'Obligatorio.'; else if (!v.summaryPrompt.includes('{{contenido}}')) e.summary = 'Debe incluir el placeholder obligatorio {{contenido}}.';
     const t = Number(v.threshold); if (!Number.isInteger(t) || t < 50 || t > 100) e.threshold = 'Debe ser un número entero entre 50 y 100.';
-    if (!v.channels.length) e.channels = 'Elige al menos un canal.';
-    ['code', 'name', 'source', 'interest', 'summary', 'threshold', 'channels'].forEach((k) => setErr(k, e[k]));
+    ['code', 'name', 'source', 'interest', 'summary', 'threshold'].forEach((k) => setErr(k, e[k]));
     if (Object.keys(e).length) { document.querySelector('.ff.invalid .field')?.focus(); return; }
     let p;
     if (edit) { p = orig; Object.assign(p, { ...v, code: orig.code, threshold: t }); p.subscribers = p.subscribers.filter((s) => s.email !== p.leader); }
@@ -1585,10 +1752,10 @@
   /* ======================= Mapa del prototipo ======================= */
   const MAP = [
     ['Acceso (ESP-14)', [['#/bienvenida', 'Bienvenida', 'Botón Iniciar sesión con Microsoft (MSAL → Entra ID).'], ['#/sin-acceso', 'Sin acceso', 'Cuenta autenticada sin rol de VigIA.']]],
-    ['Espacio de trabajo', [['#/resumen', 'Resumen', 'Totales de inventario, alertas, fuentes y actividad.'], ['#/inventario', 'Inventario (ESP-01/02/03/05)', 'Aplicaciones y repositorios: alta, edición, activar/desactivar y Sincronizar.'], ['#/inventario/aplicaciones/nueva', 'Inventario — nueva aplicación (ESP-01)', 'Formulario de aplicación con la sección Modelos de IA (ESP-03); los repositorios se agregan después en un diálogo.'], ['#/inventario/aplicaciones/chatbot/editar', 'Inventario — editar aplicación (ESP-01)', 'Identificador bloqueado, auditoría y Modelos de IA: agregar, editar, eliminar e importar archivo de configuración.'], ['#/catalogo', 'Catálogo (ESP-04/05)', 'Componentes, alias y elementos sin resolver.'], ['#/alertas', 'Alertas (ESP-09)', 'Listado con pestañas, filtros y Marcar revisadas.']]],
-    ['Gobierno de aplicaciones (VigIA)', [['#/aplicaciones', 'Aplicaciones — listado', 'Tabla filtrable por N1/N2/N3 con alertas abiertas y componentes con alertas.'], ['#/aplicaciones/chatbot', 'Aplicaciones — detalle', 'Alertas abiertas y componentes por repositorio coloreados por prioridad.'], ['#/aplicaciones/copiloto-ventas/clasificacion', 'Cuestionario de clasificación', 'Siete preguntas: audiencia, datos, cuatro agravantes y vía de construcción.'], ['#/aplicaciones/matriz', 'Matriz de riesgo', 'Aplicaciones situadas en la matriz audiencia × dato.']]],
-    ['Líderes de práctica', [['#/maestros/lideres', 'Líderes de práctica — listado', 'Fuente, certeza mínima, canales y suscriptores.'], ['#/maestros/lideres/nuevo', 'Líderes de práctica — alta', 'Fuente, prompt de interés, prompt de resumen y umbral.'], ['#/maestros/lideres/ia-generativa', 'Líderes de práctica — detalle (líder)', 'Edición y gestión de suscriptores.'], ['#/maestros/lideres/finops-cloud', 'Líderes de práctica — detalle (suscriptor)', 'Modo solo lectura.']]],
-    ['Maestros', [['#/maestros/fuentes', 'Fuentes — listado (ESP-06)', 'Tabla paginada, búsqueda, filtros y acciones por fila.'], ['#/maestros/fuentes/nueva', 'Fuentes — alta (ESP-06)', 'Formulario con Probar feed, Probar prompt y validaciones.'], ['#/maestros/fuentes/angular-releases', 'Fuentes — detalle (ESP-06)', 'Datos, auditoría y Prompt de clasificación.'], ['#/maestros/fuentes/nueva', 'Fuentes — probar prompt (ESP-06, BUG-03)', 'Desde el alta: rellena identificador y URL y pulsa Probar prompt. También desde el detalle de una fuente.'], ['#/maestros/fuentes/openai-blog/editar', 'Fuentes — edición en error (ESP-06)', 'Cambia la URL para revalidar.'],
+    ['Espacio de trabajo', [['#/resumen', 'Resumen', 'Totales de inventario, alertas, fuentes y actividad.'], ['#/aplicaciones/nueva', 'Aplicaciones — nueva aplicación (ESP-01, ESP-28)', 'Formulario de aplicación con la sección Modelos de IA (ESP-03); los repositorios se agregan después en un diálogo.'], ['#/aplicaciones/chatbot/editar', 'Aplicaciones — editar aplicación (ESP-01, ESP-28)', 'Identificador bloqueado, auditoría y Modelos de IA: + Agregar modelo/proveedor, editar, eliminar e importar archivo de configuración.'], ['#/catalogo', 'Catálogo (ESP-04/05)', 'Componentes, alias y elementos sin resolver.'], ['#/alertas', 'Alertas (ESP-09)', 'Listado con pestañas, filtros y Marcar revisadas.']]],
+    ['Gobierno de aplicaciones (VigIA)', [['#/aplicaciones', 'Aplicaciones — listado (ESP-22, ESP-28)', 'Inventario fusionado: filtros por nivel, audiencia, datos y estado; v para desplegar repositorios y ⋮ para Editar, Desactivar o Agregar repositorio.'], ['#/aplicaciones/chatbot', 'Aplicaciones — detalle', 'Alertas abiertas y componentes por repositorio coloreados por prioridad.'], ['#/aplicaciones/copiloto-ventas/clasificacion', 'Cuestionario de clasificación', 'Siete preguntas: audiencia, datos, cuatro agravantes y vía de construcción.'], ['#/aplicaciones/matriz', 'Matriz de riesgo (ESP-23, ESP-27)', 'Aplicaciones numeradas: gráfica de nivel final, cruce dato × audiencia con agravantes e índice. Cómo se calcula tras el icono de información.']]],
+    // Líderes de práctica: en StandBy (oculto del menú y del mapa; las rutas siguen en el prototipo).
+    ['Maestros', [['#/maestros/fuentes', 'Fuentes — listado (ESP-06)', 'Tabla paginada, búsqueda, filtros y acciones por fila.'], ['#/maestros/fuentes/nueva', 'Fuentes — alta (ESP-06)', 'Formulario con Probar feed, Probar prompt y validaciones.'], ['#/maestros/fuentes/azure-updates', 'Fuentes — detalle (ESP-06, ESP-29)', 'Datos, auditoría, Prompt de clasificación e histórico de noticias con filtros, 20 por página e impacto.'], ['#/maestros/fuentes/nueva', 'Fuentes — probar prompt (ESP-06, BUG-03)', 'Desde el alta: rellena identificador y URL y pulsa Probar prompt. También desde el detalle de una fuente.'], ['#/maestros/fuentes/openai-blog/editar', 'Fuentes — edición en error (ESP-06)', 'Cambia la URL para revalidar.'],
       ['#/maestros/plantillas', 'Plantillas — listado (ESP-13)', 'Agrupadas por categoría, genérico destacado.'], ['#/maestros/plantillas/nueva', 'Plantillas — alta (ESP-13)', 'Identificador propuesto generico; exige {{contenido}} en vigilancia.'], ['#/maestros/plantillas/vigilancia/azure-updates', 'Plantillas — detalle (ESP-13)', 'Versión vigente e historial.']]],
     ['Sistema', [['#/sistema/actividad', 'Actividad (ESP-02 y procesos)', 'Ejecuciones de sync-apps, import-sbom, resolve-usages, ingest-news, classify-news, correlate…']]],
     ['Canales fuera de la app', [['#/canales/email', 'Digest por email (ESP-10)', 'Plantilla HTML del correo semanal.'], ['#/canales/slack', 'Slack (ESP-10/11)', 'Alerta P1 inmediata y botones Útil / Ruido / Resuelta.']]],
@@ -1607,20 +1774,24 @@
     [/^\/canales\/email$/, () => ({ bare: viewEmail() })],
     [/^\/canales\/slack$/, () => ({ bare: viewSlack() })],
     [/^\/resumen$/, () => ({ nav: 'resumen', crumbs: ['Espacio de trabajo', 'Resumen'], html: viewSummary() })],
-    [/^\/inventario$/, () => ({ nav: 'inventario', crumbs: ['Espacio de trabajo', 'Inventario'], html: viewInventory(), after: invRefresh })],
-    [/^\/inventario\/aplicaciones\/nueva$/, () => ({ nav: 'inventario', crumbs: ['Espacio de trabajo', 'Inventario', 'Nueva aplicación'], html: viewAppForm() })],
-    [/^\/inventario\/aplicaciones\/([\w-]+)\/editar$/, (m) => ({ nav: 'inventario', crumbs: ['Espacio de trabajo', 'Inventario', m[1], 'Editar'], html: viewAppForm(m[1]) })],
+    // ESP-28: Inventario se fusiona en Aplicaciones; las rutas antiguas redirigen.
+    [/^\/inventario(\/aplicaciones(\/.*)?)?$/, (m) => { setTimeout(() => location.replace('#/aplicaciones' + (m[2] || ''))); return { nav: 'aplicaciones', crumbs: ['Espacio de trabajo', 'Aplicaciones'], html: '' }; }],
     [/^\/catalogo$/, () => ({ nav: 'catalogo', crumbs: ['Espacio de trabajo', 'Catálogo'], html: viewCatalog(), after: catRefresh })],
-    [/^\/alertas$/, () => ({ nav: 'alertas', crumbs: ['Espacio de trabajo', 'Alertas'], html: viewAlerts(), after: alRefresh })],
+    // ESP-29 R6: /alertas?noticia=N-… filtra por la noticia; con una sola alerta abre también su panel.
+    [/^\/alertas$/, (m, q) => { alSt.news = q.get('noticia') || ''; if (alSt.news) { alSt.tab = 'todas'; alSt.page = 1; }
+      return { nav: 'alertas', crumbs: ['Espacio de trabajo', 'Alertas'], html: viewAlerts(), after: () => { alRefresh(); const nw = alSt.news && newsById(alSt.news); if (nw && nw.alerts.length === 1) VigIA.alDetail(nw.alerts[0]); } }; }],
     [/^\/sistema\/actividad$/, () => ({ nav: 'actividad', crumbs: ['Sistema', 'Actividad'], html: viewActivity(), after: acRefresh })],
     [/^\/aplicaciones$/, () => ({ nav: 'aplicaciones', crumbs: ['Espacio de trabajo', 'Aplicaciones'], html: viewApps() })],
+    [/^\/aplicaciones\/nueva$/, () => ({ nav: 'aplicaciones', crumbs: ['Espacio de trabajo', 'Aplicaciones', 'Nueva aplicación'], html: viewAppForm() })],
+    [/^\/aplicaciones\/([\w-]+)\/editar$/, (m) => ({ nav: 'aplicaciones', crumbs: ['Espacio de trabajo', 'Aplicaciones', m[1], 'Editar'], html: viewAppForm(m[1]) })],
     [/^\/aplicaciones\/matriz$/, () => ({ nav: 'matriz', crumbs: ['Espacio de trabajo', 'Matriz de riesgo'], html: viewMatrix() })],
     [/^\/aplicaciones\/([\w-]+)\/clasificacion$/, (m) => ({ nav: 'aplicaciones', crumbs: ['Espacio de trabajo', 'Aplicaciones', m[1], 'Clasificación'], html: viewClassify(m[1]), after: clRender })],
     [/^\/aplicaciones\/([\w-]+)$/, (m) => ({ nav: 'aplicaciones', crumbs: ['Espacio de trabajo', 'Aplicaciones', m[1]], html: viewAppDetail(m[1]) })],
     [/^\/maestros\/lideres$/, () => ({ nav: 'lideres', crumbs: ['Maestros', 'Líderes de práctica'], html: viewLeads(), after: plRefresh })],
     [/^\/maestros\/lideres\/nuevo$/, () => ({ nav: 'lideres', crumbs: ['Maestros', 'Líderes de práctica', 'Nuevo'], html: viewLeadForm() })],
     [/^\/maestros\/lideres\/([\w-]+)\/editar$/, (m) => ({ nav: 'lideres', crumbs: ['Maestros', 'Líderes de práctica', m[1], 'Editar'], html: viewLeadForm(m[1]) })],
-    [/^\/maestros\/lideres\/([\w-]+)$/, (m) => ({ nav: 'lideres', crumbs: ['Maestros', 'Líderes de práctica', m[1]], html: viewLeadDetail(m[1]) })],
+    [/^\/maestros\/lideres\/([\w-]+)\/notificaciones\/([\w-]+)$/, (m) => ({ nav: 'lideres', crumbs: ['Maestros', 'Líderes de práctica', m[1], 'Notificación ' + m[2]], html: viewLeadNotification(m[1], m[2]) })],
+    [/^\/maestros\/lideres\/([\w-]+)$/, (m) => ({ nav: 'lideres', crumbs: ['Maestros', 'Líderes de práctica', m[1]], html: viewLeadDetail(m[1]), after: pnRefresh })],
     [/^\/maestros\/fuentes$/, () => ({ nav: 'fuentes', crumbs: ['Maestros', 'Fuentes de noticias'], html: viewSources(), after: srcRefresh })],
     [/^\/maestros\/fuentes\/nueva$/, () => ({ nav: 'fuentes', crumbs: ['Maestros', 'Fuentes de noticias', 'Nueva fuente'], html: viewSourceForm(), after: VigIA.srcTypeChange })],
     [/^\/maestros\/fuentes\/([\w-]+)\/editar$/, (m) => ({ nav: 'fuentes', crumbs: ['Maestros', 'Fuentes de noticias', m[1], 'Editar'], html: viewSourceForm(m[1]), after: () => findSrc(m[1]) && VigIA.srcTypeChange() })],
@@ -1628,7 +1799,7 @@
       if (!ptDraft) { setTimeout(() => { location.replace('#/maestros/fuentes/nueva'); snack('La prueba del prompt no se conserva al recargar la página.'); }); return { nav: 'fuentes', crumbs: ['Maestros', 'Fuentes de noticias'], html: '' }; }
       return { nav: 'fuentes', crumbs: ['Maestros', 'Fuentes de noticias', ptDraft.form ? (ptDraft.saved ? ptDraft.src.code : 'Nueva fuente') : ptDraft.src.code, 'Probar prompt'], html: viewPromptTest(), after: () => { ptEstimate(); ptRender(); } };
     }],
-    [/^\/maestros\/fuentes\/([\w-]+)$/, (m) => ({ nav: 'fuentes', crumbs: ['Maestros', 'Fuentes de noticias', m[1]], html: viewSourceDetail(m[1]) })],
+    [/^\/maestros\/fuentes\/([\w-]+)$/, (m) => ({ nav: 'fuentes', crumbs: ['Maestros', 'Fuentes de noticias', m[1]], html: viewSourceDetail(m[1]), after: nsRefresh })],
     [/^\/maestros\/plantillas$/, () => ({ nav: 'plantillas', crumbs: ['Maestros', 'Plantillas de prompt'], html: viewTemplates(), after: tpRefresh })],
     [/^\/maestros\/plantillas\/nueva$/, (m, q) => ({ nav: 'plantillas', crumbs: ['Maestros', 'Plantillas de prompt', 'Nueva plantilla'], html: viewTemplateForm(null, null, q), after: () => { kwRender(); VigIA.tpCatChange(); } })],
     [/^\/maestros\/plantillas\/([\w-]+)\/([\w-]+)\/editar$/, (m, q) => ({ nav: 'plantillas', crumbs: ['Maestros', 'Plantillas de prompt', `${m[1]} / ${m[2]}`, 'Editar'], html: viewTemplateForm(m[1], m[2], q), after: () => { if (findTpl(m[1], m[2])) { kwRender(); VigIA.tpCatChange(); } } })],
