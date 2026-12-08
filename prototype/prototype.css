@@ -445,3 +445,64 @@ label.check input { width: 18px; height: 18px; accent-color: var(--vigia-primary
 .lc-alert { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--vigia-warning-soft); color: var(--vigia-warning); flex: none; }
 .lc-alert svg { width: 14px; height: 14px; }
 .mx-lbl { display: block; font-size: 11px; font-weight: 400; color: #4b5563; }
+
+/* ESP-24/25 · detalle de notificación de líder de práctica */
+a.notif-row { color: inherit; text-decoration: none; border-radius: var(--vigia-radius-md); padding-left: 8px; padding-right: 8px; margin: 0 -8px; }
+a.notif-row:hover { background: var(--vigia-surface-2); }
+.notif-go { color: var(--vigia-text-3); align-self: center; }
+.cert-bar { position: relative; height: 10px; border-radius: 5px; background: var(--vigia-surface-3); }
+.cert-bar span { display: block; height: 100%; border-radius: 5px; background: var(--vigia-success); }
+.cert-bar i { position: absolute; top: -4px; width: 2px; height: 18px; background: var(--vigia-text); }
+.cert-legend { margin-top: 8px; font-size: 13px; color: var(--vigia-text-2); }
+.msg-preview { border: 1px solid var(--vigia-border); border-left: 4px solid var(--vigia-primary); border-radius: var(--vigia-radius-md); padding: 14px 16px; background: var(--vigia-surface-2); }
+.msg-head { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--vigia-text-2); margin-bottom: 8px; }
+.msg-head b { color: var(--vigia-text); }
+.msg-title { font-weight: 600; font-size: 15px; }
+.msg-preview p { margin: 8px 0 0; font-size: 14px; }
+.msg-actions { display: flex; gap: 8px; margin-top: 12px; }
+.msg-foot { margin-top: 12px; font-size: 12px; color: var(--vigia-text-3); }
+
+/* ESP-24 · detalle del líder: datos en una lista y filtros de fecha de «Noticias evaluadas» */
+.dl.pl-dl { grid-template-columns: 200px 1fr; }
+.dl.pl-dl pre.code { margin: 0; }
+.ff.inline { display: flex; align-items: center; gap: 8px; margin: 0; }
+.ff.inline label { margin: 0; white-space: nowrap; }
+.ff.inline .field { width: 160px; }
+
+/* ===== ESP-27 · Matriz de riesgo con números, gráfica de nivel final e índice ===== */
+.page-head h1 .info-btn { width: 32px; height: 32px; vertical-align: middle; margin-left: 4px; color: var(--vigia-text-2); }
+.lv-areas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.lv-area { border-radius: 8px; color: var(--vigia-on-level); min-height: 120px; display: flex; flex-direction: column; }
+.lv-area.n1 { background: var(--vigia-level-n1); } .lv-area.n2 { background: var(--vigia-level-n2); } .lv-area.n3 { background: var(--vigia-level-n3); }
+.lv-area-h { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px 0; font-size: 14px; }
+.lv-area-h span { font-size: 24px; font-weight: 700; opacity: .55; line-height: 1; }
+.lv-area-b { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; align-content: flex-start; flex: 1; }
+.lv-none { font-size: 13px; opacity: .85; align-self: center; }
+.mx-dots { display: flex; flex-wrap: wrap; gap: 8px; position: relative; align-content: flex-start; }
+.mx-num { display: inline-flex; align-items: center; gap: 4px; height: 28px; min-width: 28px; padding: 0; border-radius: 999px; background: #fff; color: #1b1f24; text-decoration: none; font-size: 13px; font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .12s, opacity .12s; }
+.mx-num .mx-n { display: inline-grid; place-items: center; width: 28px; height: 28px; }
+.mx-num:has(.mx-ag), .mx-num:has(.mx-up) { padding-right: 8px; }
+.mx-ag { font-size: 12px; font-weight: 600; color: #374151; }
+.mx-num .mx-up { font-size: 12px; font-weight: 700; color: #c2410c; }
+.mx-num.hi { transform: scale(1.18); outline: 3px solid var(--vigia-text); outline-offset: 1px; }
+.mx-num.lo { opacity: .45; }
+.mx-num.solid { box-shadow: none; color: var(--vigia-on-level); flex: none; }
+.mx-num.solid.n1 { background: var(--vigia-level-n1); } .mx-num.solid.n2 { background: var(--vigia-level-n2); } .mx-num.solid.n3 { background: var(--vigia-level-n3); }
+.mx-side { position: sticky; top: 16px; }
+.mx-index { list-style: none; margin: 0; padding: 4px 8px 8px; }
+.mx-index a { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 8px; color: inherit; text-decoration: none; }
+.mx-index a:hover, .mx-index a.hi { background: var(--vigia-surface-2); }
+.mx-index .lc-alert { margin-left: 6px; vertical-align: -3px; }
+@media (max-width: 900px) { .lv-areas { grid-template-columns: 1fr; } .mx-side { position: static; } }
+
+/* ===== ESP-28 · Aplicaciones + Inventario ===== */
+.t.repo-sub { border: 1px solid var(--vigia-border); border-radius: 10px; overflow: hidden; background: var(--vigia-surface); }
+tr.sub > td { background: var(--vigia-surface-2); }
+tr.open > td { border-bottom-color: transparent; }
+
+/* ===== ESP-29 · Histórico de noticias de una fuente ===== */
+.impact { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
+.fchip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 4px 0 10px; border-radius: 999px; background: var(--vigia-primary-soft, var(--vigia-surface-2)); color: var(--vigia-text); font-size: 13px; max-width: 640px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fchip .icon-btn { width: 24px; height: 24px; }
+.t.ap-t th { white-space: normal; line-height: 1.25; }
+.t.ap-t th, .t.ap-t td { padding-left: 10px; padding-right: 10px; }
